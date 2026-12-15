@@ -1,6 +1,7 @@
 #include "settings.h"
 
 #include "i18n.h"
+#include "config_store.h"
 #include "nvs_store.h"
 
 Settings& settings() {
@@ -61,4 +62,5 @@ void settingsSave() {
     p.putUChar("ldg", s.ledLoadG);
     p.putUChar("ldb", s.ledLoadB);
     p.putUChar("lang", (uint8_t)i18nLanguage());
+    configMirror(); /* le fichier de config sur la SD reflete toujours l'etat reel */
 }

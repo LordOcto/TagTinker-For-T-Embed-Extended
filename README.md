@@ -48,10 +48,6 @@ Alternative locale : installez PlatformIO puis `pio run -e t-embed-cc1101` ; le 
        *Aperçu animation* pour la voir sans rien envoyer.
      Les réglages sont conservés en mémoire NVS. GPIO15 reste actif car il alimente aussi le
      CC1101 et l'amplificateur audio.
-   - **Réglages → Fichier de config (SD)** : *Exporter vers la SD* écrit
-     `/tagtinker/tagtinkerconfig.conf` (réglages, langue et profils) ; *Importer depuis la SD* le
-     relit après confirmation. Sert à garder ses réglages d'une version à l'autre ou d'une carte à
-     l'autre. Voir « Fichier de configuration » plus bas.
    - Placez la LED IR **tout près** de la fenêtre IR de l'étiquette. Le bouton annule l'envoi.
 
 Commandes : **tourner** = choisir / changer une valeur, **clic** = valider, **appui long** = retour.
@@ -130,17 +126,26 @@ La pastille de batterie de l'en-tête lit la jauge BQ27220 et le chargeur BQ2589
 
 ## Fichier de configuration
 
-`/tagtinker/tagtinkerconfig.conf` est un fichier texte, une ligne `cle=valeur`, `#` pour un
-commentaire. Les clés sont des **noms** (`led_color=green`) et non des numéros : le fichier reste
-valable quand le firmware évolue. Une clé absente laisse le réglage actuel ; une clé inconnue ou
-une valeur invalide est ignorée (l'écran indique combien). La liste de profils n'est remplacée que
-si le fichier contient au moins un profil valide. Un exemple complet :
+`/tagtinkerconfig.conf`, **à la racine de la carte SD**, est géré automatiquement :
+
+- **Créé** au premier démarrage avec la carte SD (réglages, langue, profils).
+- **Relu à chaque démarrage** : si vous l'avez modifié (sur un PC par exemple), vos valeurs sont
+  appliquées. Aucune action dans les menus.
+- **Toujours à jour** : chaque changement fait dans les menus est réécrit dans le fichier.
+- **Mis à jour par les nouvelles versions** : si une version ajoute des paramètres, le fichier est
+  réécrit avec les nouvelles clés, **en conservant vos valeurs**. Un fichier écrit par une version
+  plus récente n'est jamais écrasé par une version plus ancienne (utile avec le Launcher).
+- Sans carte SD, rien ne change : les réglages restent en mémoire interne (NVS).
+
+Texte lisible, une ligne `cle=valeur`, `#` pour un commentaire. Les clés sont des **noms**
+(`led_color=green`), pas des numéros : le fichier reste valable d'une version à l'autre. Une clé
+inconnue ou une valeur invalide est ignorée. La liste de profils n'est remplacée que si le fichier
+contient au moins un profil valide. Exemple complet :
 [docs/tagtinkerconfig.example.conf](docs/tagtinkerconfig.example.conf).
 
-Vous pouvez l'éditer sur un PC : valeurs numériques 0-255 / 0-100 / 1-10 selon la clé,
-couleurs `red green blue cyan magenta yellow white orange purple custom`, effets
-`static rainbow pulse comet scanner breathing`, `keyboard=azerty|qwerty`,
-`compression=auto|raw|rle`, `language=en|fr`.
+Valeurs : nombres 0-255 / 0-100 / 1-10 selon la clé ; couleurs `red green blue cyan magenta yellow
+white orange purple custom` ; effets `static rainbow pulse comet scanner breathing` ;
+`keyboard=azerty|qwerty` ; `compression=auto|raw|rle` ; `language=en|fr`.
 
 ## Développement (VS Code + PlatformIO)
 

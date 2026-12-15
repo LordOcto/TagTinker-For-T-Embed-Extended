@@ -20,6 +20,7 @@
 
 #include "battery.h"
 #include "board.h"
+#include "config_store.h"
 #include "display.h"
 #include "input.h"
 #include "leds.h"
@@ -37,6 +38,7 @@ void setup() {
     batteryInit();
     ledsInit();
     displayInit();
+    configSyncAtBoot(); /* fichier /tagtinkerconfig.conf : creation, modifications, mise a jour */
 
     inputSetIdleHook(servicesTick);
     batteryUpdate(); /* premiere mesure avant le premier dessin */

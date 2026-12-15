@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "config_store.h"
 #include "nvs_store.h"
 
 namespace {
@@ -80,6 +81,7 @@ void profilesSave() {
     /* Cle historique conservee pour la compatibilite avec les anciennes versions. */
     if(g_list.count) p.putString("bc", g_list.activeBarcode());
     else p.remove("bc");
+    configMirror();
 }
 
 const CurrentLabel& currentLabel() {

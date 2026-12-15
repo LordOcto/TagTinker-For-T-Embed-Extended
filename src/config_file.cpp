@@ -8,7 +8,7 @@
 
 namespace {
 
-/* ---- Tables partagees par l'export et l'import : une seule source de verite ---- */
+/* ---- Tables partagees par l'ecriture et la lecture : une seule source de verite ---- */
 
 struct NumKey {
     const char* key;
@@ -137,8 +137,9 @@ size_t configSerialize(const Settings& s, Lang language, const ProfileList& prof
     Out o = {out, cap, 0, false};
     out[0] = '\0';
 
-    o.put("# TagTinker configuration (one key=value per line, '#' = comment).\n");
-    o.put("# Unknown keys are ignored. Import it from: Settings > Config file (SD).\n");
+    o.put("# TagTinker configuration: one key=value per line, '#' = comment.\n");
+    o.put("# Edit it on a PC: changes are applied at the next start. Unknown keys are ignored.\n");
+    o.put("# New firmware versions add any missing keys automatically (your values are kept).\n");
     o.put("config_version=%d\n", kConfigFormatVersion);
     o.put("firmware_version=%s\n", firmwareVersion ? firmwareVersion : "?");
     o.put("\nlanguage=%s\n", i18nLanguageCode(language));
@@ -168,6 +169,9 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
     bool hasName[kMaxProfiles] = {false};
     bool hasBarcode[kMaxProfiles] = {false};
     long activeProfile = 0; /* 1..kMaxProfiles, 0 = non precise */
+    bool seenNum[sizeof(kNumKeys) / sizeof(kNumKeys[0])] = {false};
+    bool seenName[sizeof(kNameKeys) / sizeof(kNameKeys[0])] = {false};
+    bool seenLanguage = false;
 
     size_t pos = 0;
     while(pos < len) {
@@ -200,13 +204,20 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
         trimInPlace(value);
 
         /* ---- cles d'information ---- */
-        if(strcmp(key, "config_version") == 0 || strcmp(key, "firmware_version") == 0) {
+        if(strcmp(key, "config_version") == 0) {
+            long v;
+            if(parseUint(value, &v)) r.formatVersion = (int)v;
+            r.recognized = true;
+            continue;
+        }
+        if(strcmp(key, "firmware_version") == 0) {
             r.recognized = true;
             continue;
         }
 
         /* ---- langue ---- */
         if(strcmp(key, "language") == 0) {
+            seenLanguage = true;
             Lang l;
             if(i18nLanguageFromCode(value, &l)) { *language = l; r.applied++; r.recognized = true; }
             else r.ignored++;
@@ -240,8 +251,10 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
 
         /* ---- reglages numeriques ---- */
         bool done = false;
-        for(const NumKey& k : kNumKeys) {
+        for(size_t ki = 0; ki < sizeof(kNumKeys) / sizeof(kNumKeys[0]); ki++) {
+            const NumKey& k = kNumKeys[ki];
             if(strcmp(key, k.key) != 0) continue;
+            seenNum[ki] = true;
             long v;
             if(parseUint(value, &v) && v >= k.min && v <= k.max) {
                 settings->*(k.field) = (uint8_t)v;
@@ -256,8 +269,10 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
         if(done) continue;
 
         /* ---- reglages nommes ---- */
-        for(const NameKey& k : kNameKeys) {
+        for(size_t ki = 0; ki < sizeof(kNameKeys) / sizeof(kNameKeys[0]); ki++) {
+            const NameKey& k = kNameKeys[ki];
             if(strcmp(key, k.key) != 0) continue;
+            seenName[ki] = true;
             uint8_t idx;
             if(findName(k.names, k.count, value, &idx)) {
                 settings->*(k.field) = idx;
@@ -274,6 +289,11 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
 
     settingsSanitize(*settings);
 
+    /* Cles de reglage connues mais absentes : le fichier vient d'une version plus ancienne. */
+    for(size_t ki = 0; ki < sizeof(seenNum) / sizeof(seenNum[0]); ki++) if(!seenNum[ki]) r.missing++;
+    for(size_t ki = 0; ki < sizeof(seenName) / sizeof(seenName[0]); ki++) if(!seenName[ki]) r.missing++;
+    if(!seenLanguage) r.missing++;
+
     /* Profils : on ne remplace la liste que si au moins un profil est complet et valide. */
     ProfileList list;
     for(int i = 0; i < kMaxProfiles; i++) {
@@ -288,4 +308,26 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
         r.profilesReplaced = true;
     }
     return r;
+}
+
+uint32_t configCrc32(const uint8_t* data, size_t len) {
+    uint32_t crc = 0xFFFFFFFFu;
+    for(size_t i = 0; i < len; i++) {
+        crc ^= data[i];
+        for(int b = 0; b < 8; b++) crc = (crc >> 1) ^ (0xEDB88320u & (uint32_t)(-(int32_t)(crc & 1u)));
+    }
+    return ~crc;
+}
+
+SyncPlan configPlanSync(const ConfigResult& r, uint32_t fileCrc, uint32_t storedCrc) {
+    SyncPlan p;
+    if(!r.recognized) {
+        p.unreadable = true;
+        return p;
+    }
+    p.lockFile = r.formatVersion > kConfigFormatVersion;
+    p.apply = (fileCrc != storedCrc);
+    p.rewrite = !p.lockFile && r.missing > 0;
+    p.rememberCrc = p.apply && !p.rewrite; /* une reecriture memorise deja le nouveau CRC */
+    return p;
 }

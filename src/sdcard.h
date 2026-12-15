@@ -10,6 +10,9 @@ constexpr size_t kBmpNameLen = 48;
 
 bool sdInit();
 
+/* true si la carte a deja ete initialisee avec succes (ne tente jamais de l'initialiser). */
+bool sdReady();
+
 /* Liste de noms allouee a la demande (3 Ko) : liberee avec fileListFree(), pas de tampon permanent. */
 struct FileList {
     char (*names)[kBmpNameLen] = nullptr;

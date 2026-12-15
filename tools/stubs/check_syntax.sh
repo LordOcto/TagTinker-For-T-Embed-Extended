@@ -6,8 +6,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 fail=0
+# En vrai, SD.h / FS.h / Wire.h tirent <unistd.h>, <pthread.h>, <sys/stat.h>... dans CHAQUE fichier.
+# On les pre-inclut pour detecter les collisions de noms (ex. une fonction nommee sync(), read(),
+# write(), link()...) qu'une simple maquette de bibliotheque ne verrait pas.
+SYSTEM_INCLUDES="-include unistd.h -include pthread.h -include sys/stat.h -include time.h -include math.h"
 for f in src/*.cpp; do
-  g++ -std=gnu++11 -fsyntax-only -Wall -Wextra -Wno-unused-parameter \
+  g++ -std=gnu++11 -fsyntax-only -Wall -Wextra -Wno-unused-parameter $SYSTEM_INCLUDES \
       -Itools/stubs -Isrc -DTAGTINKER_VERSION='"check"' "$f" || fail=1
 done
 gcc -std=gnu11 -fsyntax-only -Wall -Wextra -Isrc src/tagtinker_proto.c || fail=1

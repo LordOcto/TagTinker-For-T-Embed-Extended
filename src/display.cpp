@@ -49,24 +49,31 @@ void drawBatteryBadge() {
     tft.fillRect(x0, 0, BADGE_W, HEADER_H, COL_HEAD);
     if(!b.hasLevel) return;
 
-    /* Eclair jaune (en charge) | icone 16x9 + pointe | pourcentage. */
-    if(b.charging) {
-        const int bx = x0 + 2;
-        tft.fillTriangle(bx + 5, 5, bx + 1, 11, bx + 5, 11, COL_WARN);
-        tft.fillTriangle(bx + 3, 10, bx + 7, 10, bx + 3, 17, COL_WARN);
-    }
-    const int ix = x0 + 12, iy = 7;
+    /* Pile 20x12 (centree verticalement dans l'en-tete), pointe a droite, puis le pourcentage. */
+    const int ix = x0 + 4, iy = 5;
+    const int innerW = 16;
     const uint16_t fillCol = b.percent <= 15 ? COL_ERR : (b.percent <= 30 ? COL_WARN : COL_OK);
-    tft.drawRect(ix, iy, 16, 9, COL_FG);
-    tft.fillRect(ix + 16, iy + 3, 2, 3, COL_FG);
-    const int w = (12 * b.percent + 50) / 100;
-    if(w > 0) tft.fillRect(ix + 2, iy + 2, w, 5, fillCol);
+    tft.drawRect(ix, iy, 20, 12, COL_FG);
+    tft.fillRect(ix + 20, iy + 4, 2, 4, COL_FG);
+    const int w = (innerW * b.percent + 50) / 100;
+    if(w > 0) tft.fillRect(ix + 2, iy + 2, w, 8, fillCol);
+
+    if(b.charging) {
+        /* Eclair jaune centre sur la pile, cerne de noir pour rester lisible sur la barre verte. */
+        const int cx = ix + 10, cy = iy + 6;
+        for(int dx = -1; dx <= 1; dx += 2) {
+            tft.fillTriangle(cx + 1 + dx, cy - 4, cx - 3 + dx, cy, cx + 1 + dx, cy, COL_BG);
+            tft.fillTriangle(cx - 1 + dx, cy, cx + 3 + dx, cy, cx - 1 + dx, cy + 4, COL_BG);
+        }
+        tft.fillTriangle(cx + 1, cy - 4, cx - 3, cy, cx + 1, cy, COL_WARN);
+        tft.fillTriangle(cx - 1, cy, cx + 3, cy, cx - 1, cy + 4, COL_WARN);
+    }
 
     char txt[8];
     snprintf(txt, sizeof(txt), "%u%%", (unsigned)b.percent);
     tft.setTextDatum(TL_DATUM);
     tft.setTextColor(COL_FG, COL_HEAD);
-    tft.drawString(txt, ix + 22, 7, 1);
+    tft.drawString(txt, ix + 26, 7, 1);
 }
 
 void drawHeader(const char* title) {

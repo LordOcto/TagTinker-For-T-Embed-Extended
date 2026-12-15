@@ -13,6 +13,10 @@ namespace {
 bool g_sdOk = false;
 }
 
+bool sdReady() {
+    return g_sdOk;
+}
+
 bool sdInit() {
     if(g_sdOk) return true;
     digitalWrite(BOARD_LORA_CS, HIGH);

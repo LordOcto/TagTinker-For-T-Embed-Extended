@@ -56,9 +56,21 @@ void applyBrightness() {
     FastLED.setBrightness((uint8_t)(((uint16_t)settings().ledBrightness * 255U + 50U) / 100U));
 }
 
+/*
+ * FastLED 3.10 (pilote RMT4) lance l'affichage en arriere-plan : show() rend la main avant la
+ * fin du transfert. L'emetteur IR ecrit dans des blocs memoire RMT qui chevauchent ceux de
+ * FastLED : une rafale IR lancee pendant un transfert LED corrompt les pixels (quelques LED,
+ * couleurs aleatoires). Pendant l'animation d'envoi on attend donc la fin du transfert, en
+ * borne (20 ms) pour ne jamais bloquer l'envoi.
+ */
+void showAndWait() {
+    FastLED.show();
+    FastLED.wait(20);
+}
+
 void showSolid(const CRGB& c) {
     fill_solid(g_leds, N, c);
-    FastLED.show();
+    showAndWait();
 }
 
 /* Pulsations de fin : retourne true tant qu'elles durent. */
@@ -194,7 +206,7 @@ void ledsActivityStart() {
     g_litCount = -1;
     applyBrightness();
     FastLED.clear(); /* toutes les LED eteintes */
-    FastLED.show();
+    showAndWait();
 }
 
 void ledsActivityTick() {
@@ -224,7 +236,7 @@ void ledsActivityBar(size_t current, size_t total) {
     g_litCount = clamped;
     const CRGB c = loadingColor();
     for(uint8_t i = 0; i < N; i++) g_leds[i] = (i < clamped) ? c : CRGB(CRGB::Black);
-    FastLED.show();
+    showAndWait();
 }
 
 void ledsActivityFinish() {

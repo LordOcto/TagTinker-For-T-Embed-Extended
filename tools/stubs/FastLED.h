@@ -12,7 +12,7 @@ struct CRGB {
 };
 struct WS2812B {}; enum { GRB = 1 };
 struct FastLEDClass {
-    void clear() {} void show() {} void setBrightness(uint8_t) {} void setDither(int) {}
+    void clear() {} void show() {} bool wait(uint32_t) { return true; } void setBrightness(uint8_t) {} void setDither(int) {}
     template <typename T, int P, int O> void addLeds(CRGB*, int) {}
 };
 extern FastLEDClass FastLED;

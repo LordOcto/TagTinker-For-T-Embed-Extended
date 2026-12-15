@@ -1,5 +1,36 @@
 # Journal des modifications
 
+## V1.5.2
+
+Retours de test de la 1.5.1 intégrés.
+
+**Corrections**
+- **Animation LED pendant l'envoi** : le clignotement n'allumait que quelques LED de couleurs
+  aléatoires et la barre laissait une LED blanche. Cause : FastLED 3.10 lance l'affichage en
+  arrière-plan, et l'émetteur IR (RMT canal 1, 4 blocs mémoire) écrit dans des blocs qui
+  chevauchent ceux de FastLED (canal 0, 2 blocs) : une rafale IR lancée pendant le transfert LED
+  corrompait les pixels. L'animation attend maintenant la fin du transfert (borné à 20 ms) avant
+  de rendre la main à l'émission. L'émetteur IR n'est pas modifié.
+- **Éclair de charge** : de nouveau centré sur la pile (pile agrandie 20×12, éclair jaune cerné de
+  noir à l'intérieur), pourcentage aligné.
+
+**Fichier de configuration** (refonte, plus d'import manuel)
+- Le menu *Fichier de config (SD)* est supprimé.
+- Fichier à la **racine** de la SD : `/tagtinkerconfig.conf`.
+- Créé au premier démarrage, **relu à chaque démarrage** (modification détectée par CRC-32 : les
+  valeurs modifiées sont appliquées), et réécrit à chaque changement fait dans les menus.
+- Nouvelle version qui ajoute des paramètres : le fichier est réécrit avec les nouvelles clés,
+  valeurs de l'utilisateur conservées. Fichier d'une version plus récente : jamais écrasé.
+- Sans carte SD ou avec un fichier non reconnu : aucun effet, aucun fichier touché.
+
+**Technique**
+- Le contrôle de syntaxe (`tools/stubs/check_syntax.sh`) pré-inclut désormais les en-têtes système
+  (`unistd.h`, `pthread.h`...) que la vraie bibliothèque SD charge : il détecte les collisions de
+  noms avec le système (une fonction nommée `sync()` faisait échouer la compilation réelle).
+- Décision de synchronisation extraite en fonction pure (`configPlanSync`) et testée sur PC pour
+  7 scénarios (inchangé, modifié, premier démarrage, nouvelle version, ancien fichier modifié,
+  fichier plus récent, fichier inconnu) ; CRC-32 vérifié sur le vecteur de référence.
+
 ## V1.5.1
 
 Retours de test de la 1.5.0 intégrés.
@@ -13,7 +44,7 @@ Retours de test de la 1.5.0 intégrés.
   désactivable, *Aperçu animation* pour la tester sans envoyer. Respecte la luminosité LED
   (0 % = aucune LED allumée). Les rafraîchissements LED n'ont lieu qu'entre deux rafales IR
   (jamais pendant) et uniquement quand l'affichage change.
-- **Fichier de configuration** `/tagtinker/tagtinkerconfig.conf` : export / import des réglages,
+- **Fichier de configuration** (remplacé en 1.5.2 : voir ci-dessus) : export / import des réglages,
   de la langue et des profils (Réglages > *Fichier de config (SD)*). Format texte à clés nommées,
   tolérant (clés inconnues et valeurs invalides ignorées et comptées), import avec confirmation,
   rien n'est modifié si le fichier n'est pas reconnu.

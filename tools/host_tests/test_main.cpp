@@ -128,7 +128,7 @@ static void test_i18n() {
         for(const char* p = en; *p; p++) CHECK((unsigned char)*p < 128);
         for(const char* p = fr; *p; p++) CHECK((unsigned char)*p < 128);
         /* Pieds de page : 53 caracteres maximum. */
-        if(id >= STR_FOOT_LIST && id <= STR_FOOT_IMPORT) {
+        if(id >= STR_FOOT_LIST && id <= STR_FOOT_PRESS_STOP) {
             if(strlen(en) > 53 || strlen(fr) > 53) printf("  pied trop long id=%d\n", id);
             CHECK(strlen(en) <= 53);
             CHECK(strlen(fr) <= 53);
@@ -450,6 +450,7 @@ static void test_config() {
     Settings s2; Lang lang2 = Lang::EN; ProfileList pl2;
     ConfigResult r = configParse(buf, n, &s2, &lang2, &pl2);
     CHECK(r.recognized && r.ignored == 0 && r.profiles == 2 && r.profilesReplaced);
+    CHECK(r.formatVersion == kConfigFormatVersion && r.missing == 0); /* fichier complet */
     CHECK(lang2 == Lang::FR);
     CHECK(memcmp(&s, &s2, sizeof(Settings)) == 0);
     CHECK(pl2.count == 2 && pl2.active == 0);
@@ -461,6 +462,7 @@ static void test_config() {
     plk.add(mk("KEEP", "A0000000000000000"));
     r = configParse(partial, strlen(partial), &keep, &lk, &plk);
     CHECK(r.recognized && r.applied == 1 && r.ignored == 0 && keep.ledSpeed == 3);
+    CHECK(r.missing == 18 && r.formatVersion == 0); /* 19 cles de reglage connues, 1 presente */
     CHECK(keep.ledColor == 4 && keep.brightness == 33 && lk == Lang::FR);
     CHECK(!r.profilesReplaced && plk.count == 1 && strcmp(plk.items[0].name, "KEEP") == 0);
 
@@ -478,7 +480,7 @@ static void test_config() {
         "screen_brightness =  80  \r\n";
     Settings m; Lang lm = Lang::EN; ProfileList plm;
     r = configParse(messy, strlen(messy), &m, &lm, &plm);
-    CHECK(r.recognized && r.applied == 2 && r.ignored == 7);
+    CHECK(r.recognized && r.applied == 2 && r.ignored == 7 && r.formatVersion == 1 && r.missing == 13);
     CHECK(m.ledColor == 1 && m.brightness == 80 && m.ledSpeed == 5 && m.dataRepeats == 2 && lm == Lang::EN);
 
     /* Profils : code-barres invalide ignore, trous compactes, profil actif suit son profil. */
@@ -532,6 +534,63 @@ static void test_config() {
     CHECK(n > 0 && n < sizeof(buf) / 2);
 }
 
+static void test_sync_plan() {
+    /* CRC-32 : vecteur de reference + sensibilite a une modification */
+    CHECK(configCrc32((const uint8_t*)"123456789", 9) == 0xCBF43926u);
+    CHECK(configCrc32((const uint8_t*)"", 0) == 0u);
+    CHECK(configCrc32((const uint8_t*)"123456788", 9) != 0xCBF43926u);
+
+    ConfigResult ok; ok.recognized = true; ok.formatVersion = kConfigFormatVersion; ok.missing = 0;
+
+    /* 1. Rien n'a change : on ne touche a rien */
+    SyncPlan p = configPlanSync(ok, 111, 111);
+    CHECK(!p.unreadable && !p.lockFile && !p.apply && !p.rewrite && !p.rememberCrc);
+
+    /* 2. Modifie depuis un PC : appliquer et memoriser */
+    p = configPlanSync(ok, 222, 111);
+    CHECK(p.apply && !p.rewrite && p.rememberCrc && !p.lockFile);
+
+    /* 3. Premier demarrage avec un fichier pre-existant (aucun CRC memorise) : appliquer */
+    p = configPlanSync(ok, 222, 0);
+    CHECK(p.apply && p.rememberCrc);
+
+    /* 4. Nouvelle version avec de nouvelles cles, fichier inchange : reecrire sans appliquer */
+    ConfigResult old = ok; old.missing = 3;
+    p = configPlanSync(old, 111, 111);
+    CHECK(!p.apply && p.rewrite && !p.rememberCrc);
+
+    /* 5. Ancien fichier modifie par l'utilisateur ET incomplet : appliquer puis reecrire */
+    p = configPlanSync(old, 222, 111);
+    CHECK(p.apply && p.rewrite && !p.rememberCrc);
+
+    /* 6. Fichier d'une version plus recente : verrouille, jamais reecrit, meme s'il manque des cles */
+    ConfigResult newer = ok; newer.formatVersion = kConfigFormatVersion + 1; newer.missing = 5;
+    p = configPlanSync(newer, 222, 111);
+    CHECK(p.lockFile && p.apply && !p.rewrite && p.rememberCrc);
+    p = configPlanSync(newer, 111, 111);
+    CHECK(p.lockFile && !p.apply && !p.rewrite);
+
+    /* 7. Fichier non reconnu : on n'y touche pas du tout */
+    ConfigResult junk;
+    p = configPlanSync(junk, 222, 111);
+    CHECK(p.unreadable && !p.apply && !p.rewrite && !p.rememberCrc && !p.lockFile);
+
+    /* Bout en bout : un fichier ecrit par "l'ancienne version" (sans les cles d'animation LED)
+     * est complete en gardant les valeurs de l'utilisateur. */
+    const char* oldFile = "config_version=1\nlanguage=fr\nled_color=purple\nled_speed=8\n";
+    Settings s; Lang l = Lang::EN; ProfileList pl;
+    ConfigResult r = configParse(oldFile, strlen(oldFile), &s, &l, &pl);
+    p = configPlanSync(r, 5, 5);
+    CHECK(p.rewrite && !p.apply);
+    CHECK(s.ledColor == 6 + 2 && s.ledSpeed == 8 && l == Lang::FR); /* "purple" = index 8 */
+    char out[kConfigSerializeBuffer];
+    size_t n = configSerialize(s, l, pl, "x", out, sizeof(out));
+    Settings s2; Lang l2 = Lang::EN; ProfileList pl2;
+    ConfigResult r2 = configParse(out, n, &s2, &l2, &pl2);
+    CHECK(r2.missing == 0 && s2.ledColor == s.ledColor && s2.ledSpeed == 8 && l2 == Lang::FR);
+    CHECK(!configPlanSync(r2, configCrc32((const uint8_t*)out, n), configCrc32((const uint8_t*)out, n)).rewrite);
+}
+
 int main() {
     struct { const char* name; void (*fn)(); } tests[] = {
         {"code-barres", test_barcode},      {"plans de pixels (equivalence)", test_bitplanes_equivalent},
@@ -539,6 +598,7 @@ int main() {
         {"profils", test_profiles},         {"BMP", test_bmp},
         {"clavier", test_keyboard},         {"LED", test_led},
         {"batterie", test_battery},         {"fichier de config", test_config},
+        {"synchro au demarrage", test_sync_plan},
     };
     for(auto& t : tests) {
         const int before = g_failed;

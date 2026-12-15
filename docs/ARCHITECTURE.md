@@ -41,11 +41,18 @@ des `enum` locaux (jamais de nombres magiques).
 **Un effet LED** : valeur dans `LedEffect`, texte dans `strings.def` (groupe contigu — ne pas
 insérer au milieu), calcul dans `led_math.h` s'il est testable, rendu dans `leds.cpp`.
 
-**Une clé de configuration** (fichier `.conf`) : ajouter une ligne dans `kNumKeys` ou `kNameKeys`
-de `config_file.cpp` — la même table sert à l'export et à l'import. Utiliser un **nom stable**
-(jamais un numéro d'index). Si le champ n'existe pas encore dans `Settings`, l'ajouter d'abord
-(valeur par défaut + `settingsSanitize` + clé NVS). Un test d'aller-retour couvre automatiquement
-toute clé ajoutée à la table.
+**Une clé de configuration** (fichier `/tagtinkerconfig.conf`) : ajouter une ligne dans `kNumKeys`
+ou `kNameKeys` de `config_file.cpp` — la même table sert à l'écriture et à la lecture. Utiliser un
+**nom stable** (jamais un numéro d'index). Si le champ n'existe pas encore dans `Settings`,
+l'ajouter d'abord (valeur par défaut + `settingsSanitize` + clé NVS). C'est tout : au premier
+démarrage de la nouvelle version, le fichier existant est détecté comme incomplet
+(`ConfigResult::missing`) et réécrit avec la nouvelle clé, valeurs de l'utilisateur conservées.
+Ne bumper `kConfigFormatVersion` que pour un changement **incompatible** du format.
+
+**Synchronisation de la configuration** : `configSyncAtBoot()` (au démarrage) et `configMirror()`
+(après chaque `settingsSave()` / `profilesSave()`). Le CRC du dernier contenu connu est gardé en
+NVS (`cfgcrc`) : un CRC différent au démarrage = fichier modifié à la main. La décision
+(`configPlanSync`) est pure et testée ; ne pas y mettre d'accès SD.
 
 **Animation LED d'envoi** : `leds.cpp` (états `Blink` / `Bar` / `Pulses`), calculs dans
 `led_math.h`. `tx_engine` expose `txSetTickHook()`, appelé avant chaque rafale IR : c'est le seul
@@ -64,7 +71,11 @@ Ne dessiner qu'en cas de changement d'état. Les pulsations de fin sont animées
 ## Points matériels à connaître
 
 - Bus SPI partagé écran / SD / CC1101 : ne jamais accéder à la SD pendant une émission IR.
-- IR : RMT canal 1, 4 blocs mémoire (`ir_tx.cpp`) ; FastLED : RMT canal 0
-  (`-DFASTLED_RMT_MAX_CHANNELS=1`). Ne pas changer sans test sur l'appareil.
+- IR : RMT canal 1, 4 blocs mémoire (`ir_tx.cpp`) ; FastLED 3.10 : RMT canal 0, 2 blocs, affichage
+  **asynchrone** (`show()` rend la main avant la fin). Les blocs mémoire des deux se chevauchent :
+  ne jamais lancer une rafale IR pendant un transfert LED → après `FastLED.show()` hors du
+  fonctionnement normal des effets, appeler `FastLED.wait()` (voir `showAndWait()` dans `leds.cpp`).
+  Le drapeau `-DFASTLED_RMT_MAX_CHANNELS` n'est plus lu depuis FastLED 3.10. Ne pas modifier
+  `ir_tx.cpp` sans test sur l'appareil.
 - Touche Back = GPIO 6 (`BOARD_USER_KEY`), état de repos lu au démarrage.
 - Batterie : BQ27220 (0x55) et BQ25896 (0x6B) sur I2C GPIO 8/18, lecture seule.

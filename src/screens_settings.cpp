@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "config_store.h"
 #include "display.h"
 #include "i18n.h"
 #include "input.h"
@@ -389,78 +388,9 @@ void screenAdvanced() {
     }
 }
 
-/* ---- Fichier de configuration (carte SD) ---- */
-
-enum { CFG_EXPORT, CFG_IMPORT, CFG_BACK, CFG_COUNT };
-
-void configLabel(int idx, char* out, size_t n) {
-    static const StrId ids[CFG_COUNT] = {STR_CFG_EXPORT, STR_CFG_IMPORT, STR_BACK};
-    snprintf(out, n, "%s", tr(ids[idx]));
-}
-
-/* Message d'erreur commun a l'export et a l'import. */
-void showConfigError(ConfigIo status) {
-    switch(status) {
-    case ConfigIo::NoSd:
-        showMessage(tr(STR_SD_TITLE), COL_ERR, tr(STR_SD_NOT_FOUND), tr(STR_SD_USE_FAT32));
-        break;
-    case ConfigIo::NotFound:
-        showMessage(tr(STR_CFG_MENU), COL_WARN, tr(STR_CFG_NOT_FOUND), CONFIG_PATH);
-        break;
-    case ConfigIo::TooBig: showMessage(tr(STR_CFG_MENU), COL_ERR, tr(STR_CFG_TOO_BIG)); break;
-    case ConfigIo::NotConfig: showMessage(tr(STR_CFG_MENU), COL_ERR, tr(STR_CFG_NOT_CONFIG)); break;
-    case ConfigIo::NoMemory: showMessage(tr(STR_CFG_MENU), COL_ERR, tr(STR_ERR_MEMORY)); break;
-    default: showMessage(tr(STR_CFG_MENU), COL_ERR, tr(STR_CFG_WRITE_FAIL)); break;
-    }
-}
-
-void doExport() {
-    const ConfigIo st = configExport();
-    if(st == ConfigIo::Ok) showMessage(tr(STR_CFG_EXPORT), COL_OK, tr(STR_CFG_EXPORT_OK), CONFIG_PATH);
-    else showConfigError(st);
-}
-
-void doImport() {
-    /* L'import remplace les reglages et profils : confirmation obligatoire. */
-    clearScreen(tr(STR_CFG_IMPORT));
-    tft.setTextDatum(TL_DATUM);
-    tft.setTextColor(COL_WARN, COL_BG);
-    tft.drawString(tr(STR_CFG_IMPORT_ASK1), 8, 36, 2);
-    tft.setTextColor(COL_FG, COL_BG);
-    tft.drawString(tr(STR_CFG_IMPORT_ASK2), 8, 60, 2);
-    tft.drawString(tr(STR_CFG_IMPORT_ASK3), 8, 82, 2);
-    drawFooter(tr(STR_FOOT_IMPORT));
-    for(;;) {
-        const Ev e = waitEvent();
-        if(e == EV_LONG) return;
-        if(e == EV_CLICK) break;
-    }
-
-    ConfigResult r;
-    const ConfigIo st = configImport(&r);
-    if(st != ConfigIo::Ok) {
-        showConfigError(st);
-        return;
-    }
-    char counts[40], ignored[40];
-    snprintf(counts, sizeof(counts), tr(STR_CFG_IMPORT_COUNTS), (unsigned)r.applied, (unsigned)r.profiles);
-    snprintf(ignored, sizeof(ignored), tr(STR_CFG_IGNORED), (unsigned)r.ignored);
-    showMessage(tr(STR_CFG_IMPORT), COL_OK, tr(STR_CFG_IMPORT_OK), counts, r.ignored ? ignored : nullptr);
-}
-
-void screenConfigFile() {
-    int sel = 0;
-    for(;;) {
-        sel = runList(tr(STR_CFG_MENU), configLabel, CFG_COUNT, sel, tr(STR_FOOT_OPEN));
-        if(sel < 0 || sel == CFG_BACK) return;
-        if(sel == CFG_EXPORT) doExport();
-        else doImport();
-    }
-}
-
 /* ---- Menu Reglages ---- */
 
-enum { SET_LANGUAGE, SET_SCREEN, SET_LED, SET_TX, SET_ADVANCED, SET_CONFIG, SET_BACK, SET_COUNT };
+enum { SET_LANGUAGE, SET_SCREEN, SET_LED, SET_TX, SET_ADVANCED, SET_BACK, SET_COUNT };
 
 void settingsLabel(int idx, char* out, size_t n) {
     const Settings& s = settings();
@@ -470,7 +400,6 @@ void settingsLabel(int idx, char* out, size_t n) {
     case SET_LED: snprintf(out, n, "%s", tr(STR_SET_LED)); break;
     case SET_TX: snprintf(out, n, "%s", tr(STR_SET_TX)); break;
     case SET_ADVANCED: snprintf(out, n, "%s", tr(STR_SET_ADVANCED)); break;
-    case SET_CONFIG: snprintf(out, n, "%s", tr(STR_CFG_MENU)); break;
     default: snprintf(out, n, "%s", tr(STR_BACK)); break;
     }
 }
@@ -488,7 +417,6 @@ void screenSettings() {
         case SET_LED: screenLedOptions(); break;
         case SET_TX: screenTransmissionSettings(); break;
         case SET_ADVANCED: screenAdvanced(); break;
-        case SET_CONFIG: screenConfigFile(); break;
         }
     }
 }
