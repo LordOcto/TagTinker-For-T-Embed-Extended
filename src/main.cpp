@@ -41,8 +41,18 @@ struct Settings {
     uint8_t compression; /* 0 auto, 1 brut, 2 RLE */
     uint8_t encInvert;   /* 0 normal, 1 inverse */
     uint8_t rotation;    /* 1 ou 3 */
+    uint8_t brightness;  /* retroeclairage : 10..100 % */
 };
-static Settings g_set = {2, 0, 0, 3};
+static Settings g_set = {2, 0, 0, 3, 100};
+
+static constexpr uint8_t BL_PWM_CHANNEL = 7;
+static constexpr uint32_t BL_PWM_FREQUENCY = 5000;
+static constexpr uint8_t BL_PWM_RESOLUTION = 8;
+
+static void applyScreenBrightness() {
+    uint16_t duty = ((uint16_t)g_set.brightness * 255U) / 100U;
+    ledcWrite(BL_PWM_CHANNEL, duty);
+}
 
 static char g_barcode[18] = "A0000000000000000";
 static bool g_hasTag = false;
@@ -213,11 +223,13 @@ static void settingsLoad() {
     g_set.compression = prefs.getUChar("cmp", 0);
     g_set.encInvert = prefs.getUChar("inv", 0);
     g_set.rotation = prefs.getUChar("rot", 3);
+    g_set.brightness = prefs.getUChar("bri", 100);
     g_language = prefs.getUChar("lang", UI_EN) == UI_FR ? UI_FR : UI_EN;
     if(g_set.dataRepeats < 1 || g_set.dataRepeats > 10) g_set.dataRepeats = 2;
     if(g_set.compression > 2) g_set.compression = 0;
     if(g_set.encInvert > 1) g_set.encInvert = 0;
     if(g_set.rotation != 1 && g_set.rotation != 3) g_set.rotation = 3;
+    if(g_set.brightness < 10 || g_set.brightness > 100) g_set.brightness = 100;
     String bc = prefs.getString("bc", "");
     if(bc.length() == 17) strncpy(g_barcode, bc.c_str(), 17);
     g_barcode[17] = '\0';
@@ -228,6 +240,7 @@ static void settingsSave() {
     prefs.putUChar("cmp", g_set.compression);
     prefs.putUChar("inv", g_set.encInvert);
     prefs.putUChar("rot", g_set.rotation);
+    prefs.putUChar("bri", g_set.brightness);
     prefs.putUChar("lang", (uint8_t)g_language);
 }
 
@@ -704,6 +717,30 @@ static void screenSend() {
 
 /* --- Settings and submenus --- */
 
+static void screenBrightness() {
+    int sel = 0;
+    for(;;) {
+        char value[24];
+        snprintf(value, sizeof(value), "%s: %u%%", uiText("Luminosite ecran"), g_set.brightness);
+        clearScreen("Luminosite ecran");
+        tft.setTextDatum(TL_DATUM);
+        tft.setTextColor(COL_FG, COL_BG);
+        tft.drawString(value, 8, 42, 2);
+        tft.drawRect(8, 78, 304, 18, COL_DIM);
+        uint16_t fillWidth = (uint16_t)(300U * g_set.brightness / 100U);
+        tft.fillRect(10, 80, fillWidth, 14, COL_SEL);
+        drawFooter("Clic: changer   Appui long: retour");
+
+        Ev e = waitEvent();
+        if(e == EV_LONG) return;
+        if(e == EV_CLICK) {
+            g_set.brightness = (g_set.brightness >= 100) ? 10 : g_set.brightness + 10;
+            applyScreenBrightness();
+            settingsSave();
+        }
+    }
+}
+
 static void languageLabel(int idx, char* out, size_t n) {
     snprintf(out, n, "%s%s", idx == (int)g_language ? "> " : "  ", idx == 0 ? "English" : "Francais");
 }
@@ -795,12 +832,13 @@ static void screenAdvanced() {
     }
 }
 
-#define SETTINGS_COUNT 4
+#define SETTINGS_COUNT 5
 static void settingsLabel(int idx, char* out, size_t n) {
     switch(idx) {
     case 0: snprintf(out, n, "%s: %s", uiText("Langue"), g_language == UI_EN ? "English" : "Francais"); break;
-    case 1: snprintf(out, n, "%s", uiText("Reglages transmission")); break;
-    case 2: snprintf(out, n, "%s", uiText("Avance")); break;
+    case 1: snprintf(out, n, "%s: %u%%", uiText("Luminosite ecran"), g_set.brightness); break;
+    case 2: snprintf(out, n, "%s", uiText("Reglages transmission")); break;
+    case 3: snprintf(out, n, "%s", uiText("Avance")); break;
     default: snprintf(out, n, "%s", uiText("Retour")); break;
     }
 }
@@ -812,8 +850,9 @@ static void screenSettings() {
                       "Clic: ouvrir / changer   Appui long: retour");
         if(sel < 0 || sel == SETTINGS_COUNT - 1) return;
         if(sel == 0) screenLanguage();
-        else if(sel == 1) screenTransmissionSettings();
-        else if(sel == 2) screenAdvanced();
+        else if(sel == 1) screenBrightness();
+        else if(sel == 2) screenTransmissionSettings();
+        else if(sel == 3) screenAdvanced();
     }
 }
 
@@ -869,6 +908,9 @@ void setup() {
     delay(50);
 
     settingsLoad();
+    ledcSetup(BL_PWM_CHANNEL, BL_PWM_FREQUENCY, BL_PWM_RESOLUTION);
+    ledcAttachPin(DISPLAY_BL, BL_PWM_CHANNEL);
+    applyScreenBrightness();
 
     tft.init();
     tft.setRotation(g_set.rotation);
