@@ -25,7 +25,7 @@
 #include <string.h>
 #include "driver/rmt.h"
 
-#define IR_RMT_CHANNEL RMT_CHANNEL_0
+#define IR_RMT_CHANNEL RMT_CHANNEL_1 /* RMT_CHANNEL_0 reserve a FastLED aux WS2812 */
 #define IR_RMT_CLK_DIV 8 /* 80 MHz / 8 = 10 MHz */
 #define IR_CARRIER_HZ  1250000
 #define IR_MAX_FRAME   255

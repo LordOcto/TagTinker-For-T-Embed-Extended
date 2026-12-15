@@ -22,8 +22,9 @@ de la carte (GPIO 2).
    - `tagtinker-tembed-full.bin` : image complète à flasher à l'adresse `0x0`
      (esptool / outil web), seulement si vous voulez remplacer le firmware.
 
-Alternative locale : installez PlatformIO puis `pio run` ; le binaire est
-`.pio/build/t-embed-cc1101/firmware.bin`.
+Alternative locale : installez PlatformIO puis `pio run -e t-embed-cc1101` ; le binaire est
+`.pio/build/t-embed-cc1101/TagTinker-T-Embed-V1.4.bin`. Le workflow GitHub publie aussi
+`TagTinker-T-Embed-V1.4.bin` (application) et `TagTinker-T-Embed-V1.4-Full.bin` (image complète).
 
 ## Utilisation
 
@@ -36,6 +37,7 @@ Alternative locale : installez PlatformIO puis `pio run` ; le binaire est
      ajouter un code-barres (1 lettre + 16 chiffres), renommer ou supprimer un profil.
      Le profil actif et les autres profils sont conservés en mémoire NVS.
    - **Envoyer une image BMP** → choisissez le fichier → page (0-7) → clic pour envoyer.
+   - **Réglages → Options LED** : activer/désactiver les 8 LED RGB, choisir une couleur, régler la luminosité (0–100 %) et sélectionner un effet (fixe, arc-en-ciel ou pulsation). Les réglages sont conservés en mémoire NVS. « Éteindre » coupe les pixels par logiciel ; GPIO15 reste actif car il alimente aussi le CC1101 et l’amplificateur audio.
    - Placez la LED IR **tout près** de la fenêtre IR de l'étiquette. Le bouton annule l'envoi.
 
 Commandes : **tourner** = choisir / changer une valeur, **clic** = valider, **appui long** = retour.
@@ -92,3 +94,16 @@ The interface starts in English on first boot. English/French can be selected in
 Settings and the choice is stored in ESP32 Preferences (NVS). Existing
 transmission parameters remain available under Settings > Transmission Settings;
 encoder direction and display rotation are under Settings > Advanced.
+
+
+## Versionnement
+
+Le firmware suit un versionnement progressif : `V1.0`, `V1.1`, `V1.2`, etc.
+Une correction ou modification ciblée sans nouvelle fonctionnalité incrémente le
+correctif, par exemple `V1.2.1`. La version affichée dans le menu principal et
+le nom du binaire doivent toujours correspondre à la version publiée.
+
+Les 8 LED WS2812 intégrées sont pilotées sur GPIO14. Leur alimentation partagée GPIO15 reste activée pour préserver le CC1101 et l’amplificateur audio ; l’option « Off » éteint les pixels sans couper cette alimentation. FastLED utilise le canal RMT0 ; l’émetteur IR est affecté au canal RMT1. Les timings et les données du protocole IR ne sont pas modifiés.
+
+Version actuelle : **V1.4**. Le binaire PlatformIO est nommé
+`TagTinker-T-Embed-V1.4.bin`.

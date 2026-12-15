@@ -4,7 +4,9 @@
  */
 #pragma once
 
-#define BOARD_PWR_EN 15 /* alimentation des peripheriques : doit etre a HIGH */
+#define BOARD_PWR_EN 15 /* alimentation partagee : CC1101, WS2812 et ampli audio */
+#define BOARD_RGB_LED 14 /* donnees des 8 LED WS2812 (ordre GRB) */
+#define BOARD_RGB_LED_COUNT 8
 
 /* Infrarouge */
 #define BOARD_IR_TX 2 /* "BOARD_IR_EN" chez LilyGo : sortie vers la LED IR */
