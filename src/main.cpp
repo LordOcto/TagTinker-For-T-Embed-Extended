@@ -41,7 +41,7 @@ struct Settings {
     uint8_t compression; /* 0 auto, 1 brut, 2 RLE */
     uint8_t encInvert;   /* 0 normal, 1 inverse */
     uint8_t rotation;    /* 1 ou 3 */
-    uint8_t brightness;  /* retroeclairage : 10..100 % */
+    uint8_t brightness;  /* niveau utilisateur : 0..100 % */
 };
 static Settings g_set = {2, 0, 0, 3, 100};
 
@@ -50,7 +50,13 @@ static constexpr uint32_t BL_PWM_FREQUENCY = 5000;
 static constexpr uint8_t BL_PWM_RESOLUTION = 8;
 
 static void applyScreenBrightness() {
-    uint16_t duty = ((uint16_t)g_set.brightness * 255U) / 100U;
+    /*
+     * Valeur affichee : 0..100 %.
+     * Valeur physique : 10..100 % pour conserver un retroeclairage visible.
+     * Le calcul entier produit une consigne PWM stable sur 8 bits.
+     */
+    const uint16_t realPercent = 10U + ((uint16_t)g_set.brightness * 90U + 50U) / 100U;
+    const uint16_t duty = (realPercent * 255U + 50U) / 100U;
     ledcWrite(BL_PWM_CHANNEL, duty);
 }
 
@@ -229,7 +235,7 @@ static void settingsLoad() {
     if(g_set.compression > 2) g_set.compression = 0;
     if(g_set.encInvert > 1) g_set.encInvert = 0;
     if(g_set.rotation != 1 && g_set.rotation != 3) g_set.rotation = 3;
-    if(g_set.brightness < 10 || g_set.brightness > 100) g_set.brightness = 100;
+    if(g_set.brightness > 100) g_set.brightness = 100;
     String bc = prefs.getString("bc", "");
     if(bc.length() == 17) strncpy(g_barcode, bc.c_str(), 17);
     g_barcode[17] = '\0';
@@ -718,25 +724,33 @@ static void screenSend() {
 /* --- Settings and submenus --- */
 
 static void screenBrightness() {
-    int sel = 0;
+    /* La molette ajuste le niveau par pas de 1 %. Le clic central est inutile ici. */
     for(;;) {
         char value[24];
         snprintf(value, sizeof(value), "%s: %u%%", uiText("Luminosite ecran"), g_set.brightness);
+
         clearScreen("Luminosite ecran");
         tft.setTextDatum(TL_DATUM);
         tft.setTextColor(COL_FG, COL_BG);
         tft.drawString(value, 8, 42, 2);
+
         tft.drawRect(8, 78, 304, 18, COL_DIM);
-        uint16_t fillWidth = (uint16_t)(300U * g_set.brightness / 100U);
-        tft.fillRect(10, 80, fillWidth, 14, COL_SEL);
-        drawFooter("Clic: changer   Appui long: retour");
+        const uint16_t fillWidth = (uint16_t)(300U * g_set.brightness / 100U);
+        if(fillWidth > 0U) tft.fillRect(10, 80, fillWidth, 14, COL_SEL);
+
+        drawFooter("Tourner: luminosite  Appui long: retour");
 
         Ev e = waitEvent();
-        if(e == EV_LONG) return;
-        if(e == EV_CLICK) {
-            g_set.brightness = (g_set.brightness >= 100) ? 10 : g_set.brightness + 10;
-            applyScreenBrightness();
+        if(e == EV_LONG) {
             settingsSave();
+            return;
+        }
+        if(e == EV_CW && g_set.brightness < 100U) {
+            ++g_set.brightness;
+            applyScreenBrightness();
+        } else if(e == EV_CCW && g_set.brightness > 0U) {
+            --g_set.brightness;
+            applyScreenBrightness();
         }
     }
 }
@@ -908,13 +922,15 @@ void setup() {
     delay(50);
 
     settingsLoad();
-    ledcSetup(BL_PWM_CHANNEL, BL_PWM_FREQUENCY, BL_PWM_RESOLUTION);
-    ledcAttachPin(DISPLAY_BL, BL_PWM_CHANNEL);
-    applyScreenBrightness();
 
     tft.init();
     tft.setRotation(g_set.rotation);
     tft.fillScreen(COL_BG);
+
+    /* Attacher le PWM apres tft.init(), qui configure aussi TFT_BL. */
+    ledcSetup(BL_PWM_CHANNEL, BL_PWM_FREQUENCY, BL_PWM_RESOLUTION);
+    ledcAttachPin(DISPLAY_BL, BL_PWM_CHANNEL);
+    applyScreenBrightness();
 
     updateTagFromBarcode();
     /* Au premier demarrage le code par defaut n'est pas une vraie etiquette */

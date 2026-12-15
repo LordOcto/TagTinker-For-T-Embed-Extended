@@ -15,6 +15,7 @@ static const UiTranslation UI_TEXT[] = {
  {"Appuyez sur le bouton pour annuler", "Press button to cancel"},
  {"Clic: changer / lancer   Appui long: retour", "Click: change / launch   Hold: back"},
  {"Clic: changer   Appui long: retour", "Click: change   Hold: back"},
+ {"Tourner: luminosite  Appui long: retour", "Turn: brightness  Hold: back"},
  {"Code-barres de l'etiquette", "Label barcode"}, {"VALIDER", "CONFIRM"},
  {"Envoi en cours", "Sending"}, {"Reveil de l'etiquette...", "Waking label..."},
  {"Envoi des parametres...", "Sending parameters..."}, {"Envoi de l'image...", "Sending image..."},
