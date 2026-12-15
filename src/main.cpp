@@ -26,6 +26,7 @@
 #include "board_pins.h"
 #include "ir_tx.h"
 #include "tagtinker_proto.h"
+#include "ui_text.h"
 
 /* ------------------------------------------------------------------------ */
 /* Etat global                                                              */
@@ -122,14 +123,14 @@ static void drawHeader(const char* title) {
     tft.fillRect(0, 0, SCR_W, 22, COL_HEAD);
     tft.setTextColor(COL_FG, COL_HEAD);
     tft.setTextDatum(TL_DATUM);
-    tft.drawString(title, 6, 3, 2);
+    tft.drawString(uiText(title), 6, 3, 2);
 }
 
 static void drawFooter(const char* text) {
     tft.fillRect(0, SCR_H - 16, SCR_W, 16, COL_BG);
     tft.setTextColor(COL_DIM, COL_BG);
     tft.setTextDatum(TL_DATUM);
-    tft.drawString(text, 6, SCR_H - 16, 1);
+    tft.drawString(uiText(text), 6, SCR_H - 16, 1);
 }
 
 static void clearScreen(const char* title) {
@@ -165,7 +166,7 @@ static int runList(const char* title, LabelFn label, int count, int start, const
                 tft.setTextColor(COL_FG, COL_BG);
             }
             tft.setTextDatum(TL_DATUM);
-            tft.drawString(buf, 8, y + 2, 2);
+            tft.drawString(uiText(buf), 8, y + 2, 2);
         }
         if(count > VISIBLE) {
             tft.setTextColor(COL_DIM, COL_BG);
@@ -193,7 +194,7 @@ static void showMessage(const char* title, uint16_t color, const char* l1, const
     for(int i = 0; i < 4; i++) {
         if(!lines[i]) continue;
         tft.setTextColor(i == 0 ? color : COL_FG, COL_BG);
-        tft.drawString(lines[i], 8, 34 + i * 22, 2);
+        tft.drawString(uiText(lines[i]), 8, 34 + i * 22, 2);
     }
     drawFooter("Clic: continuer");
     for(;;) {
@@ -212,6 +213,7 @@ static void settingsLoad() {
     g_set.compression = prefs.getUChar("cmp", 0);
     g_set.encInvert = prefs.getUChar("inv", 0);
     g_set.rotation = prefs.getUChar("rot", 3);
+    g_language = prefs.getUChar("lang", UI_EN) == UI_FR ? UI_FR : UI_EN;
     if(g_set.dataRepeats < 1 || g_set.dataRepeats > 10) g_set.dataRepeats = 2;
     if(g_set.compression > 2) g_set.compression = 0;
     if(g_set.encInvert > 1) g_set.encInvert = 0;
@@ -226,6 +228,7 @@ static void settingsSave() {
     prefs.putUChar("cmp", g_set.compression);
     prefs.putUChar("inv", g_set.encInvert);
     prefs.putUChar("rot", g_set.rotation);
+    prefs.putUChar("lang", (uint8_t)g_language);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -376,7 +379,7 @@ static void drawTx(const char* stage, size_t cur, size_t total) {
     tft.fillRect(0, 30, SCR_W, 90, COL_BG);
     tft.setTextDatum(TL_DATUM);
     tft.setTextColor(COL_FG, COL_BG);
-    tft.drawString(stage, 8, 34, 2);
+    tft.drawString(uiText(stage), 8, 34, 2);
 
     const int bx = 8, by = 70, bw = SCR_W - 16, bh = 18;
     tft.drawRect(bx, by, bw, bh, COL_DIM);
@@ -385,7 +388,8 @@ static void drawTx(const char* stage, size_t cur, size_t total) {
         tft.fillRect(bx + 2, by + 2, fill, bh - 4, COL_OK);
     }
     char buf[32];
-    snprintf(buf, sizeof(buf), "%u / %u trames", (unsigned)cur, (unsigned)total);
+    if(g_language == UI_EN) snprintf(buf, sizeof(buf), "%u / %u frames", (unsigned)cur, (unsigned)total);
+    else snprintf(buf, sizeof(buf), "%u / %u trames", (unsigned)cur, (unsigned)total);
     tft.setTextColor(COL_DIM, COL_BG);
     tft.drawString(buf, 8, 96, 2);
 }
@@ -566,7 +570,7 @@ static bool editBarcode() {
         else tft.drawRect(100, 100, 120, 26, COL_DIM);
         tft.setTextColor(cur == 17 ? COL_BG : COL_FG, cur == 17 ? COL_OK : COL_BG);
         tft.setTextDatum(MC_DATUM);
-        tft.drawString("VALIDER", 160, 113, 2);
+        tft.drawString(uiText("VALIDER"), 160, 113, 2);
         drawFooter("Tourner: valeur  Clic: suivant  Appui long: precedent/annuler");
 
         Ev e = waitEvent();
@@ -602,7 +606,8 @@ static void screenBarcode() {
     }
     if(!g_profile.known) {
         char l2[40];
-        snprintf(l2, sizeof(l2), "Type de tag: %u", (unsigned)g_profile.type_code);
+        if(g_language == UI_EN) snprintf(l2, sizeof(l2), "Tag type: %u", (unsigned)g_profile.type_code);
+        else snprintf(l2, sizeof(l2), "Type de tag: %u", (unsigned)g_profile.type_code);
         showMessage("Etiquette non reconnue", COL_WARN, "Aucun profil pour ce type.", l2,
                     "Verifiez le code-barres.");
         return;
@@ -610,10 +615,11 @@ static void screenBarcode() {
     char l1[48], l2[48], l3[48];
     snprintf(l1, sizeof(l1), "%s", g_profile.model_name ? g_profile.model_name : "?");
     if(g_profile.width && g_profile.height)
-        snprintf(l2, sizeof(l2), "Ecran: %ux%u px", (unsigned)g_profile.width, (unsigned)g_profile.height);
+        if(g_language == UI_EN) snprintf(l2, sizeof(l2), "Display: %ux%u px", (unsigned)g_profile.width, (unsigned)g_profile.height);
+    else snprintf(l2, sizeof(l2), "Ecran: %ux%u px", (unsigned)g_profile.width, (unsigned)g_profile.height);
     else
         snprintf(l2, sizeof(l2), "Ecran a segments");
-    snprintf(l3, sizeof(l3), "Couleurs: %s", colorName(g_profile.color));
+    snprintf(l3, sizeof(l3), "%s: %s", g_language == UI_EN ? "Colors" : "Couleurs", uiText(colorName(g_profile.color)));
     const char* why = NULL;
     if(!profileSendable(g_profile, &why)) {
         showMessage("Etiquette detectee", COL_WARN, l1, l2, l3, why);
@@ -673,16 +679,17 @@ static void screenSend() {
 
     char l1[56], l2[56];
     snprintf(l1, sizeof(l1), "%s", g_files[pick]);
-    snprintf(l2, sizeof(l2), "Vers: %s (page %u)", g_profile.model_name ? g_profile.model_name : "?", page);
+    if(g_language == UI_EN) snprintf(l2, sizeof(l2), "To: %s (page %u)", g_profile.model_name ? g_profile.model_name : "?", page);
+    else snprintf(l2, sizeof(l2), "Vers: %s (page %u)", g_profile.model_name ? g_profile.model_name : "?", page);
     clearScreen("Confirmer l'envoi");
     tft.setTextDatum(TL_DATUM);
     tft.setTextColor(COL_FG, COL_BG);
     tft.drawString(l1, 8, 40, 2);
     tft.drawString(l2, 8, 64, 2);
     tft.setTextColor(COL_WARN, COL_BG);
-    tft.drawString("Clic = ENVOYER", 8, 96, 2);
+    tft.drawString(uiText("Clic = ENVOYER"), 8, 96, 2);
     tft.setTextColor(COL_DIM, COL_BG);
-    tft.drawString("Appui long = annuler", 8, 120, 2);
+    tft.drawString(uiText("Appui long = annuler"), 8, 120, 2);
     for(;;) {
         Ev e = waitEvent();
         if(e == EV_LONG) return;
@@ -695,19 +702,18 @@ static void screenSend() {
                      "dans quelques secondes.");
 }
 
-/* --- Reglages --- */
+/* --- Settings and submenus --- */
 
-#define SET_COUNT 6
+static void languageLabel(int idx, char* out, size_t n) {
+    snprintf(out, n, "%s%s", idx == (int)g_language ? "> " : "  ", idx == 0 ? "English" : "Francais");
+}
 
-static void settingLabel(int idx, char* out, size_t n) {
-    static const char* cmp[] = {"auto", "brut", "RLE"};
-    switch(idx) {
-    case 0: snprintf(out, n, "Repetition donnees: x%u", g_set.dataRepeats); break;
-    case 1: snprintf(out, n, "Compression: %s", cmp[g_set.compression]); break;
-    case 2: snprintf(out, n, "Sens encodeur: %s", g_set.encInvert ? "inverse" : "normal"); break;
-    case 3: snprintf(out, n, "Orientation ecran: %u", g_set.rotation); break;
-    case 4: snprintf(out, n, "Test LED IR (camera telephone)"); break;
-    default: snprintf(out, n, "Retour"); break;
+static void screenLanguage() {
+    int choice = runList("Langue", languageLabel, 2, (int)g_language,
+                         "Tourner: choisir  Clic: valider  Appui long: retour");
+    if(choice >= 0) {
+        g_language = (UiLanguage)choice;
+        settingsSave();
     }
 }
 
@@ -715,9 +721,9 @@ static void irLedTest() {
     clearScreen("Test LED IR");
     tft.setTextDatum(TL_DATUM);
     tft.setTextColor(COL_FG, COL_BG);
-    tft.drawString("Filmez la LED IR avec un", 8, 36, 2);
-    tft.drawString("telephone: elle doit apparaitre", 8, 58, 2);
-    tft.drawString("allumee (lueur blanche/violette).", 8, 80, 2);
+    tft.drawString(uiText("Filmez la LED IR avec un"), 8, 36, 2);
+    tft.drawString(uiText("telephone: elle doit apparaitre"), 8, 58, 2);
+    tft.drawString(uiText("allumee (lueur blanche/violette)."), 8, 80, 2);
     drawFooter("Appuyez sur le bouton pour arreter");
     waitButtonRelease();
     g_cancel = false;
@@ -738,23 +744,76 @@ static void irLedTest() {
                 "la camera, voir le README.");
 }
 
-static void screenSettings() {
+#define TX_SET_COUNT 4
+static void txSettingLabel(int idx, char* out, size_t n) {
+    static const char* cmpEn[] = {"auto", "raw", "RLE"};
+    static const char* cmpFr[] = {"auto", "brut", "RLE"};
+    switch(idx) {
+    case 0: snprintf(out, n, "%s: x%u", uiText("Repetition donnees"), g_set.dataRepeats); break;
+    case 1: snprintf(out, n, "%s: %s", uiText("Compression"), g_language == UI_EN ? cmpEn[g_set.compression] : cmpFr[g_set.compression]); break;
+    case 2: snprintf(out, n, "%s", uiText("Test LED IR (camera telephone)")); break;
+    default: snprintf(out, n, "%s", uiText("Retour")); break;
+    }
+}
+
+static void screenTransmissionSettings() {
     int sel = 0;
     for(;;) {
-        sel = runList("Reglages", settingLabel, SET_COUNT, sel,
+        sel = runList("Reglages transmission", txSettingLabel, TX_SET_COUNT, sel,
                       "Clic: changer / lancer   Appui long: retour");
-        if(sel < 0 || sel == SET_COUNT - 1) return;
+        if(sel < 0 || sel == TX_SET_COUNT - 1) return;
         switch(sel) {
         case 0: g_set.dataRepeats = (g_set.dataRepeats >= 10) ? 1 : g_set.dataRepeats + 1; break;
         case 1: g_set.compression = (g_set.compression + 1) % 3; break;
-        case 2: g_set.encInvert = g_set.encInvert ? 0 : 1; break;
-        case 3:
-            g_set.rotation = (g_set.rotation == 3) ? 1 : 3;
-            tft.setRotation(g_set.rotation);
-            break;
-        case 4: irLedTest(); break;
+        case 2: irLedTest(); break;
         }
         settingsSave();
+    }
+}
+
+#define ADV_COUNT 3
+static void advancedLabel(int idx, char* out, size_t n) {
+    switch(idx) {
+    case 0: snprintf(out, n, "%s: %s", uiText("Sens encodeur"), uiText(g_set.encInvert ? "inverse" : "normal")); break;
+    case 1: snprintf(out, n, "%s: %u", uiText("Orientation ecran"), g_set.rotation); break;
+    default: snprintf(out, n, "%s", uiText("Retour")); break;
+    }
+}
+
+static void screenAdvanced() {
+    int sel = 0;
+    for(;;) {
+        sel = runList("Avance", advancedLabel, ADV_COUNT, sel,
+                      "Clic: changer   Appui long: retour");
+        if(sel < 0 || sel == ADV_COUNT - 1) return;
+        if(sel == 0) g_set.encInvert = g_set.encInvert ? 0 : 1;
+        else if(sel == 1) {
+            g_set.rotation = (g_set.rotation == 3) ? 1 : 3;
+            tft.setRotation(g_set.rotation);
+        }
+        settingsSave();
+    }
+}
+
+#define SETTINGS_COUNT 4
+static void settingsLabel(int idx, char* out, size_t n) {
+    switch(idx) {
+    case 0: snprintf(out, n, "%s: %s", uiText("Langue"), g_language == UI_EN ? "English" : "Francais"); break;
+    case 1: snprintf(out, n, "%s", uiText("Reglages transmission")); break;
+    case 2: snprintf(out, n, "%s", uiText("Avance")); break;
+    default: snprintf(out, n, "%s", uiText("Retour")); break;
+    }
+}
+
+static void screenSettings() {
+    int sel = 0;
+    for(;;) {
+        sel = runList("Reglages", settingsLabel, SETTINGS_COUNT, sel,
+                      "Clic: ouvrir / changer   Appui long: retour");
+        if(sel < 0 || sel == SETTINGS_COUNT - 1) return;
+        if(sel == 0) screenLanguage();
+        else if(sel == 1) screenTransmissionSettings();
+        else if(sel == 2) screenAdvanced();
     }
 }
 
@@ -773,21 +832,15 @@ static void screenWarning() {
 
 /* --- Menu principal --- */
 
-#define MAIN_COUNT 4
+#define MAIN_COUNT 5
 
 static void mainLabel(int idx, char* out, size_t n) {
     switch(idx) {
-    case 0:
-        if(g_hasTag && g_profile.known)
-            snprintf(out, n, "Tag: %s", g_profile.model_name ? g_profile.model_name : "?");
-        else if(g_hasTag)
-            snprintf(out, n, "Tag: type %u (inconnu)", (unsigned)g_profile.type_code);
-        else
-            snprintf(out, n, "Saisir le code-barres");
-        break;
-    case 1: snprintf(out, n, "Envoyer une image BMP"); break;
-    case 2: snprintf(out, n, "Reglages"); break;
-    default: snprintf(out, n, "A propos"); break;
+    case 0: snprintf(out, n, "%s", uiText("Gestion des etiquettes")); break;
+    case 1: snprintf(out, n, "%s", uiText("Envoyer une image BMP")); break;
+    case 2: snprintf(out, n, "%s", uiText("Creer un contenu")); break;
+    case 3: snprintf(out, n, "%s", uiText("Reglages")); break;
+    default: snprintf(out, n, "%s", uiText("A propos")); break;
     }
 }
 
@@ -831,12 +884,13 @@ void setup() {
 void loop() {
     static int sel = 0;
     sel = runList("TagTinker - T-Embed CC1101", mainLabel, MAIN_COUNT, sel,
-                  "Tourner: choisir   Clic: valider");
+                  "Tourner: choisir  Clic: valider  Appui long: retour");
     switch(sel) {
     case 0: screenBarcode(); break;
     case 1: screenSend(); break;
-    case 2: screenSettings(); break;
-    case 3: screenAbout(); break;
+    case 2: showMessage("Creer un contenu", COL_WARN, "Fonction pas encore disponible."); break;
+    case 3: screenSettings(); break;
+    case 4: screenAbout(); break;
     default: break; /* appui long au menu principal: rien */
     }
     if(sel < 0) sel = 0;

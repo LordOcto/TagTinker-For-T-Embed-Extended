@@ -84,3 +84,10 @@ et surtout l'émission IR réelle.
 
 GPL-3.0 (voir `LICENSE`). Code protocole (`src/tagtinker_proto.*`) repris de TagTinker
 (i12bp8). Recherche sur le protocole : furrtek. Brochage : dépôt officiel LilyGo T-Embed-CC1101.
+
+## Interface languages
+
+The interface starts in English on first boot. English/French can be selected in
+Settings and the choice is stored in ESP32 Preferences (NVS). Existing
+transmission parameters remain available under Settings > Transmission Settings;
+encoder direction and display rotation are under Settings > Advanced.
