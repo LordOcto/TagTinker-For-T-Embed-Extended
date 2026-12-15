@@ -46,9 +46,12 @@ struct Settings {
     uint8_t ledEnabled;  /* 0 eteint, 1 actif */
     uint8_t ledColor;    /* index palette LED */
     uint8_t ledBrightness; /* 0..100 % */
-    uint8_t ledEffect;   /* 0 fixe, 1 arc-en-ciel, 2 pulsation */
+    uint8_t ledEffect;   /* 0 fixe, 1 rainbow anime, 2 pulse, 3 comet, 4 chase, 5 breathing */
+    uint8_t ledSpeed;    /* 1..10 */
+    uint8_t ledR, ledG, ledB; /* couleur personnalisee */
+    uint8_t keyboardLayout; /* 0 AZERTY, 1 QWERTY */
 };
-static Settings g_set = {2, 0, 0, 3, 100, 1, 0, 35, 0};
+static Settings g_set = {2, 0, 0, 3, 100, 1, 0, 35, 0, 5, 255, 80, 0, 0};
 
 static CRGB g_leds[BOARD_RGB_LED_COUNT];
 static bool g_ledsReady = false;
@@ -155,7 +158,7 @@ static void waitButtonRelease() {
 /* ------------------------------------------------------------------------ */
 
 #define TAGTINKER_VERSION "1.4"
-#define TAGTINKER_MAIN_TITLE "TagTinker - T-Embed CC1101 V 1.4"
+#define TAGTINKER_MAIN_TITLE "TagTinker - T-Embed CC1101 V 1.4.1"
 
 static void drawHeader(const char* title) {
     tft.fillRect(0, 0, SCR_W, 22, COL_HEAD);
@@ -258,6 +261,9 @@ static void settingsLoad() {
     g_set.ledColor = prefs.getUChar("ledcol", 0);
     g_set.ledBrightness = prefs.getUChar("ledbri", 35);
     g_set.ledEffect = prefs.getUChar("ledeff", 0);
+    g_set.ledSpeed = prefs.getUChar("ledspd", 5);
+    g_set.ledR = prefs.getUChar("ledr", 255); g_set.ledG = prefs.getUChar("ledg", 80); g_set.ledB = prefs.getUChar("ledb", 0);
+    g_set.keyboardLayout = prefs.getUChar("kbd", 0);
     g_language = prefs.getUChar("lang", UI_EN) == UI_FR ? UI_FR : UI_EN;
     if(g_set.dataRepeats < 1 || g_set.dataRepeats > 10) g_set.dataRepeats = 2;
     if(g_set.compression > 2) g_set.compression = 0;
@@ -265,9 +271,11 @@ static void settingsLoad() {
     if(g_set.rotation != 1 && g_set.rotation != 3) g_set.rotation = 3;
     if(g_set.brightness > 100) g_set.brightness = 100;
     if(g_set.ledEnabled > 1) g_set.ledEnabled = 1;
-    if(g_set.ledColor > 8) g_set.ledColor = 0;
+    if(g_set.ledColor > 10) g_set.ledColor = 0;
     if(g_set.ledBrightness > 100) g_set.ledBrightness = 35;
-    if(g_set.ledEffect > 2) g_set.ledEffect = 0;
+    if(g_set.ledEffect > 5) g_set.ledEffect = 0;
+    if(g_set.ledSpeed < 1 || g_set.ledSpeed > 10) g_set.ledSpeed = 5;
+    if(g_set.keyboardLayout > 1) g_set.keyboardLayout = 0;
     /* Charge les profils nommes. Migration automatique de l'ancien code-barres unique. */
     g_profileCount = 0;
     for(uint8_t i = 0; i < MAX_LABEL_PROFILES; ++i) {
@@ -312,6 +320,9 @@ static void settingsSave() {
     prefs.putUChar("ledcol", g_set.ledColor);
     prefs.putUChar("ledbri", g_set.ledBrightness);
     prefs.putUChar("ledeff", g_set.ledEffect);
+    prefs.putUChar("ledspd", g_set.ledSpeed);
+    prefs.putUChar("ledr", g_set.ledR); prefs.putUChar("ledg", g_set.ledG); prefs.putUChar("ledb", g_set.ledB);
+    prefs.putUChar("kbd", g_set.keyboardLayout);
     prefs.putUChar("lang", (uint8_t)g_language);
 }
 
@@ -728,14 +739,23 @@ static void showCurrentLabelInfo() {
 
 static bool editProfileName(char* target) {
     /* Clavier visuel 6x7 : lettres, chiffres, tiret, underscore et commandes. */
-    static const char* const keys[42] = {
-        "A","B","C","D","E","F","G",
-        "H","I","J","K","L","M","N",
-        "O","P","Q","R","S","T","U",
-        "V","W","X","Y","Z","0","1",
+    static const char* const keysQwerty[42] = {
+        "Q","W","E","R","T","Y","U",
+        "I","O","P","A","S","D","F",
+        "G","H","J","K","L","Z","X",
+        "C","V","B","N","M","0","1",
         "2","3","4","5","6","7","8",
         "9","-","_","SPC","DEL","OK","BACK"
     };
+    static const char* const keysAzerty[42] = {
+        "A","Z","E","R","T","Y","U",
+        "I","O","P","Q","S","D","F",
+        "G","H","J","K","L","M","W",
+        "X","C","V","B","N","0","1",
+        "2","3","4","5","6","7","8",
+        "9","-","_","SPC","DEL","OK","BACK"
+    };
+    const char* const* keys = g_set.keyboardLayout ? keysQwerty : keysAzerty;
     char buf[PROFILE_NAME_LEN + 1] = {0};
     strncpy(buf, target, PROFILE_NAME_LEN);
     buf[PROFILE_NAME_LEN] = '\0';
@@ -1013,57 +1033,46 @@ static void screenSend() {
 
 static const CRGB LED_COLORS[] = {
     CRGB::Red, CRGB::Green, CRGB::Blue, CRGB::Cyan, CRGB::Magenta,
-    CRGB::Yellow, CRGB::White, CRGB::Orange, CRGB::Purple
+    CRGB::Yellow, CRGB::White, CRGB::Orange, CRGB::Purple, CRGB::Black
 };
-static const char* const LED_COLOR_FR[] = {
-    "Rouge", "Vert", "Bleu", "Cyan", "Magenta", "Jaune", "Blanc", "Orange", "Violet"
-};
-static const char* const LED_COLOR_EN[] = {
-    "Red", "Green", "Blue", "Cyan", "Magenta", "Yellow", "White", "Orange", "Purple"
-};
-static const char* const LED_EFFECT_FR[] = {"Fixe", "Arc-en-ciel", "Pulsation"};
-static const char* const LED_EFFECT_EN[] = {"Static", "Rainbow", "Pulse"};
-
+static const char* const LED_COLOR_FR[] = {"Rouge", "Vert", "Bleu", "Cyan", "Magenta", "Jaune", "Blanc", "Orange", "Violet", "Rainbow fixe", "Personnalisee"};
+static const char* const LED_COLOR_EN[] = {"Red", "Green", "Blue", "Cyan", "Magenta", "Yellow", "White", "Orange", "Purple", "Fixed rainbow", "Custom"};
+static const char* const LED_EFFECT_FR[] = {"Fixe", "Rainbow anime", "Pulsation", "Comete", "Chase", "Respiration"};
+static const char* const LED_EFFECT_EN[] = {"Static", "Animated rainbow", "Pulse", "Comet", "Color chase", "Breathing"};
 static CRGB selectedLedColor() {
-    return LED_COLORS[g_set.ledColor < 9 ? g_set.ledColor : 0];
+    if(g_set.ledColor == 10) return CRGB(g_set.ledR, g_set.ledG, g_set.ledB);
+    return LED_COLORS[g_set.ledColor < 11 ? g_set.ledColor : 0];
 }
-
 static void ledsUpdate(bool force) {
     if(!g_ledsReady) return;
     const uint32_t now = millis();
-    if(!force && (now - g_ledLastUpdate) < 25U) return;
+    const uint16_t interval = (uint16_t)(260U - (g_set.ledSpeed * 23U));
+    if(!force && (now - g_ledLastUpdate) < max((uint16_t)12, interval / 8U)) return;
     g_ledLastUpdate = now;
-
     if(!g_set.ledEnabled || g_set.ledBrightness == 0) {
-        if(force || g_ledLastPulse != 0) {
-            FastLED.clear();
-            FastLED.show();
-            g_ledLastPulse = 0;
-        }
+        if(force || g_ledLastPulse != 0) { FastLED.clear(); FastLED.show(); g_ledLastPulse = 0; }
         return;
     }
-
     FastLED.setBrightness((uint8_t)(((uint16_t)g_set.ledBrightness * 255U + 50U) / 100U));
-    if(g_set.ledEffect == 1) {
-        const uint8_t baseHue = (uint8_t)(now / 24U);
-        for(uint8_t i = 0; i < BOARD_RGB_LED_COUNT; ++i)
-            g_leds[i] = CHSV((uint8_t)(baseHue + i * 32U), 255, 255);
-        FastLED.show();
-    } else if(g_set.ledEffect == 2) {
-        const uint8_t pulse = beatsin8(18, 30, 255);
-        const CRGB color = selectedLedColor();
-        for(uint8_t i = 0; i < BOARD_RGB_LED_COUNT; ++i) {
-            g_leds[i] = color;
-            g_leds[i].nscale8_video(pulse);
-        }
-        FastLED.show();
-    } else {
-        if(force || g_ledLastPulse == 0) {
-            fill_solid(g_leds, BOARD_RGB_LED_COUNT, selectedLedColor());
-            FastLED.show();
-        }
+    const uint8_t phase = (uint8_t)(now / interval);
+    const CRGB color = selectedLedColor();
+    switch(g_set.ledEffect) {
+    case 1: /* arc-en-ciel anime */
+        for(uint8_t i=0;i<BOARD_RGB_LED_COUNT;i++) g_leds[i]=CHSV((uint8_t)(phase*3U+i*32U),255,255);
+        break;
+    case 2: { uint8_t v=beatsin8((uint8_t)(4U+g_set.ledSpeed*3U),35,255); fill_solid(g_leds,BOARD_RGB_LED_COUNT,color); for(uint8_t i=0;i<BOARD_RGB_LED_COUNT;i++) g_leds[i].nscale8_video(v); break; }
+    case 3: { /* comete */
+        fill_solid(g_leds,BOARD_RGB_LED_COUNT,CRGB::Black); uint8_t head=phase%BOARD_RGB_LED_COUNT;
+        g_leds[head]=color; g_leds[(head+BOARD_RGB_LED_COUNT-1)%BOARD_RGB_LED_COUNT]=color; g_leds[(head+BOARD_RGB_LED_COUNT-2)%BOARD_RGB_LED_COUNT]=color; g_leds[(head+BOARD_RGB_LED_COUNT-1)%BOARD_RGB_LED_COUNT].nscale8(90); g_leds[(head+BOARD_RGB_LED_COUNT-2)%BOARD_RGB_LED_COUNT].nscale8(25); break; }
+    case 4: { /* poursuite */
+        fill_solid(g_leds,BOARD_RGB_LED_COUNT,CRGB::Black); uint8_t head=phase%BOARD_RGB_LED_COUNT; g_leds[head]=color; g_leds[(head+1)%BOARD_RGB_LED_COUNT]=color; break; }
+    case 5: { uint8_t v=beatsin8((uint8_t)(3U+g_set.ledSpeed*2U),10,255); fill_solid(g_leds,BOARD_RGB_LED_COUNT,color); for(uint8_t i=0;i<BOARD_RGB_LED_COUNT;i++) g_leds[i].nscale8_video(v); break; }
+    default:
+        if(g_set.ledColor == 9) { for(uint8_t i=0;i<BOARD_RGB_LED_COUNT;i++) g_leds[i]=CHSV((uint8_t)(i*32U),255,255); }
+        else fill_solid(g_leds,BOARD_RGB_LED_COUNT,color);
+        break;
     }
-    g_ledLastPulse = 255;
+    FastLED.show(); g_ledLastPulse=255;
 }
 
 static void ledsInit() {
@@ -1107,18 +1116,42 @@ static void screenLedBrightness() {
     }
 }
 
+static void screenLedCustomColor() {
+    uint8_t* channels[3] = {&g_set.ledR, &g_set.ledG, &g_set.ledB};
+    const char* names[3] = {"Rouge / Red", "Vert / Green", "Bleu / Blue"};
+    uint8_t channel=0;
+    for(;;) {
+        char value[32]; snprintf(value,sizeof(value),"%s: %u",names[channel],*channels[channel]);
+        clearScreen("Custom RGB"); tft.setTextDatum(TL_DATUM); tft.setTextColor(COL_FG,COL_BG); tft.drawString(value,8,42,2);
+        tft.drawString("Click: next channel",8,75,2); drawFooter("Turn: 0-255  Hold: save/back");
+        Ev e=waitEvent();
+        if(e==EV_LONG) { settingsSave(); ledsUpdate(true); return; }
+        if(e==EV_CLICK) { channel=(channel+1)%3; }
+        else if(e==EV_CW && *channels[channel]<255) ++(*channels[channel]);
+        else if(e==EV_CCW && *channels[channel]>0) --(*channels[channel]);
+        ledsUpdate(true);
+    }
+}
+static void screenLedSpeed() {
+    for(;;) { char value[24]; snprintf(value,sizeof(value),"Speed: %u / 10",g_set.ledSpeed);
+        clearScreen("Effect speed"); tft.setTextDatum(TL_DATUM); tft.setTextColor(COL_FG,COL_BG); tft.drawString(value,8,42,2); drawFooter("Turn: speed  Hold: save/back");
+        Ev e=waitEvent(); if(e==EV_LONG){settingsSave();return;} if(e==EV_CW&&g_set.ledSpeed<10)++g_set.ledSpeed; else if(e==EV_CCW&&g_set.ledSpeed>1)--g_set.ledSpeed; ledsUpdate(true);
+    }
+}
 static void ledOptionLabel(int idx, char* out, size_t n) {
     switch(idx) {
     case 0: snprintf(out, n, "%s: %s", uiText("LED"), uiText(g_set.ledEnabled ? "Activees" : "Eteintes")); break;
     case 1: snprintf(out, n, "%s: %s", uiText("Couleur"), g_language == UI_EN ? LED_COLOR_EN[g_set.ledColor] : LED_COLOR_FR[g_set.ledColor]); break;
     case 2: snprintf(out, n, "%s: %u%%", uiText("Luminosite LED"), g_set.ledBrightness); break;
     case 3: snprintf(out, n, "%s: %s", uiText("Effet"), g_language == UI_EN ? LED_EFFECT_EN[g_set.ledEffect] : LED_EFFECT_FR[g_set.ledEffect]); break;
+    case 4: snprintf(out,n,"Custom RGB: %u,%u,%u",g_set.ledR,g_set.ledG,g_set.ledB); break;
+    case 5: snprintf(out,n,"Effect speed: %u/10",g_set.ledSpeed); break;
     default: snprintf(out, n, "%s", uiText("Retour")); break;
     }
 }
 
 static void screenLedOptions() {
-    enum { LED_MENU_COUNT = 5 };
+    enum { LED_MENU_COUNT = 7 };
     int sel = 0;
     for(;;) {
         sel = runList("Options LED", ledOptionLabel, LED_MENU_COUNT, sel,
@@ -1129,23 +1162,24 @@ static void screenLedOptions() {
             ledsUpdate(true);
             settingsSave();
         } else if(sel == 1) {
-            int choice = runList("Couleur LED", ledColorLabel, 9, g_set.ledColor,
+            int choice = runList("Couleur LED", ledColorLabel, 11, g_set.ledColor,
                                  "Tourner: choisir  Clic: valider  Appui long: retour");
             if(choice >= 0) { g_set.ledColor = (uint8_t)choice; ledsUpdate(true); settingsSave(); }
         } else if(sel == 2) {
             screenLedBrightness();
         } else if(sel == 3) {
-            int choice = runList("Effet LED", ledEffectLabel, 3, g_set.ledEffect,
+            int choice = runList("Effet LED", ledEffectLabel, 6, g_set.ledEffect,
                                  "Tourner: choisir  Clic: valider  Appui long: retour");
             if(choice >= 0) { g_set.ledEffect = (uint8_t)choice; ledsUpdate(true); settingsSave(); }
-        }
+        } else if(sel == 4) { screenLedCustomColor(); }
+        else if(sel == 5) { screenLedSpeed(); }
     }
 }
 
 /* --- Settings and submenus --- */
 
 static void screenBrightness() {
-    /* La molette ajuste le niveau par pas de 1 %. Le clic central est inutile ici. */
+    /* La molette ajuste le niveau par pas de 5 %. */
     for(;;) {
         char value[24];
         snprintf(value, sizeof(value), "%s: %u%%", uiText("Luminosite ecran"), g_set.brightness);
@@ -1167,10 +1201,10 @@ static void screenBrightness() {
             return;
         }
         if(e == EV_CW && g_set.brightness < 100U) {
-            ++g_set.brightness;
+            g_set.brightness = (uint8_t)min(100, (int)g_set.brightness + 5);
             applyScreenBrightness();
         } else if(e == EV_CCW && g_set.brightness > 0U) {
-            --g_set.brightness;
+            g_set.brightness = (g_set.brightness < 5U) ? 0U : (uint8_t)(g_set.brightness - 5U);
             applyScreenBrightness();
         }
     }
@@ -1243,11 +1277,12 @@ static void screenTransmissionSettings() {
     }
 }
 
-#define ADV_COUNT 3
+#define ADV_COUNT 4
 static void advancedLabel(int idx, char* out, size_t n) {
     switch(idx) {
     case 0: snprintf(out, n, "%s: %s", uiText("Sens encodeur"), uiText(g_set.encInvert ? "inverse" : "normal")); break;
     case 1: snprintf(out, n, "%s: %u", uiText("Orientation ecran"), g_set.rotation); break;
+    case 2: snprintf(out,n,"Keyboard: %s",g_set.keyboardLayout ? "QWERTY" : "AZERTY"); break;
     default: snprintf(out, n, "%s", uiText("Retour")); break;
     }
 }
@@ -1262,7 +1297,7 @@ static void screenAdvanced() {
         else if(sel == 1) {
             g_set.rotation = (g_set.rotation == 3) ? 1 : 3;
             tft.setRotation(g_set.rotation);
-        }
+        } else if(sel == 2) { g_set.keyboardLayout = g_set.keyboardLayout ? 0 : 1; }
         settingsSave();
     }
 }

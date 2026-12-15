@@ -23,8 +23,8 @@ de la carte (GPIO 2).
      (esptool / outil web), seulement si vous voulez remplacer le firmware.
 
 Alternative locale : installez PlatformIO puis `pio run -e t-embed-cc1101` ; le binaire est
-`.pio/build/t-embed-cc1101/TagTinker-T-Embed-V1.4.bin`. Le workflow GitHub publie aussi
-`TagTinker-T-Embed-V1.4.bin` (application) et `TagTinker-T-Embed-V1.4-Full.bin` (image complète).
+`.pio/build/t-embed-cc1101/TagTinker-T-Embed-V1.4.1.bin`. Le workflow GitHub publie aussi
+`TagTinker-T-Embed-V1.4.1.bin` (application) et `TagTinker-T-Embed-V1.4.1-Full.bin` (image complète).
 
 ## Utilisation
 
@@ -105,5 +105,16 @@ le nom du binaire doivent toujours correspondre à la version publiée.
 
 Les 8 LED WS2812 intégrées sont pilotées sur GPIO14. Leur alimentation partagée GPIO15 reste activée pour préserver le CC1101 et l’amplificateur audio ; l’option « Off » éteint les pixels sans couper cette alimentation. FastLED utilise le canal RMT0 ; l’émetteur IR est affecté au canal RMT1. Les timings et les données du protocole IR ne sont pas modifiés.
 
-Version actuelle : **V1.4**. Le binaire PlatformIO est nommé
-`TagTinker-T-Embed-V1.4.bin`.
+Version actuelle : **V1.4.1**. Le binaire PlatformIO est nommé
+`TagTinker-T-Embed-V1.4.1.bin`.
+
+
+## V1.4.1 development notes
+
+- RGB custom color (R/G/B 0-255), fixed rainbow palette, animated rainbow, pulse, comet, color chase and breathing effects.
+- LED effect speed: 1-10, persisted in NVS.
+- Screen brightness encoder step: 5%, preserving the 0%=10% physical backlight floor.
+- Rename keyboard layout selector: AZERTY/QWERTY (Settings > Advanced).
+- Firmware application binary is renamed to `TagTinker-T-Embed-V1.4.1.bin`.
+
+Localization note: this source still contains the original English/French translation table. Spanish, Italian, Portuguese and Russian have not yet been fully translated and are not exposed as selectable languages in this build.

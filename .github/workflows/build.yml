@@ -33,7 +33,7 @@ jobs:
           mkdir -p release
           B=.pio/build/t-embed-cc1101
           # .bin "application" : celui a mettre sur la carte SD pour le Launcher
-          cp $B/TagTinker-T-Embed-V1.4.bin release/TagTinker-T-Embed-V1.4.bin
+          cp $B/TagTinker-T-Embed-V1.4.1.bin release/TagTinker-T-Embed-V1.4.1.bin
           ls -l release
 
       - name: Image complete (flash directe a l'adresse 0x0)
@@ -42,8 +42,8 @@ jobs:
           B=.pio/build/t-embed-cc1101
           BOOT_APP0=$(find ~/.platformio/packages/framework-arduinoespressif32 -name boot_app0.bin | head -n1)
           python ~/.platformio/packages/tool-esptoolpy/esptool.py --chip esp32s3 merge_bin \
-            -o release/TagTinker-T-Embed-V1.4-Full.bin \
-            0x0 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BOOT_APP0" 0x10000 $B/TagTinker-T-Embed-V1.4.bin
+            -o release/TagTinker-T-Embed-V1.4.1-Full.bin \
+            0x0 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BOOT_APP0" 0x10000 $B/TagTinker-T-Embed-V1.4.1.bin
           ls -l release
 
       - uses: actions/upload-artifact@v4
