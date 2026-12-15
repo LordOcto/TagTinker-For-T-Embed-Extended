@@ -14,6 +14,7 @@
 #include "input.h"
 #include "keyboard_layout.h"
 #include "settings.h"
+#include "text.h"
 #include "ui.h"
 
 namespace {
@@ -22,11 +23,9 @@ void drawKeyboard(const KbRow* rows, KbPos sel, const char* buf) {
     constexpr int keyW = 30, keyH = 17, gapX = 2, gapY = 1, left = 1, top = 45;
 
     clearScreen(tr(STR_NAME_TITLE));
-    tft.setTextDatum(TL_DATUM);
-    tft.setTextColor(COL_FG, COL_BG);
-    char preview[24];
+    char preview[48];
     snprintf(preview, sizeof(preview), "%s: %s_", tr(STR_NAME_LABEL), buf);
-    tft.drawString(preview, 6, 27, 2);
+    drawText(kFont8x16, preview, 6, 27, COL_FG, COL_BG, 1, Align::Left, SCR_W - 12);
 
     for(int r = 0; r < kKbRows; ++r) {
         int col = 0;
@@ -38,10 +37,10 @@ void drawKeyboard(const KbRow* rows, KbPos sel, const char* buf) {
             const bool active = (r == sel.row && i == sel.idx);
             const uint16_t bg = active ? COL_SEL : COL_BG;
             tft.fillRoundRect(x, y, w, keyH, 2, bg);
-            if(!active) tft.drawRoundRect(x, y, w, keyH, 2, COL_DIM);
-            tft.setTextDatum(MC_DATUM);
-            tft.setTextColor(COL_FG, bg); /* texte toujours blanc */
-            tft.drawString(k.label, x + w / 2, y + keyH / 2, k.kind == KB_CHAR ? 2 : 1);
+            /* texte toujours blanc ; lettres en 8x16, commandes (SPC, DEL, OK) en 6x12 */
+            const PixelFont& kf = (k.kind == KB_CHAR) ? kFont8x16 : kFont6x12;
+            drawText(kf, k.label, x + w / 2, y + (keyH - kf.height) / 2, COL_FG, bg, 1, Align::Center);
+            if(!active) tft.drawRoundRect(x, y, w, keyH, 2, COL_DIM); /* liseré dessiné après le texte : jamais mordu par la cellule du glyphe */
             col += k.span;
         }
     }
@@ -120,23 +119,18 @@ bool editBarcode(char* target) {
     int cur = 0; /* 0..16 = caracteres, 17 = bouton OK */
     for(;;) {
         clearScreen(tr(STR_BARCODE_TITLE));
-        tft.setTextDatum(TL_DATUM);
         for(int i = 0; i < kBarcodeLen; i++) {
             const int x = 8 + i * 18;
             const char s[2] = {buf[i], 0};
-            if(i == cur) {
-                tft.fillRect(x - 2, 46, 18, 30, COL_SEL);
-                tft.setTextColor(COL_FG, COL_SEL);
-            } else {
-                tft.setTextColor(COL_FG, COL_BG);
-            }
-            tft.drawString(s, x, 48, 4);
+            const uint16_t bg = (i == cur) ? COL_SEL : COL_BG;
+            if(i == cur) tft.fillRect(x - 1, 44, 18, 36, COL_SEL);
+            drawText(kFont8x16, s, x, 46, COL_FG, bg, 2); /* chiffres 16x32 */
         }
-        if(cur == kBarcodeLen) tft.fillRect(100, 100, 120, 26, COL_OK);
+        const bool okSel = (cur == kBarcodeLen);
+        if(okSel) tft.fillRect(100, 100, 120, 26, COL_OK);
         else tft.drawRect(100, 100, 120, 26, COL_DIM);
-        tft.setTextColor(cur == kBarcodeLen ? COL_BG : COL_FG, cur == kBarcodeLen ? COL_OK : COL_BG);
-        tft.setTextDatum(MC_DATUM);
-        tft.drawString(tr(STR_BARCODE_CONFIRM), 160, 113, 2);
+        drawText(kFont8x16, tr(STR_BARCODE_CONFIRM), 160, 105, okSel ? COL_BG : COL_FG, okSel ? COL_OK : COL_BG, 1,
+                 Align::Center);
         drawFooter(tr(STR_FOOT_BARCODE));
 
         const Ev e = waitEvent();

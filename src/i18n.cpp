@@ -6,23 +6,46 @@ namespace {
 
 /* Une table par langue : les textes restent en flash (const), aucun usage du tas. */
 const char* const kTextEn[] = {
-#define X(id, en, fr) en,
+#define X(id, en, fr, es, it, pt, de) en,
 #include "strings.def"
 #undef X
 };
-
 const char* const kTextFr[] = {
-#define X(id, en, fr) fr,
+#define X(id, en, fr, es, it, pt, de) fr,
+#include "strings.def"
+#undef X
+};
+const char* const kTextEs[] = {
+#define X(id, en, fr, es, it, pt, de) es,
+#include "strings.def"
+#undef X
+};
+const char* const kTextIt[] = {
+#define X(id, en, fr, es, it, pt, de) it,
+#include "strings.def"
+#undef X
+};
+const char* const kTextPt[] = {
+#define X(id, en, fr, es, it, pt, de) pt,
+#include "strings.def"
+#undef X
+};
+const char* const kTextDe[] = {
+#define X(id, en, fr, es, it, pt, de) de,
 #include "strings.def"
 #undef X
 };
 
-const char* const* const kTables[(int)Lang::COUNT] = {kTextEn, kTextFr};
-const char* const kLanguageNames[(int)Lang::COUNT] = {"English", "Francais"};
-const char* const kLanguageCodes[(int)Lang::COUNT] = {"en", "fr"};
+const char* const* const kTables[(int)Lang::COUNT] = {kTextEn, kTextFr, kTextEs, kTextIt, kTextPt, kTextDe};
+const char* const kLanguageNames[(int)Lang::COUNT] = {"English", "Français", "Español", "Italiano", "Português", "Deutsch"};
+const char* const kLanguageCodes[(int)Lang::COUNT] = {"en", "fr", "es", "it", "pt", "de"};
 
 static_assert(sizeof(kTextEn) / sizeof(kTextEn[0]) == STR_COUNT, "table EN incomplete");
 static_assert(sizeof(kTextFr) / sizeof(kTextFr[0]) == STR_COUNT, "table FR incomplete");
+static_assert(sizeof(kTextEs) / sizeof(kTextEs[0]) == STR_COUNT, "table ES incomplete");
+static_assert(sizeof(kTextIt) / sizeof(kTextIt[0]) == STR_COUNT, "table IT incomplete");
+static_assert(sizeof(kTextPt) / sizeof(kTextPt[0]) == STR_COUNT, "table PT incomplete");
+static_assert(sizeof(kTextDe) / sizeof(kTextDe[0]) == STR_COUNT, "table DE incomplete");
 
 /* Anglais par defaut au premier demarrage. */
 Lang g_lang = Lang::EN;

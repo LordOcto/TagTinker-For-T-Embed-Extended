@@ -2,7 +2,7 @@
 
 Base : portage de [flyzen111](https://github.com/flyzen111-rgb/TAGTIKER-FOR-T-EMBED) du projet
 [i12bp8/TagTinker](https://github.com/i12bp8/TagTinker) (Flipper Zero, **GPL-3.0**).
-Cible matérielle : LilyGo T-Embed CC1101 (ESP32-S3, 16 Mo flash, PSRAM). Version actuelle : **1.5.2**.
+Cible matérielle : LilyGo T-Embed CC1101 (ESP32-S3, 16 Mo flash, PSRAM). Version actuelle : **1.6.0**.
 
 Légende : ✅ fait · 🔲 à faire · ⚠️ risque ou point à vérifier · Taille : **S** (quelques heures), **M** (quelques soirées), **L** (plusieurs semaines)
 
@@ -61,19 +61,21 @@ Objectif : ne pas empiler de nouvelles fonctions sur des points fragiles.
 - ✅ **Découpage de `main.cpp`** en 26 modules, mémoire réduite (plans à 1 bit par pixel, listes allouées à la demande)
 - ✅ **Pastille batterie / charge** dans l'en-tête. ⚠️ À valider sur l'appareil : lecture des registres BQ27220 / BQ25896
 
-### V1.5.1 / V1.5.2 — Retours de test ✅ (livrées, à valider sur l'appareil)
-- ✅ Éclair de charge jaune centré sur la pile ; aperçu LED en direct (couleur, effet) ; animation LED d'envoi
-- ✅ Fichier `/tagtinkerconfig.conf` à la racine de la SD : créé au premier démarrage, relu à chaque démarrage, mis à jour par les nouvelles versions
-- 🔲 À valider (1.5.2) : animation LED pendant l'envoi (clignotement toutes LED vertes, barre sans LED blanche, 3 pulsations) **et** l'étiquette se rafraîchit toujours ; modification du `.conf` sur PC prise en compte au redémarrage ; temps de démarrage avec / sans carte SD
+### V1.5.1 / V1.5.2 — Retours de test ✅ (validées sur l'appareil)
+- ✅ Éclair de charge jaune centré sur la pile ; aperçu LED en direct (couleur, effet) ; animation LED d'envoi (clignotement, barre, 3 pulsations)
+- ✅ Fichier `/tagtinkerconfig.conf` à la racine de la SD : créé au premier démarrage, relu à chaque démarrage (modifications prises en compte), mis à jour par les nouvelles versions
+- ✅ Pas de différence de temps de démarrage avec ou sans carte SD
 - 🔲 Interface définitive de la pastille batterie (V2.0) : l'éclair est provisoire
 - 🔲 Idée : afficher brièvement « Config appliquée » au démarrage quand le fichier a été modifié
 
-### V1.6 — Langues
-- 🔲 Espagnol, italien, portugais, allemand : accents (é, ñ, ü, ß…) — M
-- 🔲 Polonais (ą, ę, ł, ś, ż…) et russe (cyrillique) — M à L
-- 🔲 Sélecteur de langue dans les réglages (liste scrollable)
-- ⚠️ **Point bloquant à trancher d'abord : les polices.** Les polices intégrées de TFT_eSPI ne contiennent pas ces glyphes. Il faut des polices lissées (VLW) générées avec les jeux de caractères voulus, stockées en flash (16 Mo disponibles), ou une autre bibliothèque graphique. Ce choix conditionne aussi la future interface graphique.
-- 🔲 Procédure : ajouter une langue = une colonne dans `strings.def` + une entrée dans `i18n.cpp` (codes de langue déjà prévus pour le fichier de config)
+### V1.6 — Langues et police pixel ✅ (livrée, à valider sur l'appareil)
+- ✅ Police Spleen 8x16 / 6x12 (BSD-2), moteur de police pixel (`font` / `text`), tous les écrans migrés
+- ✅ Français accentué + espagnol, italien, portugais, allemand (176 textes × 6 langues, `docs/translations.csv`)
+- ✅ Aperçu PNG 320×170 (Réglages → Avancé) + page « Test des polices » ; gabarit et exemples dans `docs/mockups/`
+- 🔲 **À valider sur l'appareil** : rendu des polices (page de test), aucun texte tronqué ou chevauchant dans chaque langue, visionneuse PNG (couleurs, centrage, erreurs)
+- 🔲 **À valider par toi** : relecture des traductions (`docs/translations.csv`)
+- ⚠️ Compilation : PNGdec est maintenant **embarqué** dans `lib/PNGdec` (SIMD S3 désactivé) pour éviter tout risque de build
+- 🔲 Reporté : polonais et russe (le moteur par plages permet de les ajouter plus tard avec une police qui les contient, ex. Terminus)
 
 ### V1.7 — Créer un contenu : QR code
 - 🔲 **Source de pixels en mémoire** : aujourd'hui l'envoi lit un BMP sur la SD ; il faut pouvoir envoyer un buffer généré (prérequis du QR et du Tarot) — M
@@ -120,9 +122,13 @@ Objectif : ne pas empiler de nouvelles fonctions sur des points fragiles.
 - Tests hôte du protocole : ajouter un test de non-régression sur la compression RLE
 - Documenter le brochage utilisé (GPIO6 = touche Back) dans `board_pins.h`
 
-## 5. Questions ouvertes (à trancher avant la V1.6)
-1. **Polices** : VLW lissées en flash, ou autre bibliothèque ? Cela fixe aussi le style de l'interface.
-2. **Tarot** : tu fournis les images à quel format (PNG/JPG, quelle taille) ? Un paquet de 22 ?
-3. **Webuser** : saisie de l'URL du QR et envoi d'images, ou plutôt un outil de gestion des profils aussi ?
-4. **Téléphone** : on part sur la PWA (voie A) pour valider vite, ou directement sur l'application native ?
-5. **Interrupteur LED** retiré en V1.4.2 (0 % = éteint) : tu le veux de retour ?
+## 5. Questions ouvertes
+**À trancher avant de démarrer la V1.6 :**
+1. **Police** : Spleen 8x16 (corps) + 6x12 (pieds de page) te convient comme point de départ ? (la police « style Flipper » définitive se choisira avec l'interface pixel art)
+2. **Relecture** des traductions : as-tu des personnes pour relire certaines langues, ou je les rédige et on corrige au fil des retours ?
+
+**Plus tard :**
+1. **Tarot** : tu fournis les images à quel format (PNG/JPG, quelle taille) ? Un paquet de 22 ?
+2. **Webuser** : saisie de l'URL du QR et envoi d'images, ou plutôt un outil de gestion des profils aussi ?
+3. **Téléphone** : on part sur la PWA (voie A) pour valider vite, ou directement sur l'application native ?
+4. **Interrupteur LED** retiré en V1.4.2 (0 % = éteint) : tu le veux de retour ? (l'animation d'envoi a maintenant son propre interrupteur)

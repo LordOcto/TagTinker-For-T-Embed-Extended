@@ -10,6 +10,7 @@
 #include "leds.h"
 #include "screens.h"
 #include "settings.h"
+#include "text.h"
 #include "tx_engine.h"
 #include "ui.h"
 
@@ -299,11 +300,9 @@ void screenBrightness() {
 
 void irLedTest() {
     clearScreen(tr(STR_IRT_TITLE));
-    tft.setTextDatum(TL_DATUM);
-    tft.setTextColor(COL_FG, COL_BG);
-    tft.drawString(tr(STR_IRT_1), 8, 36, 2);
-    tft.drawString(tr(STR_IRT_2), 8, 58, 2);
-    tft.drawString(tr(STR_IRT_3), 8, 80, 2);
+    drawText(kFont8x16, tr(STR_IRT_1), 8, 36, COL_FG, COL_BG, 1, Align::Left, SCR_W - 16);
+    drawText(kFont8x16, tr(STR_IRT_2), 8, 58, COL_FG, COL_BG, 1, Align::Left, SCR_W - 16);
+    drawText(kFont8x16, tr(STR_IRT_3), 8, 80, COL_FG, COL_BG, 1, Align::Left, SCR_W - 16);
     drawFooter(tr(STR_FOOT_PRESS_STOP));
     waitButtonRelease();
     txResetCancel();
@@ -356,7 +355,7 @@ void screenTransmissionSettings() {
 
 /* ---- Avance ---- */
 
-enum { ADV_ENCODER, ADV_ROTATION, ADV_KEYBOARD, ADV_BACK, ADV_COUNT };
+enum { ADV_ENCODER, ADV_ROTATION, ADV_KEYBOARD, ADV_PNG, ADV_FONTS, ADV_BACK, ADV_COUNT };
 
 void advancedLabel(int idx, char* out, size_t n) {
     const Settings& s = settings();
@@ -366,6 +365,8 @@ void advancedLabel(int idx, char* out, size_t n) {
         break;
     case ADV_ROTATION: snprintf(out, n, "%s: %u", tr(STR_ADV_ROTATION), s.rotation); break;
     case ADV_KEYBOARD: snprintf(out, n, "%s: %s", tr(STR_ADV_KEYBOARD), s.keyboardLayout ? "QWERTY" : "AZERTY"); break;
+    case ADV_PNG: snprintf(out, n, "%s", tr(STR_ADV_PNG)); break;
+    case ADV_FONTS: snprintf(out, n, "%s", tr(STR_ADV_FONTS)); break;
     default: snprintf(out, n, "%s", tr(STR_BACK)); break;
     }
 }
@@ -373,8 +374,10 @@ void advancedLabel(int idx, char* out, size_t n) {
 void screenAdvanced() {
     int sel = 0;
     for(;;) {
-        sel = runList(tr(STR_SET_ADVANCED), advancedLabel, ADV_COUNT, sel, tr(STR_FOOT_CHANGE));
+        sel = runList(tr(STR_SET_ADVANCED), advancedLabel, ADV_COUNT, sel, tr(STR_FOOT_CHANGE_RUN));
         if(sel < 0 || sel == ADV_BACK) return;
+        if(sel == ADV_PNG) { screenPngPreview(); continue; }
+        if(sel == ADV_FONTS) { screenFontTest(); continue; }
         Settings& s = settings();
         if(sel == ADV_ENCODER) {
             s.encInvert = s.encInvert ? 0 : 1;

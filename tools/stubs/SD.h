@@ -17,6 +17,7 @@ struct File {
 struct SDClass {
     bool begin(int, SPIClass&, int) { return true; }
     bool mkdir(const char*) { return true; }
+    bool exists(const char*) { return true; }
     File open(const char*, const char* = "r") { return File(); }
 };
 extern SDClass SD;

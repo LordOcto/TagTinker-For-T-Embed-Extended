@@ -7,14 +7,15 @@
 #include <stdint.h>
 
 enum StrId : uint16_t {
-#define X(id, en, fr) STR_##id,
+#define X(id, en, fr, es, it, pt, de) STR_##id,
 #include "strings.def"
 #undef X
     STR_COUNT
 };
 
 /* L'ordre correspond a l'ordre des colonnes de strings.def. */
-enum class Lang : uint8_t { EN = 0, FR = 1, COUNT };
+/* Les valeurs sont enregistrées en mémoire NVS : ne jamais réordonner, ajouter à la fin. */
+enum class Lang : uint8_t { EN = 0, FR = 1, ES = 2, IT = 3, PT = 4, DE = 5, COUNT };
 
 void i18nSetLanguage(Lang lang);
 Lang i18nLanguage();

@@ -14,6 +14,7 @@ struct TFT_eSPI {
     void fillRect(int, int, int, int, uint16_t) {} void drawRect(int, int, int, int, uint16_t) {}
     void fillRoundRect(int, int, int, int, int, uint16_t) {} void drawRoundRect(int, int, int, int, int, uint16_t) {}
     void fillTriangle(int, int, int, int, int, int, uint16_t) {}
+    void pushImage(int32_t, int32_t, int32_t, int32_t, uint16_t*) {}
     void setTextColor(uint16_t, uint16_t) {} void setTextDatum(int) {}
     int drawString(const char*, int, int, int) { return 0; }
 };

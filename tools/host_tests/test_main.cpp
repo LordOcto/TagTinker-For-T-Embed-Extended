@@ -10,6 +10,9 @@
 #include "battery_calc.h"
 #include "bmp_format.h"
 #include "config_file.h"
+#include "file_names.h"
+#include "font.h"
+#include "png_header.h"
 #include "i18n.h"
 #include "keyboard_layout.h"
 #include "led_math.h"
@@ -105,53 +108,240 @@ static int count_specs(const char* s, char* sig) {
     return n;
 }
 
+/* Longueur d'affichage d'un texte : caracteres UTF-8, %u compte 3, %s compte 21 (le plus long nom de couleur). */
+static size_t displayLength(const char* s) {
+    size_t n = 0;
+    while(*s) {
+        if(s[0] == '%' && s[1] == 'u') { n += 3; s += 2; continue; }
+        if(s[0] == '%' && s[1] == 's') { n += 21; s += 2; continue; }
+        if(s[0] == '%' && s[1] == '%') { n += 1; s += 2; continue; }
+        if(s[0] == '%' && s[1] == 'u') { n += 3; s += 2; continue; }
+        uint32_t cp = utf8Next(&s);
+        (void)cp;
+        n++;
+    }
+    return n;
+}
+
+/* Textes affiches comme titres (police 8x16, hors pastille batterie : 31 caracteres). */
+static const StrId kTitleIds[] = {
+    STR_MENU_LABELS, STR_MENU_SETTINGS, STR_MENU_ABOUT, STR_MENU_CREATE, STR_WARN_TITLE, STR_LM_SELECT, STR_LM_ADD,
+    STR_LM_RENAME, STR_LM_DELETE, STR_TITLE_RENAME, STR_TITLE_DELETE, STR_DELETE_CONFIRM_TITLE, STR_NAME_TITLE,
+    STR_BARCODE_TITLE, STR_BARCODE, STR_LABEL_UNKNOWN, STR_LABEL_DETECTED, STR_SEND_TITLE, STR_SD_TITLE,
+    STR_NOBMP_TITLE, STR_PICK_BMP, STR_PAGE_TITLE, STR_CONFIRM_SEND, STR_TX_TITLE, STR_TX_DONE_TITLE, STR_TX_RUNNING,
+    STR_SET_LANGUAGE, STR_SET_SCREEN, STR_SET_LED, STR_SET_TX, STR_SET_ADVANCED, STR_IRT_TITLE, STR_LED_COLOR_TITLE,
+    STR_LED_EFFECT_OPTS, STR_LED_PROFILE_TITLE, STR_LED_CUSTOM_TITLE, STR_LED_BRIGHTNESS, STR_LED_SPEED,
+    STR_LED_RED, STR_LED_GREEN, STR_LED_BLUE, STR_LED_LOADING, STR_ADV_FONTS, STR_PNG_TITLE, STR_PNG_NONE_1,
+};
+
 static void test_i18n() {
     static_assert(STR_LED_COLOR_CUSTOM == STR_LED_COLOR_RED + 9, "couleurs contigues");
     static_assert(STR_LED_FX_BREATHING == STR_LED_FX_STATIC + 5, "effets contigus");
+    static_assert((int)Lang::COUNT == 6, "6 langues attendues");
 
-    for(int id = 0; id < STR_COUNT; id++) {
-        i18nSetLanguage(Lang::EN);
-        const char* en = tr((StrId)id);
-        i18nSetLanguage(Lang::FR);
-        const char* fr = tr((StrId)id);
-        CHECK(en != NULL && fr != NULL);
-        if(id != STR_NONE) {
-            CHECK(strlen(en) > 0);
-            CHECK(strlen(fr) > 0);
-        }
-        char sigEn[16], sigFr[16];
-        count_specs(en, sigEn);
-        count_specs(fr, sigFr);
-        if(strcmp(sigEn, sigFr) != 0) { printf("  specificateurs differents id=%d '%s' / '%s'\n", id, en, fr); }
-        CHECK(strcmp(sigEn, sigFr) == 0);
-        /* ASCII uniquement : les polices integrees n'ont pas les accents. */
-        for(const char* p = en; *p; p++) CHECK((unsigned char)*p < 128);
-        for(const char* p = fr; *p; p++) CHECK((unsigned char)*p < 128);
-        /* Pieds de page : 53 caracteres maximum. */
-        if(id >= STR_FOOT_LIST && id <= STR_FOOT_PRESS_STOP) {
-            if(strlen(en) > 53 || strlen(fr) > 53) printf("  pied trop long id=%d\n", id);
-            CHECK(strlen(en) <= 53);
-            CHECK(strlen(fr) <= 53);
+    /* Indices enregistres en NVS : ne jamais changer. */
+    CHECK((int)Lang::EN == 0 && (int)Lang::FR == 1 && (int)Lang::ES == 2 && (int)Lang::IT == 3 &&
+          (int)Lang::PT == 4 && (int)Lang::DE == 5);
+
+    bool isTitle[STR_COUNT] = {false};
+    for(StrId id : kTitleIds) isTitle[id] = true;
+
+    for(int l = 0; l < (int)Lang::COUNT; l++) {
+        for(int id = 0; id < STR_COUNT; id++) {
+            i18nSetLanguage(Lang::EN);
+            const char* en = tr((StrId)id);
+            i18nSetLanguage((Lang)l);
+            const char* s = tr((StrId)id);
+            CHECK(s != NULL);
+            if(id != STR_NONE) CHECK(strlen(s) > 0);
+
+            /* memes specificateurs printf dans toutes les langues */
+            char sigEn[16], sigL[16];
+            count_specs(en, sigEn);
+            count_specs(s, sigL);
+            if(strcmp(sigEn, sigL) != 0) printf("  specificateurs differents lang=%d id=%d '%s' / '%s'\n", l, id, en, s);
+            CHECK(strcmp(sigEn, sigL) == 0);
+
+            /* chaque caractere existe dans la police (sinon '?' a l'ecran) */
+            const char* p = s;
+            for(uint32_t cp; (cp = utf8Next(&p)) != 0;) {
+                if(cp == '%') continue;
+                if(!fontHasGlyph(cp)) printf("  glyphe absent U+%04X lang=%d id=%d '%s'\n", cp, l, id, s);
+                CHECK(fontHasGlyph(cp));
+            }
+
+            /* largeur a l'ecran */
+            const size_t len = displayLength(s);
+            size_t limit = 38; /* police 8x16 : 304 px */
+            if(id >= STR_FOOT_LIST && id <= STR_FOOT_FONT) limit = 52; /* police 6x12 : 312 px */
+            else if(isTitle[id]) limit = 31;                           /* titre sans la pastille batterie */
+            if(len > limit) printf("  trop long (%zu > %zu) lang=%d id=%d '%s'\n", len, limit, l, id, s);
+            CHECK(len <= limit);
         }
     }
     i18nSetLanguage(Lang::EN);
     CHECK(strcmp(tr(STR_BACK), "Back") == 0);
     i18nSetLanguage(Lang::FR);
     CHECK(strcmp(tr(STR_BACK), "Retour") == 0);
+    i18nSetLanguage(Lang::DE);
+    CHECK(strcmp(tr(STR_BACK), "Zurück") == 0);
     CHECK(strcmp(tr((StrId)(STR_COUNT + 5)), "") == 0); /* identifiant invalide : jamais NULL */
     i18nSetLanguage((Lang)9);
     CHECK(i18nLanguage() == Lang::EN);
     CHECK(strcmp(i18nLanguageName(Lang::EN), "English") == 0);
+    CHECK(strcmp(i18nLanguageName(Lang::PT), "Português") == 0);
 
     /* codes de langue du fichier de config */
     Lang l = Lang::EN;
     CHECK(i18nLanguageFromCode("fr", &l) && l == Lang::FR);
     CHECK(i18nLanguageFromCode("EN", &l) && l == Lang::EN);
+    CHECK(i18nLanguageFromCode("De", &l) && l == Lang::DE);
     CHECK(!i18nLanguageFromCode("xx", &l) && !i18nLanguageFromCode("", &l) && !i18nLanguageFromCode(NULL, &l));
+    CHECK(!i18nLanguageFromCode("frr", &l) && !i18nLanguageFromCode("f", &l));
     for(int i = 0; i < (int)Lang::COUNT; i++) {
         Lang back = Lang::EN;
         CHECK(i18nLanguageFromCode(i18nLanguageCode((Lang)i), &back) && (int)back == i);
     }
+    /* chaque langue a un nom, affichable dans la police */
+    for(int i = 0; i < (int)Lang::COUNT; i++) {
+        const char* name = i18nLanguageName((Lang)i);
+        CHECK(strlen(name) > 0);
+        const char* p = name;
+        for(uint32_t cp; (cp = utf8Next(&p)) != 0;) CHECK(fontHasGlyph(cp));
+    }
+}
+
+/* ---------------- police pixel ---------------- */
+
+static void test_font() {
+    /* couverture : Latin-1 imprimable seulement */
+    for(uint32_t cp = 32; cp <= 126; cp++) CHECK(fontHasGlyph(cp));
+    for(uint32_t cp = 160; cp <= 255; cp++) CHECK(fontHasGlyph(cp));
+    for(uint32_t cp = 127; cp <= 159; cp++) CHECK(!fontHasGlyph(cp));
+    CHECK(!fontHasGlyph(0) && !fontHasGlyph(31) && !fontHasGlyph(0x153) && !fontHasGlyph(0x2019) &&
+          !fontHasGlyph(0x20AC) && !fontHasGlyph(0x401) && !fontHasGlyph(0x141));
+
+    const PixelFont* fonts[2] = {&kFont6x12, &kFont8x16};
+    CHECK(kFont6x12.width == 6 && kFont6x12.height == 12 && kFont8x16.width == 8 && kFont8x16.height == 16);
+    for(const PixelFont* f : fonts) {
+        const uint8_t lowMask = (uint8_t)((1 << (8 - f->width)) - 1);
+        for(uint32_t cp = 32; cp <= 255; cp++) {
+            if(!fontHasGlyph(cp)) continue;
+            const uint8_t* g = fontGlyph(*f, cp);
+            bool any = false;
+            for(int r = 0; r < f->height; r++) {
+                if(g[r]) any = true;
+                CHECK((g[r] & lowMask) == 0); /* aucun pixel au-dela de la cellule */
+            }
+            /* garde contre les glyphes vides (placeholder) : seuls l'espace et l'espace insecable sont blancs */
+            if(cp != 32 && cp != 160) {
+                if(!any) printf("  glyphe vide U+%04X (%dx%d)\n", cp, f->width, f->height);
+                CHECK(any);
+            } else {
+                CHECK(!any);
+            }
+        }
+        /* glyphe de remplacement pour un caractere absent = '?' */
+        CHECK(fontGlyph(*f, 0x153) == fontGlyph(*f, '?'));
+        CHECK(fontGlyph(*f, 'A') != fontGlyph(*f, 'B'));
+        CHECK(fontGlyph(*f, 0xE9) != fontGlyph(*f, 'e')); /* e accent != e */
+    }
+
+    /* UTF-8 : aller-retour de tout le Latin-1 + quelques caracteres hors plage */
+    const uint32_t extras[] = {0x153, 0x2019, 0x20AC, 0x4E2D, 0x1F600};
+    for(uint32_t cp = 1; cp <= 255; cp++) {
+        if(cp >= 0x80 && cp < 0xA0) continue;
+        char buf[5]; size_t n = utf8Encode(cp, buf);
+        const char* p = buf;
+        CHECK(utf8Next(&p) == cp && (size_t)(p - buf) == n);
+    }
+    for(uint32_t cp : extras) {
+        char buf[5]; size_t n = utf8Encode(cp, buf);
+        const char* p = buf;
+        CHECK(utf8Next(&p) == cp && (size_t)(p - buf) == n);
+    }
+    /* sequences invalides : U+FFFD, et on avance toujours (pas de boucle infinie) */
+    const char* bad[] = {"\xC3", "\xFF", "\x80", "\xC0\x80", "\xED\xA0\x80", "\xE2\x82", "\xF8\x88\x80\x80\x80", "\xC3("};
+    for(const char* b : bad) {
+        const char* p = b;
+        CHECK(utf8Next(&p) == 0xFFFD && p > b);
+    }
+    srand(99);
+    for(int iter = 0; iter < 3000; iter++) {
+        char junk[24];
+        size_t len = (size_t)(rand() % 20) + 1;
+        for(size_t i = 0; i < len; i++) junk[i] = (char)(1 + rand() % 255);
+        junk[len] = 0;
+        const char* p = junk;
+        int guard = 0;
+        while(utf8Next(&p) != 0) { CHECK(++guard <= 64); }
+        CHECK(p <= junk + len + 1);
+    }
+    CHECK(utf8Length("") == 0 && utf8Length("Réglages") == 8 && utf8Length("Größe") == 5 && utf8Length("日本") == 2);
+    CHECK(fontTextWidth(kFont8x16, "Réglages") == 64 && fontTextWidth(kFont6x12, "abc", 2) == 36);
+    CHECK(utf8BytesForChars("éàabc", 2) == 4 && utf8BytesForChars("abc", 10) == 3 && utf8BytesForChars("abc", 0) == 0);
+    CHECK(utf8BytesForChars("é€abc", 2) == 5);
+}
+
+/* ---------------- PNG et noms de fichiers ---------------- */
+
+static void mkpng(uint8_t* d, uint32_t w, uint32_t h, uint8_t depth, uint8_t ctype, uint8_t interlace) {
+    static const uint8_t sig[8] = {0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
+    memcpy(d, sig, 8);
+    d[8] = 0; d[9] = 0; d[10] = 0; d[11] = 13;
+    memcpy(d + 12, "IHDR", 4);
+    for(int i = 0; i < 4; i++) { d[16 + i] = (uint8_t)(w >> (24 - 8 * i)); d[20 + i] = (uint8_t)(h >> (24 - 8 * i)); }
+    d[24] = depth; d[25] = ctype; d[26] = 0; d[27] = 0; d[28] = interlace;
+}
+
+static void test_png_and_files() {
+    uint8_t d[kPngHeaderBytes];
+    PngInfo info;
+    mkpng(d, 320, 170, 8, 6, 0);
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Ok && info.width == 320 && info.height == 170 && info.bitDepth == 8);
+    mkpng(d, 100, 50, 1, 0, 0);
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Ok);
+    mkpng(d, 321, 170, 8, 2, 0);
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::TooBig);
+    mkpng(d, 320, 171, 8, 2, 0);
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::TooBig);
+    mkpng(d, 320, 170, 8, 2, 1);
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Interlaced);
+    mkpng(d, 320, 170, 16, 2, 0);
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Depth16);
+    mkpng(d, 0, 170, 8, 2, 0);
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Invalid);
+    mkpng(d, 320, 170, 8, 2, 0); d[1] = 'X';
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Invalid);           /* signature */
+    mkpng(d, 320, 170, 8, 2, 0); d[15] = 'X';
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Invalid);           /* IHDR absent */
+    mkpng(d, 320, 170, 8, 2, 0); d[26] = 3;
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Invalid);           /* methode inconnue */
+    mkpng(d, 320, 170, 8, 2, 0); d[28] = 7;
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Invalid);           /* entrelacement inconnu */
+    mkpng(d, 320, 170, 8, 2, 0);
+    CHECK(pngParseHeader(d, kPngHeaderBytes - 1, &info) == PngStatus::Invalid); /* tronque */
+    CHECK(pngParseHeader(NULL, 100, &info) == PngStatus::Invalid);
+    uint8_t zeros[64] = {0};
+    CHECK(pngParseHeader(zeros, sizeof(zeros), &info) == PngStatus::Invalid);
+
+    int x, y;
+    pngPlacement(320, 170, &x, &y); CHECK(x == 0 && y == 0);
+    pngPlacement(100, 50, &x, &y);  CHECK(x == 110 && y == 60);
+    pngPlacement(400, 300, &x, &y); CHECK(x == 0 && y == 0);
+
+    CHECK(fileHasExtension("a.png", "png") && fileHasExtension("A.PNG", "png") && fileHasExtension("x.PnG", "png"));
+    CHECK(!fileHasExtension("png", "png") && !fileHasExtension(".png", "png") && !fileHasExtension("a.png.txt", "png"));
+    CHECK(!fileHasExtension("a.bmp", "png") && fileHasExtension("mockup 1.bmp", "bmp"));
+
+    char names[5][16] = {"b.png", "A.png", "c.png", "a2.png", "B2.PNG"};
+    sortFileNames(&names[0][0], 16, 5);
+    CHECK(strcmp(names[0], "A.png") == 0 && strcmp(names[1], "a2.png") == 0 && strcmp(names[2], "b.png") == 0 &&
+          strcmp(names[3], "B2.PNG") == 0 && strcmp(names[4], "c.png") == 0);
+    char one[1][16] = {"z.png"};
+    sortFileNames(&one[0][0], 16, 1);
+    CHECK(strcmp(one[0], "z.png") == 0);
+    sortFileNames(&one[0][0], 16, 0); /* liste vide : sans effet */
 }
 
 /* ---------------- reglages ---------------- */
@@ -456,6 +646,20 @@ static void test_config() {
     CHECK(pl2.count == 2 && pl2.active == 0);
     CHECK(strcmp(pl2.items[0].name, "SHOP=A #1") == 0 && strcmp(pl2.items[1].barcode, "B1234567890123456") == 0);
 
+    /* Les nouvelles langues passent par leur code */
+    {
+        Settings sx; Lang lx = Lang::EN; ProfileList px;
+        const char* langs[] = {"language=es\n", "language=IT\n", "language=pt\n", "language=de\n"};
+        const Lang expect[] = {Lang::ES, Lang::IT, Lang::PT, Lang::DE};
+        for(int i = 0; i < 4; i++) {
+            ConfigResult rr = configParse(langs[i], strlen(langs[i]), &sx, &lx, &px);
+            CHECK(rr.recognized && rr.applied == 1 && lx == expect[i]);
+        }
+        char out2[kConfigSerializeBuffer];
+        size_t n2 = configSerialize(sx, Lang::DE, px, "x", out2, sizeof(out2));
+        CHECK(n2 > 0 && strstr(out2, "language=de") != NULL);
+    }
+
     /* Cle absente : le reglage actuel est conserve. */
     const char* partial = "# commentaire\nled_speed=3\n";
     Settings keep; keep.ledColor = 4; keep.brightness = 33; Lang lk = Lang::FR; ProfileList plk;
@@ -598,6 +802,7 @@ int main() {
         {"profils", test_profiles},         {"BMP", test_bmp},
         {"clavier", test_keyboard},         {"LED", test_led},
         {"batterie", test_battery},         {"fichier de config", test_config},
+        {"police pixel (Latin-1, UTF-8)", test_font}, {"PNG et noms de fichiers", test_png_and_files},
         {"synchro au demarrage", test_sync_plan},
     };
     for(auto& t : tests) {

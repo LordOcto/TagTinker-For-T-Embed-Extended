@@ -6,8 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "bmp_format.h"
 #include "board_pins.h"
+#include "file_names.h"
 
 namespace {
 bool g_sdOk = false;
@@ -30,12 +30,16 @@ bool sdInit() {
     return g_sdOk;
 }
 
-bool fileListScan(FileList& list) {
+void sdEnsureDir(const char* path) {
+    if(g_sdOk && !SD.exists(path)) SD.mkdir(path);
+}
+
+bool fileListScan(FileList& list, const char* dirPath, NameFilter accept) {
     fileListFree(list);
     list.names = (char(*)[kBmpNameLen])calloc(kMaxBmpFiles, kBmpNameLen);
     if(!list.names) return false;
 
-    File dir = SD.open(DROP_DIR);
+    File dir = SD.open(dirPath);
     if(!dir || !dir.isDirectory()) return true; /* dossier absent : liste vide */
     File e = dir.openNextFile();
     while(e && list.count < kMaxBmpFiles) {
@@ -43,7 +47,7 @@ bool fileListScan(FileList& list) {
             const char* full = e.name();
             const char* slash = strrchr(full, '/');
             const char* base = slash ? slash + 1 : full;
-            if(base[0] != '.' && bmpHasExtension(base) && strlen(base) < kBmpNameLen) {
+            if(base[0] != '.' && accept(base) && strlen(base) < kBmpNameLen) {
                 strncpy(list.names[list.count], base, kBmpNameLen - 1);
                 list.count++;
             }
@@ -52,6 +56,7 @@ bool fileListScan(FileList& list) {
         e = dir.openNextFile();
     }
     dir.close();
+    sortFileNames(&list.names[0][0], kBmpNameLen, list.count);
     return true;
 }
 

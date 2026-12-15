@@ -8,5 +8,9 @@ void screenLabelManagement();
 void screenSend();
 void screenSettings();
 
+/* Outils (menu Avance) */
+void screenPngPreview();
+void screenFontTest();
+
 /* Menu principal : une iteration (appelee en boucle par loop()). */
 void runMainMenu();

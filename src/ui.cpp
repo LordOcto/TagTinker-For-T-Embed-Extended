@@ -6,6 +6,7 @@
 #include "i18n.h"
 #include "input.h"
 #include "settings.h"
+#include "text.h"
 
 int runList(const char* title, LabelFn label, int count, int start, const char* footer,
             SelectFn onSelect) {
@@ -31,22 +32,21 @@ int runList(const char* title, LabelFn label, int count, int start, const char* 
             const int y = TOP + i * ROW_H;
             char buf[64];
             label(idx, buf, sizeof(buf));
-            if(idx == sel) {
-                tft.fillRect(0, y, SCR_W, ROW_H, COL_SEL);
-                tft.setTextColor(COL_FG, COL_SEL);
-            } else {
-                tft.setTextColor(COL_FG, COL_BG);
-            }
-            tft.setTextDatum(TL_DATUM);
-            tft.drawString(buf, 8, y + 2, 2);
+            const uint16_t bg = (idx == sel) ? COL_SEL : COL_BG;
+            if(idx == sel) tft.fillRect(0, y, SCR_W, ROW_H, COL_SEL);
+            drawText(kFont8x16, buf, 8, y + 2, COL_FG, bg, 1, Align::Left, SCR_W - 16);
         }
         if(count > VISIBLE) {
-            /* Compteur dans l'en-tete, a gauche de la pastille batterie. */
+            /* Compteur dans l'en-tete, a gauche de la pastille batterie, s'il reste de la place. */
             char pos[16];
             snprintf(pos, sizeof(pos), "%d/%d", sel + 1, count);
-            tft.setTextColor(COL_FG, COL_HEAD);
-            tft.setTextDatum(TR_DATUM);
-            tft.drawString(pos, SCR_W - BADGE_W - 2, 7, 1);
+            const int counterW = fontTextWidth(kFont6x12, pos);
+            const int counterRight = SCR_W - BADGE_W - 2;
+            const int maxTitle = SCR_W - BADGE_W - 10;
+            int titleW = fontTextWidth(kFont8x16, title);
+            if(titleW > maxTitle) titleW = maxTitle;
+            if(6 + titleW + 6 + counterW <= counterRight)
+                drawText(kFont6x12, pos, counterRight, 5, COL_FG, COL_HEAD, 1, Align::Right);
         }
         drawFooter(footer ? footer : tr(STR_FOOT_LIST));
 
@@ -62,11 +62,9 @@ void showMessage(const char* title, uint16_t color, const char* l1, const char* 
                  const char* l4) {
     clearScreen(title);
     const char* lines[4] = {l1, l2, l3, l4};
-    tft.setTextDatum(TL_DATUM);
     for(int i = 0; i < 4; i++) {
         if(!lines[i]) continue;
-        tft.setTextColor(i == 0 ? color : COL_FG, COL_BG);
-        tft.drawString(lines[i], 8, 34 + i * 22, 2);
+        drawText(kFont8x16, lines[i], 8, 34 + i * 22, i == 0 ? color : COL_FG, COL_BG, 1, Align::Left, SCR_W - 16);
     }
     drawFooter(tr(STR_FOOT_CONTINUE));
     for(;;) {
@@ -80,9 +78,7 @@ void runAdjust(const AdjustSpec& s) {
         char text[40];
         snprintf(text, sizeof(text), "%s: %u%s", s.label, (unsigned)*s.value, s.suffix ? s.suffix : "");
         clearScreen(s.title);
-        tft.setTextDatum(TL_DATUM);
-        tft.setTextColor(COL_FG, COL_BG);
-        tft.drawString(text, 8, 42, 2);
+        drawText(kFont8x16, text, 8, 42, COL_FG, COL_BG, 1, Align::Left, SCR_W - 16);
         tft.drawRect(8, 78, 304, 18, COL_DIM);
         const uint16_t fillWidth = (uint16_t)(300U * (uint32_t)(*s.value - s.min) / (uint32_t)(s.max - s.min));
         if(fillWidth > 0U) tft.fillRect(10, 80, fillWidth, 14, s.barColor);

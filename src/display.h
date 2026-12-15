@@ -36,3 +36,6 @@ void clearScreen(const char* title);
 
 /* Redessine seulement la pastille batterie de l'en-tete. */
 void drawBatteryBadge();
+
+/* Masque / reaffiche la pastille batterie (plein ecran : apercu PNG, test de polices). */
+void displayShowBadge(bool on);

@@ -1,0 +1,177 @@
+﻿id;English;Français;Español;Italiano;Português;Deutsch;limite (caractères)
+NONE;;;;;;;38
+BACK;Back;Retour;Volver;Indietro;Voltar;Zurück;38
+FOOT_LIST;Turn: select  Click: confirm  Hold: back;Tourner: choisir  Clic: valider  Appui long: retour;Girar: elegir  Clic: aceptar  Mantener: volver;Ruota: scegli  Clic: conferma  Tieni: indietro;Rodar: escolher  Clique: aceitar  Manter: voltar;Drehen: wählen  Klick: OK  Halten: zurück;52
+FOOT_CONTINUE;Click: continue;Clic: continuer;Clic: continuar;Clic: continua;Clique: continuar;Klick: weiter;52
+FOOT_OPEN_CHANGE;Click: open / change   Hold: back;Clic: ouvrir / changer   Appui long: retour;Clic: abrir / cambiar   Mantener: volver;Clic: apri / cambia   Tieni: indietro;Clique: abrir / alterar   Manter: voltar;Klick: öffnen / ändern   Halten: zurück;52
+FOOT_OPEN;Click: open   Hold: back;Clic: ouvrir   Appui long: retour;Clic: abrir   Mantener: volver;Clic: apri   Tieni: indietro;Clique: abrir   Manter: voltar;Klick: öffnen   Halten: zurück;52
+FOOT_CHANGE;Click: change   Hold: back;Clic: changer   Appui long: retour;Clic: cambiar   Mantener: volver;Clic: cambia   Tieni: indietro;Clique: alterar   Manter: voltar;Klick: ändern   Halten: zurück;52
+FOOT_CHANGE_RUN;Click: change / launch   Hold: back;Clic: changer / lancer   Appui long: retour;Clic: cambiar / ejecutar   Mantener: volver;Clic: cambia / avvia   Tieni: indietro;Clique: alterar / executar   Manter: voltar;Klick: ändern / starten   Halten: zurück;52
+FOOT_ADJUST;Click: adjust   Hold: back;Clic: régler   Appui long: retour;Clic: ajustar   Mantener: volver;Clic: regola   Tieni: indietro;Clique: ajustar   Manter: voltar;Klick: einstellen   Halten: zurück;52
+FOOT_ACTIVATE;Turn: select  Click: activate  Hold: back;Tourner: choisir  Clic: activer  Appui long: retour;Girar: elegir  Clic: activar  Mantener: volver;Ruota: scegli  Clic: attiva  Tieni: indietro;Rodar: escolher  Clique: ativar  Manter: voltar;Drehen: wählen  Klick: aktivieren  Halten: zurück;52
+FOOT_EDIT;Turn: select  Click: edit  Hold: back;Tourner: choisir  Clic: modifier  Appui long: retour;Girar: elegir  Clic: editar  Mantener: volver;Ruota: scegli  Clic: modifica  Tieni: indietro;Rodar: escolher  Clique: editar  Manter: voltar;Drehen: wählen  Klick: bearbeiten  Halten: zurück;52
+FOOT_DELETE;Turn: select  Click: delete  Hold: back;Tourner: choisir  Clic: effacer  Appui long: retour;Girar: elegir  Clic: borrar  Mantener: volver;Ruota: scegli  Clic: elimina  Tieni: indietro;Rodar: escolher  Clique: apagar  Manter: voltar;Drehen: wählen  Klick: löschen  Halten: zurück;52
+FOOT_CANCEL;Hold: cancel;Appui long: annuler;Mantener: cancelar;Tieni: annulla;Manter: cancelar;Halten: abbrechen;52
+FOOT_BARCODE;Turn: change  Click: next  Hold: previous/cancel;Tourner: valeur  Clic: suivant  Long: précédent;Girar: valor  Clic: siguiente  Mantener: atrás;Ruota: valore  Clic: avanti  Tieni: indietro;Rodar: valor  Clique: seguinte  Manter: voltar;Drehen: Wert  Klick: weiter  Halten: zurück;52
+FOOT_PAGE;Turn: page 0-7  Click: confirm  Hold: cancel;Tourner: page 0-7  Clic: OK  Appui long: annuler;Girar: página 0-7  Clic: OK  Mantener: cancelar;Ruota: pagina 0-7  Clic: OK  Tieni: annulla;Rodar: página 0-7  Clique: OK  Manter: cancelar;Drehen: Seite 0-7  Klick: OK  Halten: abbrechen;52
+FOOT_KEYBOARD;Wheel: key  Back+wheel: row  Hold: back;Molette: touche  Back+molette: ligne  Long: retour;Rueda: tecla  Back+rueda: fila  Mantener: volver;Rotella: tasto  Back+rotella: riga  Tieni: indietro;Roda: tecla  Back+roda: linha  Manter: voltar;Rad: Taste  Back+Rad: Zeile  Halten: zurück;52
+FOOT_BRIGHTNESS;Turn: brightness  Hold: back;Tourner: luminosité  Appui long: retour;Girar: brillo  Mantener: volver;Ruota: luminosità  Tieni: indietro;Rodar: brilho  Manter: voltar;Drehen: Helligkeit  Halten: zurück;52
+FOOT_VALUE_STEP5;Turn: value (step 5)  Hold: back;Tourner: valeur (pas de 5)  Appui long: retour;Girar: valor (paso 5)  Mantener: volver;Ruota: valore (passo 5)  Tieni: indietro;Rodar: valor (passo 5)  Manter: voltar;Drehen: Wert (Schritt 5)  Halten: zurück;52
+FOOT_SPEED;Turn: speed  Hold: back;Tourner: vitesse  Appui long: retour;Girar: velocidad  Mantener: volver;Ruota: velocità  Tieni: indietro;Rodar: velocidade  Manter: voltar;Drehen: Tempo  Halten: zurück;52
+FOOT_PRESS_CANCEL;Press button to cancel;Appuyez sur le bouton pour annuler;Pulsa el botón para cancelar;Premi il pulsante per annullare;Prima o botão para cancelar;Taste drücken zum Abbrechen;52
+FOOT_PRESS_STOP;Press the button to stop;Appuyez sur le bouton pour arrêter;Pulsa el botón para detener;Premi il pulsante per fermare;Prima o botão para parar;Taste drücken zum Stoppen;52
+FOOT_PNG;Turn: prev/next  Click: reload  Hold: back;Tourner: préc/suiv  Clic: recharger  Long: retour;Girar: ant/sig  Clic: recargar  Mantener: volver;Ruota: prec/succ  Clic: ricarica  Tieni: indietro;Rodar: ant/seg  Clique: recarregar  Manter: voltar;Drehen: Bild  Klick: neu laden  Halten: zurück;52
+FOOT_FONT;Click: next page  Hold: back;Clic: page suivante  Appui long: retour;Clic: página siguiente  Mantener: volver;Clic: pagina successiva  Tieni: indietro;Clique: página seguinte  Manter: voltar;Klick: nächste Seite  Halten: zurück;52
+MENU_LABELS;Label management;Gestion des étiquettes;Gestión de etiquetas;Gestione etichette;Gestão de etiquetas;Etiketten verwalten;38
+MENU_SEND;Send a BMP image;Envoyer une image BMP;Enviar una imagen BMP;Invia un'immagine BMP;Enviar uma imagem BMP;BMP-Bild senden;38
+MENU_CREATE;Create content;Créer un contenu;Crear contenido;Crea contenuto;Criar conteúdo;Inhalt erstellen;38
+MENU_SETTINGS;Settings;Réglages;Ajustes;Impostazioni;Definições;Einstellungen;38
+MENU_ABOUT;About;À propos;Acerca de;Informazioni;Sobre;Info;38
+FEATURE_SOON;Feature not available yet.;Fonction pas encore disponible.;Función aún no disponible.;Funzione non ancora disponibile.;Função ainda não disponível.;Funktion noch nicht verfügbar.;38
+WARN_TITLE;Warning;Avertissement;Advertencia;Avviso;Aviso;Warnung;38
+WARN_1;Research / labels that you;Recherche / étiquettes que vous;Investigación / etiquetas que;Ricerca / solo etichette di;Pesquisa / etiquetas que;Forschung / nur Etiketten,;38
+WARN_2;own only. Do not modify;possédez uniquement. Ne modifiez;posea. No modifique las;tua proprietà. Non modificare;possui. Não modifique as;die Ihnen gehören. Keine;38
+WARN_3;store labels.;pas les étiquettes d'un magasin.;etiquetas de una tienda.;le etichette di un negozio.;etiquetas de uma loja.;Ladenetiketten verändern.;38
+WARN_4;Removed battery = unusable tag.;Pile retirée = tag inutilisable.;Sin pila = etiqueta inservible.;Senza batteria = etichetta inutile.;Sem pilha = etiqueta inutilizável.;Ohne Batterie = Etikett unbrauchbar.;38
+ABOUT_1;TagTinker T-Embed (GPL-3.0);TagTinker T-Embed (GPL-3.0);TagTinker T-Embed (GPL-3.0);TagTinker T-Embed (GPL-3.0);TagTinker T-Embed (GPL-3.0);TagTinker T-Embed (GPL-3.0);38
+ABOUT_2;Based on: i12bp8/TagTinker;Base: i12bp8/TagTinker;Basado en: i12bp8/TagTinker;Basato su: i12bp8/TagTinker;Baseado em: i12bp8/TagTinker;Basiert auf: i12bp8/TagTinker;38
+ABOUT_3;Protocol: research by furrtek;Protocole: recherches de furrtek;Protocolo: investigación de furrtek;Protocollo: ricerche di furrtek;Protocolo: pesquisa de furrtek;Protokoll: Forschung von furrtek;38
+ABOUT_4;Use: your own labels;Usage: vos propres étiquettes;Uso: sus propias etiquetas;Uso: solo etichette proprie;Uso: as suas etiquetas;Nutzung: eigene Etiketten;38
+LM_SELECT;Select profile;Choisir un profil;Elegir perfil;Scegli profilo;Escolher perfil;Profil wählen;38
+LM_ADD;Add profile;Ajouter un profil;Añadir perfil;Aggiungi profilo;Adicionar perfil;Profil hinzufügen;38
+LM_RENAME;Rename profile;Renommer le profil;Renombrar perfil;Rinomina profilo;Renomear perfil;Profil umbenennen;38
+LM_DELETE;Delete profile;Supprimer le profil;Borrar perfil;Elimina profilo;Apagar perfil;Profil löschen;38
+TITLE_RENAME;Rename profile;Renommer profil;Renombrar perfil;Rinomina profilo;Renomear perfil;Profil umbenennen;38
+TITLE_DELETE;Delete profile;Supprimer profil;Borrar perfil;Elimina profilo;Apagar perfil;Profil löschen;38
+DELETE_CONFIRM_TITLE;Confirm deletion;Confirmer suppression;Confirmar borrado;Conferma eliminazione;Confirmar eliminação;Löschen bestätigen;38
+CLICK_DELETE;Click: delete;Clic: supprimer;Clic: borrar;Clic: elimina;Clique: apagar;Klick: löschen;38
+PROFILES_NONE;No saved profiles.;Aucun profil enregistré.;Ningún perfil guardado.;Nessun profilo salvato.;Nenhum perfil guardado.;Keine Profile gespeichert.;38
+PROFILES_FULL;Maximum reached.;Nombre maximum atteint.;Máximo alcanzado.;Massimo raggiunto.;Máximo atingido.;Maximum erreicht.;38
+PROFILES_MAX;%u profiles maximum.;%u profils maximum.;%u perfiles como máximo.;Massimo %u profili.;%u perfis no máximo.;Maximal %u Profile.;38
+NAME_TITLE;Profile name;Nom du profil;Nombre del perfil;Nome del profilo;Nome do perfil;Profilname;38
+NAME_LABEL;Name;Nom;Nombre;Nome;Nome;Name;38
+NAME_EMPTY;The name cannot be empty.;Le nom ne peut pas être vide.;El nombre no puede estar vacío.;Il nome non può essere vuoto.;O nome não pode estar vazio.;Der Name darf nicht leer sein.;38
+BARCODE_TITLE;Label barcode;Code-barres de l'étiquette;Código de barras;Codice a barre;Código de barras;Etiketten-Barcode;38
+BARCODE_CONFIRM;CONFIRM;VALIDER;ACEPTAR;CONFERMA;CONFIRMAR;BESTÄTIGEN;38
+BARCODE;Barcode;Code-barres;Código de barras;Codice a barre;Código de barras;Barcode;38
+BARCODE_INVALID;Invalid barcode.;Code-barres invalide.;Código de barras no válido.;Codice a barre non valido.;Código de barras inválido.;Ungültiger Barcode.;38
+LABEL_UNKNOWN;Unrecognised label;Étiquette non reconnue;Etiqueta no reconocida;Etichetta non riconosciuta;Etiqueta não reconhecida;Etikett nicht erkannt;38
+LABEL_NO_PROFILE;No profile for this type.;Aucun profil pour ce type.;Sin perfil para este tipo.;Nessun profilo per questo tipo.;Sem perfil para este tipo.;Kein Profil für diesen Typ.;38
+LABEL_TAG_TYPE;Tag type: %u;Type de tag: %u;Tipo de etiqueta: %u;Tipo di tag: %u;Tipo de etiqueta: %u;Etikettentyp: %u;38
+LABEL_CHECK;Check the barcode.;Vérifiez le code-barres.;Compruebe el código de barras.;Controlla il codice a barre.;Verifique o código de barras.;Barcode prüfen.;38
+LABEL_DETECTED;Label detected;Étiquette détectée;Etiqueta detectada;Etichetta rilevata;Etiqueta detetada;Etikett erkannt;38
+LABEL_DISPLAY;Display: %ux%u px;Écran: %ux%u px;Pantalla: %ux%u px;Display: %ux%u px;Ecrã: %ux%u px;Display: %ux%u px;38
+LABEL_SEGMENT;Segment display;Écran à segments;Pantalla de segmentos;Display a segmenti;Ecrã de segmentos;Segmentanzeige;38
+LABEL_COLORS;Colors: %s;Couleurs: %s;Colores: %s;Colori: %s;Cores: %s;Farben: %s;38
+LABEL_READY;Ready to send an image.;Prêt pour l'envoi d'image.;Listo para enviar una imagen.;Pronto per inviare un'immagine.;Pronto para enviar uma imagem.;Bereit zum Bildversand.;38
+COLOR_MONO;black/white;noir/blanc;negro/blanco;nero/bianco;preto/branco;schwarz/weiß;38
+COLOR_RED;black/white/red;noir/blanc/rouge;negro/blanco/rojo;nero/bianco/rosso;preto/branco/vermelho;schwarz/weiß/rot;38
+COLOR_YELLOW;black/white/yellow;noir/blanc/jaune;negro/blanco/amarillo;nero/bianco/giallo;preto/branco/amarelo;schwarz/weiß/gelb;38
+SEND_TITLE;Send image;Envoyer une image;Enviar imagen;Invia immagine;Enviar imagem;Bild senden;38
+SEND_NEED_1;Enter a label;Saisissez d'abord un;Introduzca primero un;Inserisci prima un;Introduza primeiro um;Geben Sie zuerst einen;38
+SEND_NEED_2;barcode first.;code-barres d'étiquette.;código de barras de etiqueta.;codice a barre etichetta.;código de barras de etiqueta.;Etiketten-Barcode ein.;38
+SEND_UNSUPPORTED;Unsupported label:;Étiquette non prise en charge:;Etiqueta no compatible:;Etichetta non supportata:;Etiqueta não suportada:;Etikett nicht unterstützt:;38
+SEND_UNKNOWN;Unknown label type;Type d'étiquette inconnu;Tipo de etiqueta desconocido;Tipo di etichetta sconosciuto;Tipo de etiqueta desconhecido;Unbekannter Etikettentyp;38
+SEND_SMARTAG;SmartTag Color 2.6 is not supported;SmartTag Color 2.6 non géré;SmartTag Color 2.6 no compatible;SmartTag Color 2.6 non supportato;SmartTag Color 2.6 não suportado;SmartTag Color 2.6 nicht unterstützt;38
+SEND_SEGMENT;Segment display: images not supported;Tag à segments: pas d'image;Segmentos: sin soporte de imagen;Display a segmenti: niente immagini;Ecrã de segmentos: sem imagens;Segmentanzeige: keine Bilder;38
+SD_TITLE;SD card;Carte SD;Tarjeta SD;Scheda SD;Cartão SD;SD-Karte;38
+SD_NOT_FOUND;SD card not found.;Carte SD introuvable.;Tarjeta SD no encontrada.;Scheda SD non trovata.;Cartão SD não encontrado.;SD-Karte nicht gefunden.;38
+SD_USE_FAT32;Use a FAT32 SD card;Utilisez une SD FAT32;Use una tarjeta SD FAT32;Usa una scheda SD FAT32;Use um cartão SD FAT32;FAT32-SD-Karte verwenden;38
+SD_HINT;(SanDisk 32 GB max recommended).;(SanDisk 32 Go max conseillé).;(SanDisk de 32 GB máx. recomendada).;(consigliata SanDisk max 32 GB).;(recomendado SanDisk até 32 GB).;(empfohlen: SanDisk, max. 32 GB).;38
+NOBMP_TITLE;No BMP files;Aucun BMP;Sin archivos BMP;Nessun file BMP;Sem ficheiros BMP;Keine BMP-Dateien;38
+NOBMP_COPY;Copy BMP images to:;Copiez vos images BMP dans:;Copie imágenes BMP en:;Copia le immagini BMP in:;Copie imagens BMP para:;BMP-Bilder kopieren nach:;38
+NOBMP_RETRY;then try again.;puis réessayez.;y vuelva a intentarlo.;poi riprova.;e tente novamente.;und erneut versuchen.;38
+PICK_BMP;Select a BMP image;Choisir une image BMP;Elegir imagen BMP;Scegli un'immagine BMP;Escolher imagem BMP;BMP-Bild wählen;38
+PAGE_TITLE;Label page;Page de l'étiquette;Página de la etiqueta;Pagina etichetta;Página da etiqueta;Etikettenseite;38
+CONFIRM_SEND;Confirm transmission;Confirmer l'envoi;Confirmar envío;Conferma invio;Confirmar envio;Senden bestätigen;38
+CONFIRM_TO;To: %s (page %u);Vers: %s (page %u);A: %s (página %u);A: %s (pagina %u);Para: %s (pág. %u);An: %s (Seite %u);38
+CLICK_SEND;Click = SEND;Clic = ENVOYER;Clic = ENVIAR;Clic = INVIA;Clique = ENVIAR;Klick = SENDEN;38
+HOLD_CANCEL;Hold = cancel;Appui long = annuler;Mantener = cancelar;Tieni = annulla;Manter = cancelar;Halten = abbrechen;38
+TX_TITLE;Transmission;Envoi;Envío;Invio;Envio;Senden;38
+TX_DONE_TITLE;Transmission complete;Envoi terminé;Envío completado;Invio completato;Envio concluído;Senden abgeschlossen;38
+TX_DONE_1;Image sent.;Image envoyée.;Imagen enviada.;Immagine inviata.;Imagem enviada.;Bild gesendet.;38
+TX_DONE_2;The e-paper display will refresh;L'écran e-ink se rafraîchit;La pantalla e-ink se actualizará;Il display e-ink si aggiornerà;O ecrã e-ink vai atualizar;Das E-Ink-Display wird;38
+TX_DONE_3;in a few seconds.;dans quelques secondes.;en unos segundos.;tra pochi secondi.;dentro de alguns segundos.;in wenigen Sekunden aktualisiert.;38
+TX_RUNNING;Sending;Envoi en cours;Enviando;Invio in corso;A enviar;Wird gesendet;38
+TX_WAKE;Waking label...;Réveil de l'étiquette...;Despertando etiqueta...;Risveglio etichetta...;A acordar etiqueta...;Etikett wird geweckt...;38
+TX_PARAMS;Sending parameters...;Envoi des paramètres...;Enviando parámetros...;Invio parametri...;A enviar parâmetros...;Parameter werden gesendet...;38
+TX_IMAGE;Sending image...;Envoi de l'image...;Enviando imagen...;Invio immagine...;A enviar imagem...;Bild wird gesendet...;38
+TX_REFRESH;Refreshing...;Rafraîchissement...;Actualizando...;Aggiornamento...;A atualizar...;Aktualisierung...;38
+TX_FRAMES;%u / %u frames;%u / %u trames;%u / %u tramas;%u / %u frame;%u / %u tramas;%u / %u Frames;38
+ERR_OPEN;Unable to open file;Ouverture du fichier impossible;No se pudo abrir el archivo;Impossibile aprire il file;Não foi possível abrir o ficheiro;Datei konnte nicht geöffnet werden;38
+ERR_BMP_INVALID;Invalid BMP (1 or 2 bits required);BMP invalide (1 ou 2 bits);BMP no válido (1 o 2 bits);BMP non valido (1 o 2 bit);BMP inválido (1 ou 2 bits);Ungültiges BMP (1 oder 2 Bit);38
+ERR_BMP_COMPRESSED;Compressed BMP not supported;BMP compressé non géré;BMP comprimido no compatible;BMP compresso non supportato;BMP comprimido não suportado;Komprimiertes BMP nicht unterstützt;38
+ERR_BMP_TOO_WIDE;BMP too wide (1024 px max);BMP trop large (1024 px max);BMP demasiado ancho (máx. 1024 px);BMP troppo largo (max 1024 px);BMP demasiado largo (máx. 1024 px);BMP zu breit (max. 1024 px);38
+ERR_BMP_TRUNCATED;BMP file is truncated;Fichier BMP tronqué;Archivo BMP truncado;File BMP troncato;Ficheiro BMP truncado;BMP-Datei abgeschnitten;38
+ERR_MEMORY;Not enough memory;Mémoire insuffisante;Memoria insuficiente;Memoria insufficiente;Memória insuficiente;Nicht genug Speicher;38
+ERR_READ;BMP read failed;Lecture du BMP échouée;Error al leer el BMP;Lettura del BMP non riuscita;Falha ao ler o BMP;BMP nicht lesbar;38
+ERR_ENCODE;Encoding failed (memory);Encodage impossible (mémoire);Error de codificación (memoria);Codifica non riuscita (memoria);Falha na codificação (memória);Kodierung fehlgeschlagen (Speicher);38
+ERR_TOO_BIG;Image too large for this protocol;Image trop lourde pour ce protocole;Imagen demasiado grande;Immagine troppo grande;Imagem demasiado grande;Bild zu groß für das Protokoll;38
+ERR_IR_INIT;IR initialization (RMT) failed.;Init IR (RMT) échouée.;Error al iniciar IR (RMT).;Init IR (RMT) non riuscita.;Falha ao iniciar IR (RMT).;IR-Init (RMT) fehlgeschlagen.;38
+ERR_CANCELLED;Transmission cancelled;Envoi annulé;Envío cancelado;Invio annullato;Envio cancelado;Senden abgebrochen;38
+ERR_IR_FAILED;IR transmission failed;Échec de l'envoi IR;Falló el envío por IR;Invio IR non riuscito;Falha no envio por IR;IR-Übertragung fehlgeschlagen;38
+SET_LANGUAGE;Language;Langue;Idioma;Lingua;Idioma;Sprache;38
+SET_SCREEN;Screen brightness;Luminosité écran;Brillo de pantalla;Luminosità schermo;Brilho do ecrã;Bildschirmhelligkeit;38
+SET_LED;LED options;Options LED;Opciones de LED;Opzioni LED;Opções de LED;LED-Optionen;38
+SET_TX;Transmission settings;Réglages transmission;Ajustes de envío;Impostazioni invio;Definições de envio;Sendeeinstellungen;38
+SET_ADVANCED;Advanced;Avancé;Avanzado;Avanzate;Avançado;Erweitert;38
+TXS_REPEATS;Data repeats;Répétition données;Repetición de datos;Ripetizioni dati;Repetição de dados;Datenwiederholungen;38
+TXS_COMPRESSION;Compression;Compression;Compresión;Compressione;Compressão;Komprimierung;38
+TXS_CMP_AUTO;auto;auto;auto;auto;auto;auto;38
+TXS_CMP_RAW;raw;brut;sin comprimir;grezzo;bruto;roh;38
+TXS_CMP_RLE;RLE;RLE;RLE;RLE;RLE;RLE;38
+TXS_IR_TEST;IR LED test (phone camera);Test LED IR (caméra téléphone);Prueba LED IR (cámara móvil);Test LED IR (fotocamera);Teste do LED IR (câmara);IR-LED-Test (Handykamera);38
+IRT_TITLE;IR LED test;Test LED IR;Prueba LED IR;Test LED IR;Teste do LED IR;IR-LED-Test;38
+IRT_1;Point a camera at the IR LED;Filmez la LED IR avec un;Grabe el LED IR con;Inquadra il LED IR con;Filme o LED IR com;Filmen Sie die IR-LED mit;38
+IRT_2;with your phone: it should appear;téléphone: elle doit apparaître;su móvil: debe verse;il telefono: deve;o telemóvel: deve;dem Handy: sie sollte;38
+IRT_3;lit (white/purple glow).;allumée (lueur blanche/violette).;encendido (brillo blanco/violeta).;apparire acceso (luce bianca/viola).;aparecer aceso (brilho branco/roxo).;leuchten (weiß/violett).;38
+IRT_DONE;Test complete.;Test terminé.;Prueba completada.;Test completato.;Teste concluído.;Test abgeschlossen.;38
+IRT_DONE_2;If the LED remains invisible;Si la LED reste éteinte sur;Si el LED no se ve;Se il LED resta invisibile;Se o LED continuar invisível;Bleibt die LED unsichtbar,;38
+IRT_DONE_3;on camera, see the README.;la caméra, voir le README.;en cámara, consulte el README.;in camera, vedi il README.;na câmara, consulte o README.;siehe README.;38
+ADV_ENCODER;Encoder direction;Sens encodeur;Sentido de la rueda;Verso della rotella;Sentido da roda;Drehrichtung;38
+ADV_NORMAL;normal;normal;normal;normale;normal;normal;38
+ADV_REVERSED;reversed;inversé;invertido;invertito;invertido;umgekehrt;38
+ADV_ROTATION;Screen rotation;Orientation écran;Orientación de pantalla;Orientamento schermo;Orientação do ecrã;Bildschirmdrehung;38
+ADV_KEYBOARD;Keyboard;Clavier;Teclado;Tastiera;Teclado;Tastatur;38
+ADV_PNG;PNG mockup preview;Aperçu de maquette PNG;Vista previa de maqueta PNG;Anteprima mockup PNG;Pré-visualização PNG;PNG-Vorschau;38
+ADV_FONTS;Font test;Test des polices;Prueba de fuentes;Test dei caratteri;Teste de tipos de letra;Schrifttest;38
+PNG_TITLE;PNG mockups;Maquettes PNG;Maquetas PNG;Mockup PNG;Maquetas PNG;PNG-Entwürfe;38
+PNG_NONE_1;No PNG files;Aucun fichier PNG;Sin archivos PNG;Nessun file PNG;Sem ficheiros PNG;Keine PNG-Dateien;38
+PNG_NONE_2;Copy 320x170 PNG files to:;Copiez vos PNG 320x170 dans:;Copie PNG de 320x170 en:;Copia i PNG 320x170 in:;Copie PNG 320x170 para:;PNG (320x170) kopieren nach:;38
+ERR_PNG_DECODE;Cannot decode this PNG;Impossible de décoder ce PNG;No se puede decodificar el PNG;Impossibile decodificare il PNG;Não é possível decodificar o PNG;PNG kann nicht dekodiert werden;38
+ERR_PNG_TOO_BIG;PNG larger than 320x170;PNG plus grand que 320x170;PNG mayor de 320x170;PNG più grande di 320x170;PNG maior que 320x170;PNG größer als 320x170;38
+ERR_PNG_INTERLACED;Interlaced PNG not supported;PNG entrelacé non géré;PNG entrelazado no compatible;PNG interlacciato non supportato;PNG entrelaçado não suportado;Interlaced-PNG nicht unterstützt;38
+ERR_PNG_DEPTH;16-bit PNG not supported;PNG 16 bits non géré;PNG de 16 bits no compatible;PNG a 16 bit non supportato;PNG de 16 bits não suportado;16-Bit-PNG nicht unterstützt;38
+ERR_PNG_INVALID;Not a valid PNG file;Fichier PNG non valide;Archivo PNG no válido;File PNG non valido;Ficheiro PNG inválido;Keine gültige PNG-Datei;38
+LED_COLOR;Color;Couleur;Color;Colore;Cor;Farbe;38
+LED_COLOR_TITLE;LED color;Couleur LED;Color del LED;Colore LED;Cor do LED;LED-Farbe;38
+LED_BRIGHTNESS;LED brightness;Luminosité LED;Brillo del LED;Luminosità LED;Brilho do LED;LED-Helligkeit;38
+LED_EFFECT_OPTS;Effect options;Options effet;Opciones de efecto;Opzioni effetto;Opções de efeito;Effektoptionen;38
+LED_PROFILE_TITLE;Effect profile;Profil d'effet;Perfil de efecto;Profilo effetto;Perfil de efeito;Effektprofil;38
+LED_PROFILE;Profile;Profil;Perfil;Profilo;Perfil;Profil;38
+LED_SPEED;Speed;Vitesse;Velocidad;Velocità;Velocidade;Tempo;38
+LED_CUSTOM_TITLE;Custom color;Couleur personnalisée;Color personalizado;Colore personalizzato;Cor personalizada;Eigene Farbe;38
+LED_RED;Red level;Réglage du Rouge;Nivel de rojo;Livello rosso;Nível de vermelho;Rotanteil;38
+LED_GREEN;Green level;Réglage du Vert;Nivel de verde;Livello verde;Nível de verde;Grünanteil;38
+LED_BLUE;Blue level;Réglage du Bleu;Nivel de azul;Livello blu;Nível de azul;Blauanteil;38
+LED_COLOR_RED;Red;Rouge;Rojo;Rosso;Vermelho;Rot;38
+LED_COLOR_GREEN;Green;Vert;Verde;Verde;Verde;Grün;38
+LED_COLOR_BLUE;Blue;Bleu;Azul;Blu;Azul;Blau;38
+LED_COLOR_CYAN;Cyan;Cyan;Cian;Ciano;Ciano;Cyan;38
+LED_COLOR_MAGENTA;Magenta;Magenta;Magenta;Magenta;Magenta;Magenta;38
+LED_COLOR_YELLOW;Yellow;Jaune;Amarillo;Giallo;Amarelo;Gelb;38
+LED_COLOR_WHITE;White;Blanc;Blanco;Bianco;Branco;Weiß;38
+LED_COLOR_ORANGE;Orange;Orange;Naranja;Arancione;Laranja;Orange;38
+LED_COLOR_PURPLE;Purple;Violet;Violeta;Viola;Roxo;Violett;38
+LED_COLOR_CUSTOM;Custom;Personnalisée;Personalizado;Personalizzato;Personalizada;Eigene;38
+LED_FX_STATIC;Static;Fixe;Fijo;Fisso;Fixo;Statisch;38
+LED_FX_RAINBOW;Animated rainbow;Rainbow animé;Arcoíris animado;Arcobaleno animato;Arco-íris animado;Regenbogen animiert;38
+LED_FX_PULSE;Pulse;Pulsation;Pulso;Pulsazione;Pulsação;Puls;38
+LED_FX_COMET;Comet;Comète;Cometa;Cometa;Cometa;Komet;38
+LED_FX_SCANNER;Scanner;Scanner;Escáner;Scanner;Scanner;Scanner;38
+LED_FX_BREATHING;Breathing;Respiration;Respiración;Respirazione;Respiração;Atmen;38
+ON;On;Activé;Activado;Attivo;Ativado;An;38
+OFF;Off;Désactivé;Desactivado;Disattivo;Desativado;Aus;38
+LED_LOADING;LED loading;Chargement LED;Carga de LED;Caricamento LED;Carregamento LED;LED-Ladeanzeige;38
+LOAD_ANIM;Animation;Animation;Animación;Animazione;Animação;Animation;38
+LOAD_TEST;Preview animation;Aperçu animation;Vista previa animación;Anteprima animazione;Pré-visualizar animação;Animationsvorschau;38

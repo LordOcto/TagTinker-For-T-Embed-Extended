@@ -37,7 +37,8 @@ void settingsLoad() {
     s.ledLoadB = p.getUChar("ldb", s.ledLoadB);
     settingsSanitize(s);
 
-    i18nSetLanguage(p.getUChar("lang", (uint8_t)Lang::EN) == (uint8_t)Lang::FR ? Lang::FR : Lang::EN);
+    const uint8_t lang = p.getUChar("lang", (uint8_t)Lang::EN);
+    i18nSetLanguage(lang < (uint8_t)Lang::COUNT ? (Lang)lang : Lang::EN); /* valeur inconnue -> anglais */
 }
 
 void settingsSave() {

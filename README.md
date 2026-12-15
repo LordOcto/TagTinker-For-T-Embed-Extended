@@ -124,6 +124,37 @@ au canal RMT1. Les timings et les données du protocole IR ne sont pas modifiés
 La pastille de batterie de l'en-tête lit la jauge BQ27220 et le chargeur BQ25896 en I2C
 (lecture seule). Si les circuits ne répondent pas, rien n'est affiché.
 
+## Langues et police
+
+Six langues : **anglais** (par défaut), **français, espagnol, italien, portugais, allemand**
+(Réglages → Langue). L'interface utilise les polices pixel **Spleen** (8x16 pour le corps, 6x12 pour
+les pieds de page) : accents du Latin-1 complets (é è ê ë à â ç î ï ô ù û ü ñ ã õ ä ö ß ¿ ¡…).
+Les caractères hors Latin-1 (`œ`, `’`, `€`, `…`) ne sont pas affichables : les textes les évitent, et
+un test refuse tout caractère absent de la police.
+
+Relire ou corriger les traductions : ouvrir `docs/translations.csv` dans un tableur (une ligne par
+texte, une colonne par langue, avec la limite de largeur), puis reporter les corrections dans
+`src/strings.def` (voir `docs/ARCHITECTURE.md`). `tools/export_translations.py` régénère le CSV.
+
+## Aperçu de maquettes PNG
+
+Pour tester des maquettes d'interface à la taille réelle de l'écran :
+
+1. Créez des PNG de **320 × 170 pixels** (8 bits par canal ou moins, non entrelacés ; la transparence
+   est composée sur fond noir ; les couleurs sont affichées en 65 536 couleurs).
+2. Copiez-les dans **`/tagtinker/mockups/`** sur la carte SD (dossier créé automatiquement).
+3. **Réglages → Avancé → Aperçu PNG**, choisissez une image.
+
+Dans la visionneuse : **molette** = image suivante / précédente (ordre alphabétique), **clic** = recharger
+le fichier (utile si vous venez de le remplacer), **appui long** = quitter. Rien n'est ajouté sur
+l'image : pas de texte, pastille batterie masquée. Une image plus petite est centrée.
+
+`docs/mockups/` contient un **gabarit** (zones de l'interface, grille de 10 px) et deux **exemples**
+rendus avec les vraies polices et couleurs. `python3 tools/make_mockup_samples.py` les régénère.
+
+**Réglages → Avancé → Test des polices** affiche tous les caractères des deux polices et des textes
+d'exemple dans la langue courante, pour vérifier le rendu sur l'appareil.
+
 ## Fichier de configuration
 
 `/tagtinkerconfig.conf`, **à la racine de la carte SD**, est géré automatiquement :
@@ -145,7 +176,7 @@ contient au moins un profil valide. Exemple complet :
 
 Valeurs : nombres 0-255 / 0-100 / 1-10 selon la clé ; couleurs `red green blue cyan magenta yellow
 white orange purple custom` ; effets `static rainbow pulse comet scanner breathing` ;
-`keyboard=azerty|qwerty` ; `compression=auto|raw|rle` ; `language=en|fr`.
+`keyboard=azerty|qwerty` ; `compression=auto|raw|rle` ; `language=en|fr|es|it|pt|de`.
 
 ## Développement (VS Code + PlatformIO)
 

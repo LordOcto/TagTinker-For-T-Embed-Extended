@@ -9,7 +9,7 @@ broches, ni la carte SD vit dans des fichiers sans `#include <Arduino.h>` et est
 | Couche | Fichiers | Rôle | Testé sur PC |
 |---|---|---|---|
 | Protocole | `tagtinker_proto.*` | trames ESL, encodage RLE/brut, CRC (code d'origine) | oui |
-| Logique pure | `settings_model`, `profile_list`, `config_file`, `bmp_format`, `pixel_planes.h`, `keyboard_layout`, `led_math.h`, `battery_calc`, `i18n` | règles, validation, calculs | oui |
+| Logique pure | `settings_model`, `profile_list`, `config_file`, `font`, `png_header`, `file_names`, `bmp_format`, `pixel_planes.h`, `keyboard_layout`, `led_math.h`, `battery_calc`, `i18n` | règles, validation, calculs | oui |
 | Matériel | `board`, `display`, `input`, `leds`, `battery`, `sdcard`, `nvs_store`, `ir_tx`, `bmp_loader` | broches, écran, I2C, SD, RMT | compilation à blanc |
 | Services | `settings_store`, `profiles`, `config_store`, `tx_engine`, `services` | persistance NVS, moteur d'envoi, tâches de fond | compilation à blanc |
 | Interface | `ui`, `keyboard`, `screens_*` | widgets réutilisables et écrans | compilation à blanc |
@@ -20,13 +20,33 @@ lui donne un rappel (`inputSetIdleHook(servicesTick)`).
 
 ## Règles pour ajouter…
 
-**Un texte** : une ligne `X(ID, "English", "Francais")` dans `src/strings.def`, puis
-`tr(STR_ID)`. Les tests vérifient qu'aucune langue n'est vide, que les `%u`/`%s` sont identiques
-dans toutes les langues et que les pieds de page (`STR_FOOT_*`) tiennent sur 53 caractères.
-Pas d'accents pour l'instant (polices ASCII, voir road map V1.6).
+**Un texte** : une ligne `X(ID, "English", "Français", "Español", "Italiano", "Português", "Deutsch")`
+dans `src/strings.def` (UTF-8), puis `tr(STR_ID)`. Les tests vérifient, pour **chaque langue** :
+aucun texte vide ; mêmes `%u`/`%s` partout ; **chaque caractère existe dans la police** ; largeur
+(polices à chasse fixe) : pieds de page `STR_FOOT_*` 52 caractères, titres 31 (liste `kTitleIds` dans
+`test_main.cpp` : y ajouter tout nouveau titre), autres textes 38 (`%u` compte 3, `%s` compte 21).
+`python3 tools/export_translations.py` met à jour `docs/translations.csv` (relecture).
 
-**Une langue** : une colonne dans `strings.def` (à chaque ligne), une valeur dans l'enum `Lang`
-(`i18n.h`) et dans les tableaux de `i18n.cpp`. Le compilateur refuse une table incomplète.
+**Une langue** : une colonne dans `strings.def` (à chaque ligne), une valeur à la **fin** de l'enum
+`Lang` (`i18n.h` : les valeurs sont enregistrées en NVS, ne jamais réordonner), une entrée dans les
+trois tableaux de `i18n.cpp` (table, nom, code). Le compilateur refuse une table incomplète. Si
+la langue utilise d'autres caractères que le Latin-1 : voir « Une police ou une plage de glyphes ».
+
+**Une police ou une plage de glyphes** : `tools/gen_font.py` lit les BDF de `third_party/` et génère
+`src/font_data.cpp` (ne jamais éditer à la main ; `--check` tourne dans les tests et la CI). Pour
+ajouter des caractères (polonais, cyrillique…) : étendre `RANGES` dans `gen_font.py` **et**
+`glyphIndex()` dans `font.cpp`, avec une police BDF qui les contient (Terminus, OFL). Pour changer de
+style : remplacer les fichiers BDF et régénérer ; le moteur (`text.*`) n'a pas à changer. Attention :
+un BDF peut déclarer un code sans dessiner le glyphe (Spleen 5x8 pour les accents) : le test PC
+« glyphe vide » le détecte.
+
+**Dessiner du texte** : toujours `drawText(police, texte, x, y, fg, bg, échelle, alignement, largeurMax)`
+(`text.h`), jamais `tft.drawString`. `y` est le bord haut ; le fond est opaque ; `largeurMax` tronque
+au lieu de déborder. L'échelle est un entier (16x32 = 8x16 à l'échelle 2).
+
+**Aperçu PNG / maquettes** : `png_view.cpp` (décodage, PNGdec) et `screens_tools.cpp` (visionneuse).
+`png_header.cpp` (pur, testé) valide l'en-tête avant de décoder pour donner des messages précis.
+L'écran est en RVB565 : `PNG_RGB565_BIG_ENDIAN` est l'ordre attendu par `pushImage()` de TFT_eSPI.
 
 **Un réglage** : un champ dans `Settings` (valeur par défaut), la plage dans `settingsSanitize`,
 une clé NVS dans `settings_store.cpp` (≤ 15 caractères), un test dans `test_settings`.
@@ -67,6 +87,8 @@ Ne dessiner qu'en cas de changement d'état. Les pulsations de fin sont animées
   dès que la charge utile est encodée.
 - Liste de fichiers : allouée seulement pendant l'écran d'envoi (`fileListScan` / `fileListFree`).
 - Tampon IR : dimensionné sur `TAGTINKER_MAX_FRAME_SIZE`.
+- Polices : 5,3 Ko de flash (2 tailles × 191 glyphes), un tampon de 1 Ko (RAM) pour dessiner un
+  glyphe agrandi. Décodeur PNG (~50 Ko) alloué seulement pendant l'affichage d'une image.
 
 ## Points matériels à connaître
 

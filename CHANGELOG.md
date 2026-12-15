@@ -1,5 +1,36 @@
 # Journal des modifications
 
+## V1.6.0 — Langues et police pixel
+
+**Langues** : espagnol, italien, portugais et allemand s'ajoutent à l'anglais et au français ; le
+français retrouve ses accents. Table unique `src/strings.def` (176 textes × 6 langues), export
+`docs/translations.csv` pour relecture. Indices des langues déjà enregistrées inchangés (EN = 0,
+FR = 1). Codes du fichier de config : `en fr es it pt de`.
+
+**Police pixel Spleen** (BSD-2) à la place des polices intégrées de TFT_eSPI (ASCII seulement) :
+- 8x16 (corps, 40 colonnes) et 6x12 (pieds de page, 52 colonnes), Latin-1 complet.
+- Moteur dédié : `font.*` (pur, testé), `text.*` (dessin, échelle entière, alignement, troncature),
+  tables générées par `tools/gen_font.py` (5,3 Ko de flash). Prépare l'interface pixel art.
+- Tous les écrans migrés ; chiffres du code-barres en 16×32, numéro de page en 32×64 (échelle
+  entière de la même police).
+- Le compteur « n/N » des listes n'est affiché que s'il ne chevauche pas le titre.
+
+**Outils (Réglages → Avancé)**
+- **Aperçu PNG** : affiche en plein écran des PNG 320×170 de `/tagtinker/mockups/` pour tester des
+  maquettes à la taille réelle. Molette = image suivante / précédente, clic = recharger, appui long
+  = quitter. Messages d'erreur précis (entrelacé, 16 bits, trop grand, invalide, mémoire). Décodeur
+  PNGdec embarqué (`lib/PNGdec`, Apache-2.0, chemin SIMD S3 désactivé).
+- **Test des polices** : tous les glyphes des deux polices + textes d'exemple de la langue courante.
+- Listes de fichiers (BMP et PNG) triées par ordre alphabétique.
+
+**Technique**
+- Tests PC (66 700 vérifications) : chaque caractère de chaque texte existe dans la police ;
+  largeurs d'écran (pieds de page 52, titres 31, autres textes 38 caractères) ; mêmes `%u`/`%s` dans
+  toutes les langues ; UTF-8 (dont séquences invalides et 3 000 chaînes aléatoires) ; détection des
+  glyphes vides (cas réel : le Spleen 5x8 a des codes accentués sans dessin) ; en-tête PNG ; tri de
+  fichiers ; la table de glyphes doit correspondre aux BDF sources (`gen_font.py --check`).
+- `docs/THIRD_PARTY.md` : licences des composants tiers.
+
 ## V1.5.2
 
 Retours de test de la 1.5.1 intégrés.

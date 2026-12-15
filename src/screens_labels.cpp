@@ -8,6 +8,7 @@
 #include "keyboard.h"
 #include "profiles.h"
 #include "screens.h"
+#include "text.h"
 #include "ui.h"
 
 namespace {
@@ -109,11 +110,8 @@ void deleteProfile() {
     if(sel < 0) return;
 
     clearScreen(tr(STR_DELETE_CONFIRM_TITLE));
-    tft.setTextDatum(MC_DATUM);
-    tft.setTextColor(COL_WARN, COL_BG);
-    tft.drawString(list.items[sel].name, 160, 62, 2);
-    tft.setTextColor(COL_FG, COL_BG);
-    tft.drawString(tr(STR_CLICK_DELETE), 160, 92, 2);
+    drawText(kFont8x16, list.items[sel].name, 160, 54, COL_WARN, COL_BG, 1, Align::Center, SCR_W - 16);
+    drawText(kFont8x16, tr(STR_CLICK_DELETE), 160, 84, COL_FG, COL_BG, 1, Align::Center, SCR_W - 16);
     drawFooter(tr(STR_FOOT_CANCEL));
     for(;;) {
         const Ev e = waitEvent();

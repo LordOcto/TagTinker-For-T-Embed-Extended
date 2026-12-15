@@ -8,10 +8,12 @@
 #include "battery.h"
 #include "board_pins.h"
 #include "settings.h"
+#include "text.h"
 
 TFT_eSPI tft;
 
 namespace {
+bool g_badgeVisible = true;
 constexpr uint8_t kBlPwmChannel = 7;
 constexpr uint32_t kBlPwmFrequency = 5000;
 constexpr uint8_t kBlPwmResolution = 8;
@@ -43,7 +45,12 @@ void displayApplyBrightness() {
     ledcWrite(kBlPwmChannel, duty);
 }
 
+void displayShowBadge(bool on) {
+    g_badgeVisible = on;
+}
+
 void drawBatteryBadge() {
+    if(!g_badgeVisible) return;
     const BatteryInfo& b = batteryInfo();
     const int x0 = SCR_W - BADGE_W;
     tft.fillRect(x0, 0, BADGE_W, HEADER_H, COL_HEAD);
@@ -71,26 +78,21 @@ void drawBatteryBadge() {
 
     char txt[8];
     snprintf(txt, sizeof(txt), "%u%%", (unsigned)b.percent);
-    tft.setTextDatum(TL_DATUM);
-    tft.setTextColor(COL_FG, COL_HEAD);
-    tft.drawString(txt, ix + 26, 7, 1);
+    drawText(kFont6x12, txt, ix + 26, 5, COL_FG, COL_HEAD);
 }
 
 void drawHeader(const char* title) {
     tft.fillRect(0, 0, SCR_W, HEADER_H, COL_HEAD);
-    tft.setTextColor(COL_FG, COL_HEAD);
-    tft.setTextDatum(TL_DATUM);
-    /* Le titre principal est volontairement en petite police pour tenir sur 320 px. */
-    const bool mainTitle = (strcmp(title, TAGTINKER_MAIN_TITLE) == 0);
-    tft.drawString(title, 6, mainTitle ? 6 : 3, mainTitle ? 1 : 2);
+    /* Le titre principal est en petite police (6x12) pour tenir avec le numero de version. */
+    const int maxW = SCR_W - BADGE_W - 10; /* ne jamais empieter sur la pastille batterie */
+    if(strcmp(title, TAGTINKER_MAIN_TITLE) == 0) drawText(kFont6x12, title, 6, 5, COL_FG, COL_HEAD, 1, Align::Left, maxW);
+    else drawText(kFont8x16, title, 6, 3, COL_FG, COL_HEAD, 1, Align::Left, maxW);
     drawBatteryBadge();
 }
 
 void drawFooter(const char* text) {
     tft.fillRect(0, SCR_H - 16, SCR_W, 16, COL_BG);
-    tft.setTextColor(COL_DIM, COL_BG);
-    tft.setTextDatum(TL_DATUM);
-    tft.drawString(text, 6, SCR_H - 16, 1);
+    drawText(kFont6x12, text, 4, SCR_H - 14, COL_DIM, COL_BG, 1, Align::Left, SCR_W - 8); /* 52 colonnes */
 }
 
 void clearScreen(const char* title) {

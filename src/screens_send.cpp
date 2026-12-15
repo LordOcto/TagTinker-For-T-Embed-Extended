@@ -7,7 +7,9 @@
 #include "leds.h"
 #include "profiles.h"
 #include "screens.h"
+#include "bmp_format.h"
 #include "sdcard.h"
+#include "text.h"
 #include "tx_engine.h"
 #include "ui.h"
 
@@ -17,9 +19,7 @@ constexpr uint8_t kPageCancelled = 0xFF;
 
 void drawProgress(StrId stage, size_t cur, size_t total) {
     tft.fillRect(0, 30, SCR_W, 90, COL_BG);
-    tft.setTextDatum(TL_DATUM);
-    tft.setTextColor(COL_FG, COL_BG);
-    tft.drawString(tr(stage), 8, 34, 2);
+    drawText(kFont8x16, tr(stage), 8, 34, COL_FG, COL_BG, 1, Align::Left, SCR_W - 16);
 
     constexpr int bx = 8, by = 70, bw = SCR_W - 16, bh = 18;
     tft.drawRect(bx, by, bw, bh, COL_DIM);
@@ -29,19 +29,16 @@ void drawProgress(StrId stage, size_t cur, size_t total) {
     }
     char buf[32];
     snprintf(buf, sizeof(buf), tr(STR_TX_FRAMES), (unsigned)cur, (unsigned)total);
-    tft.setTextColor(COL_DIM, COL_BG);
-    tft.drawString(buf, 8, 96, 2);
+    drawText(kFont8x16, buf, 8, 96, COL_DIM, COL_BG, 1, Align::Left, SCR_W - 16);
 }
 
 uint8_t pickPage() {
     uint8_t page = 0;
     for(;;) {
         clearScreen(tr(STR_PAGE_TITLE));
-        tft.setTextDatum(MC_DATUM);
-        tft.setTextColor(COL_FG, COL_BG);
         char s[4];
         snprintf(s, sizeof(s), "%u", page);
-        tft.drawString(s, 160, 80, 7);
+        drawText(kFont8x16, s, 160, 48, COL_FG, COL_BG, 4, Align::Center); /* chiffre 32x64 */
         drawFooter(tr(STR_FOOT_PAGE));
         const Ev e = waitEvent();
         if(e == EV_CW) page = (page + 1) & 7;
@@ -64,14 +61,10 @@ bool confirmSend(const char* fileName, uint8_t page) {
     char l2[56];
     snprintf(l2, sizeof(l2), tr(STR_CONFIRM_TO), p.model_name ? p.model_name : "?", page);
     clearScreen(tr(STR_CONFIRM_SEND));
-    tft.setTextDatum(TL_DATUM);
-    tft.setTextColor(COL_FG, COL_BG);
-    tft.drawString(fileName, 8, 40, 2);
-    tft.drawString(l2, 8, 64, 2);
-    tft.setTextColor(COL_WARN, COL_BG);
-    tft.drawString(tr(STR_CLICK_SEND), 8, 96, 2);
-    tft.setTextColor(COL_DIM, COL_BG);
-    tft.drawString(tr(STR_HOLD_CANCEL), 8, 120, 2);
+    drawText(kFont8x16, fileName, 8, 40, COL_FG, COL_BG, 1, Align::Left, SCR_W - 16);
+    drawText(kFont8x16, l2, 8, 64, COL_FG, COL_BG, 1, Align::Left, SCR_W - 16);
+    drawText(kFont8x16, tr(STR_CLICK_SEND), 8, 96, COL_WARN, COL_BG, 1, Align::Left, SCR_W - 16);
+    drawText(kFont8x16, tr(STR_HOLD_CANCEL), 8, 120, COL_DIM, COL_BG, 1, Align::Left, SCR_W - 16);
     for(;;) {
         const Ev e = waitEvent();
         if(e == EV_LONG) return false;
@@ -127,7 +120,7 @@ void screenSend() {
     }
 
     FileList files;
-    if(!fileListScan(files)) {
+    if(!fileListScan(files, DROP_DIR, bmpHasExtension)) {
         showMessage(tr(STR_SEND_TITLE), COL_ERR, tr(STR_ERR_MEMORY));
         return;
     }
