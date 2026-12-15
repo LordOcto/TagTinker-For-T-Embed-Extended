@@ -6,7 +6,20 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Tests sur PC : rapides, sans chaine ESP32. Un echec ici bloque la compilation du firmware.
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tests hote (protocole, traductions, profils, BMP, clavier, LED, batterie)
+        run: tools/host_tests/run.sh
+
+      - name: Verification de syntaxe du firmware (maquettes Arduino)
+        run: tools/stubs/check_syntax.sh
+
   build:
+    needs: checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,8 +35,12 @@ jobs:
             .pio/libdeps
           key: pio-${{ hashFiles('platformio.ini') }}
 
-      - name: Installer PlatformIO
-        run: pip install platformio
+      - name: Installer PlatformIO (version figee)
+        run: pip install "platformio==6.1.19"
+
+      - name: Lire la version
+        id: ver
+        run: echo "v=$(grep -E '^custom_version' platformio.ini | cut -d= -f2 | tr -d ' ')" >> "$GITHUB_OUTPUT"
 
       - name: Compiler
         run: pio run -e t-embed-cc1101
@@ -32,18 +49,20 @@ jobs:
         run: |
           mkdir -p release
           B=.pio/build/t-embed-cc1101
+          V=${{ steps.ver.outputs.v }}
           # .bin "application" : celui a mettre sur la carte SD pour le Launcher
-          cp $B/TagTinker-T-Embed-V1.4.2.bin release/TagTinker-T-Embed-V1.4.2.bin
+          cp "$B/TagTinker-T-Embed-V$V.bin" "release/TagTinker-T-Embed-V$V.bin"
           ls -l release
 
       - name: Image complete (flash directe a l'adresse 0x0)
         continue-on-error: true
         run: |
           B=.pio/build/t-embed-cc1101
+          V=${{ steps.ver.outputs.v }}
           BOOT_APP0=$(find ~/.platformio/packages/framework-arduinoespressif32 -name boot_app0.bin | head -n1)
           python ~/.platformio/packages/tool-esptoolpy/esptool.py --chip esp32s3 merge_bin \
-            -o release/TagTinker-T-Embed-V1.4.2-Full.bin \
-            0x0 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BOOT_APP0" 0x10000 $B/TagTinker-T-Embed-V1.4.2.bin
+            -o "release/TagTinker-T-Embed-V$V-Full.bin" \
+            0x0 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$BOOT_APP0" 0x10000 "$B/TagTinker-T-Embed-V$V.bin"
           ls -l release
 
       - uses: actions/upload-artifact@v4

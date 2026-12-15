@@ -18,13 +18,12 @@ de la carte (GPIO 2).
    le dossier caché `.github`.
 2. Onglet **Actions** → workflow *Build firmware* → attendez la fin (3 à 6 min la 1re fois).
 3. Ouvrez l'exécution → **Artifacts** → `tagtinker-tembed` → deux fichiers :
-   - `tagtinker-tembed-launcher.bin` : **celui à copier sur la carte SD** pour votre Launcher.
-   - `tagtinker-tembed-full.bin` : image complète à flasher à l'adresse `0x0`
+   - `TagTinker-T-Embed-V<version>.bin` : **celui à copier sur la carte SD** pour votre Launcher.
+   - `TagTinker-T-Embed-V<version>-Full.bin` : image complète à flasher à l'adresse `0x0`
      (esptool / outil web), seulement si vous voulez remplacer le firmware.
 
 Alternative locale : installez PlatformIO puis `pio run -e t-embed-cc1101` ; le binaire est
-`.pio/build/t-embed-cc1101/TagTinker-T-Embed-V1.4.2.bin`. Le workflow GitHub publie aussi
-`TagTinker-T-Embed-V1.4.2.bin` (application) et `TagTinker-T-Embed-V1.4.2-Full.bin` (image complète).
+`.pio/build/t-embed-cc1101/TagTinker-T-Embed-V<version>.bin`. Voir « Développement » plus bas.
 
 ## Utilisation
 
@@ -104,35 +103,33 @@ encoder direction and display rotation are under Settings > Advanced.
 
 Le firmware suit un versionnement progressif : `V1.0`, `V1.1`, `V1.2`, etc.
 Une correction ou modification ciblée sans nouvelle fonctionnalité incrémente le
-correctif, par exemple `V1.2.1`. La version affichée dans le menu principal et
-le nom du binaire doivent toujours correspondre à la version publiée.
+correctif, par exemple `V1.2.1`.
 
-Les 8 LED WS2812 intégrées sont pilotées sur GPIO14. Leur alimentation partagée GPIO15 reste activée pour préserver le CC1101 et l’amplificateur audio ; une luminosité de 0 % éteint les pixels sans couper cette alimentation. FastLED utilise le canal RMT0 ; l’émetteur IR est affecté au canal RMT1. Les timings et les données du protocole IR ne sont pas modifiés.
+**La version se change à un seul endroit** : `custom_version` dans `platformio.ini`. Elle est
+reprise automatiquement par le code (menu principal), le nom du binaire et le workflow GitHub.
+Historique : voir [CHANGELOG.md](CHANGELOG.md).
 
-Version actuelle : **V1.4.2**. Le binaire PlatformIO est nommé
-`TagTinker-T-Embed-V1.4.2.bin`.
+Les 8 LED WS2812 intégrées sont pilotées sur GPIO14. Leur alimentation partagée GPIO15 reste
+activée pour préserver le CC1101 et l'amplificateur audio ; une luminosité de 0 % éteint les
+pixels sans couper cette alimentation. FastLED utilise le canal RMT0 ; l'émetteur IR est affecté
+au canal RMT1. Les timings et les données du protocole IR ne sont pas modifiés.
 
+La pastille de batterie de l'en-tête lit la jauge BQ27220 et le chargeur BQ25896 en I2C
+(lecture seule). Si les circuits ne répondent pas, rien n'est affiché.
 
-## Journal des modifications
+## Développement (VS Code + PlatformIO)
 
-**V1.4.2**
-- Clavier de saisie des noms : lignes strictes AZERTY (`azertyuiop` / `qsdfghjklm` / `wxcvbn`) ou
-  QWERTY, chiffres au-dessus, deux lignes de caractères spéciaux courants (`- _ . , : ; ! ? @ #`
-  et `& + / ( ) ' * = % $`), touches en blanc. Molette seule = touche suivante ; touche latérale
-  **Back (GPIO6) maintenue + molette = changement de ligne** (comme sous Bruce).
-- Menu LED réorganisé : Couleur (9 couleurs + Personnalisée) / Luminosité / Options effet
-  (Profil, Vitesse) / Retour. Le réglage Rouge/Vert/Bleu n'existe plus qu'en sous-menu de la
-  couleur « Personnalisée », par pas de 5.
-- Suppression de la couleur « Rainbow fixe ». L'effet « Chase » est remplacé par « Scanner »
-  (aller-retour avec traînée) ; « Comète » est inchangé.
-- Les réglages LED existants sont migrés automatiquement (nouvelle clé NVS `ledcol2`).
-- Validation stricte du code-barres (1 lettre majuscule + 16 chiffres).
-- Traductions anglaises manquantes ajoutées.
+1. Installez [VS Code](https://code.visualstudio.com/) puis l'extension **PlatformIO IDE**
+   (proposée automatiquement à l'ouverture du dossier). Ouvrez ce dossier.
+2. Compiler : bouton ✔ de la barre PlatformIO, ou `pio run -e t-embed-cc1101`.
+   Téléverser : `pio run -e t-embed-cc1101 -t upload`.
+3. **Avant chaque commit**, lancez les contrôles sur PC (aucun matériel, quelques secondes) :
 
-**V1.4.1** (notes de développement)
-- Couleur RGB personnalisée, effets animés (rainbow, pulse, comet, chase, breathing), vitesse
-  d'effet 1-10, pas de luminosité écran de 5 %, sélecteur de clavier AZERTY/QWERTY
-  (Réglages > Avancé).
+   ```
+   tools/host_tests/run.sh        # tests : protocole, traductions, profils, BMP, clavier, LED, batterie
+   tools/stubs/check_syntax.sh    # compilation à blanc de tous les fichiers du firmware
+   ```
 
-Note de localisation : la table de traduction contient l'anglais et le français ; les autres
-langues ne sont pas encore proposées.
+   Ils tournent aussi dans le workflow GitHub, avant la compilation du firmware.
+4. Organisation du code et règles d'ajout (écran, langue, réglage) : voir
+   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

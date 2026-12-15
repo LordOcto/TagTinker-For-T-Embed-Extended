@@ -29,3 +29,9 @@
 #define BOARD_LORA_CS 12 /* CC1101 : doit rester desactive (HIGH) */
 #define DISPLAY_CS    41
 #define DISPLAY_BL    21
+
+/* Bus I2C : jauge de batterie BQ27220, chargeur BQ25896 (et PN532 en option) */
+#define BOARD_I2C_SDA 8
+#define BOARD_I2C_SCL 18
+#define BOARD_I2C_ADDR_BQ27220 0x55 /* jauge : tension, %, courant */
+#define BOARD_I2C_ADDR_BQ25896 0x6B /* chargeur : etat de charge */

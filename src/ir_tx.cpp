@@ -19,6 +19,7 @@
  */
 
 #include "ir_tx.h"
+#include "tagtinker_proto.h"
 #include "board_pins.h"
 
 #include <Arduino.h>
@@ -28,7 +29,7 @@
 #define IR_RMT_CHANNEL RMT_CHANNEL_1 /* RMT_CHANNEL_0 reserve a FastLED aux WS2812 */
 #define IR_RMT_CLK_DIV 8 /* 80 MHz / 8 = 10 MHz */
 #define IR_CARRIER_HZ  1250000
-#define IR_MAX_FRAME   255
+#define IR_MAX_FRAME   TAGTINKER_MAX_FRAME_SIZE /* trames reelles <= 34 octets ; limite commune avec le protocole */
 
 static const uint16_t BURST_TICKS = 403;
 static const uint16_t GAP_TICKS[4] = {605, 2419, 1210, 1814};
