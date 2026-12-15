@@ -2,7 +2,7 @@
 
 Base : portage de [flyzen111](https://github.com/flyzen111-rgb/TAGTIKER-FOR-T-EMBED) du projet
 [i12bp8/TagTinker](https://github.com/i12bp8/TagTinker) (Flipper Zero, **GPL-3.0**).
-Cible matérielle : LilyGo T-Embed CC1101 (ESP32-S3, 16 Mo flash, PSRAM). Version actuelle : **1.5.0**.
+Cible matérielle : LilyGo T-Embed CC1101 (ESP32-S3, 16 Mo flash, PSRAM). Version actuelle : **1.5.1**.
 
 Légende : ✅ fait · 🔲 à faire · ⚠️ risque ou point à vérifier · Taille : **S** (quelques heures), **M** (quelques soirées), **L** (plusieurs semaines)
 
@@ -23,6 +23,7 @@ Légende : ✅ fait · 🔲 à faire · ⚠️ risque ou point à vérifier · T
 - ✅ Section « Créer un contenu » pré-ajoutée (non fonctionnelle)
 - ✅ Validation stricte du code-barres (1 lettre + 16 chiffres), migration automatique des réglages LED
 - ✅ V1.5 : code restructuré en modules, tests sur PC, pastille de batterie, version unique
+- ✅ V1.5.1 : aperçu LED en direct, animation LED pendant l'envoi (couleur réglable), fichier `tagtinkerconfig.conf` (export / import), éclair de charge jaune, bibliothèques figées
 
 ---
 
@@ -59,12 +60,18 @@ Objectif : ne pas empiler de nouvelles fonctions sur des points fragiles.
 - ✅ **Découpage de `main.cpp`** en 26 modules, mémoire réduite (plans à 1 bit par pixel, listes allouées à la demande)
 - ✅ **Pastille batterie / charge** dans l'en-tête. ⚠️ À valider sur l'appareil : lecture des registres BQ27220 / BQ25896
 
+### V1.5.1 — Retours de test ✅ (livrée, à valider sur l'appareil)
+- ✅ Éclair de charge jaune ; aperçu LED en direct (couleur, effet) ; animation LED d'envoi ; `tagtinkerconfig.conf`
+- 🔲 À valider : animation LED **pendant** un envoi réel (l'étiquette doit toujours se rafraîchir). Si un envoi échoue avec l'animation et réussit sans, la désactiver (Options LED > Chargement LED) et me le signaler
+- 🔲 Idée : import automatique du fichier de config au démarrage si présent (non fait : action explicite préférée)
+- 🔲 Interface définitive de la pastille batterie (V2.0) : l'éclair jaune est provisoire
+
 ### V1.6 — Langues
 - 🔲 Espagnol, italien, portugais, allemand : accents (é, ñ, ü, ß…) — M
 - 🔲 Polonais (ą, ę, ł, ś, ż…) et russe (cyrillique) — M à L
 - 🔲 Sélecteur de langue dans les réglages (liste scrollable)
 - ⚠️ **Point bloquant à trancher d'abord : les polices.** Les polices intégrées de TFT_eSPI ne contiennent pas ces glyphes. Il faut des polices lissées (VLW) générées avec les jeux de caractères voulus, stockées en flash (16 Mo disponibles), ou une autre bibliothèque graphique. Ce choix conditionne aussi la future interface graphique.
-- 🔲 Procédure de relecture : un fichier par langue, ajouter une langue = ajouter un fichier + une entrée de menu
+- 🔲 Procédure : ajouter une langue = une colonne dans `strings.def` + une entrée dans `i18n.cpp` (codes de langue déjà prévus pour le fichier de config)
 
 ### V1.7 — Créer un contenu : QR code
 - 🔲 **Source de pixels en mémoire** : aujourd'hui l'envoi lit un BMP sur la SD ; il faut pouvoir envoyer un buffer généré (prérequis du QR et du Tarot) — M

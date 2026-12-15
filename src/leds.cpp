@@ -20,10 +20,62 @@ bool g_ready = false;
 bool g_lit = true; /* vrai = au moins une LED a ete allumee depuis le dernier effacement */
 uint32_t g_lastUpdate = 0;
 
+/* Animation d'envoi */
+enum class Phase : uint8_t { Blink, Bar, Pulses };
+constexpr uint32_t kBlinkHalfMs = 150; /* clignotement : 150 ms eteint / 150 ms allume */
+constexpr uint32_t kPulseHalfMs = 150; /* 3 pulsations = 3 x (150 ms allume + 150 ms eteint) */
+constexpr uint32_t kPulsesTotalMs = 6 * kPulseHalfMs;
+bool g_active = false;
+Phase g_phase = Phase::Blink;
+uint32_t g_phaseStart = 0;
+bool g_shownOn = false;
+int g_litCount = -1;
+bool g_previewLoading = false;
+
+CRGB colorOf(uint8_t index, uint8_t r, uint8_t g, uint8_t b) {
+    if(index == kLedColorCustom) return CRGB(r, g, b);
+    return kPresets[index < kLedColorPresets ? index : 0];
+}
+
 CRGB selectedColor() {
     const Settings& s = settings();
-    if(s.ledColor == kLedColorCustom) return CRGB(s.ledR, s.ledG, s.ledB);
-    return kPresets[s.ledColor < kLedColorPresets ? s.ledColor : 0];
+    return colorOf(s.ledColor, s.ledR, s.ledG, s.ledB);
+}
+
+CRGB loadingColor() {
+    const Settings& s = settings();
+    return colorOf(s.ledLoadColor, s.ledLoadR, s.ledLoadG, s.ledLoadB);
+}
+
+bool loadingAvailable() {
+    const Settings& s = settings();
+    return g_ready && s.ledLoadEnabled && s.ledBrightness > 0;
+}
+
+void applyBrightness() {
+    FastLED.setBrightness((uint8_t)(((uint16_t)settings().ledBrightness * 255U + 50U) / 100U));
+}
+
+void showSolid(const CRGB& c) {
+    fill_solid(g_leds, N, c);
+    FastLED.show();
+}
+
+/* Pulsations de fin : retourne true tant qu'elles durent. */
+bool pulsesStep() {
+    const uint32_t t = millis() - g_phaseStart;
+    if(t >= kPulsesTotalMs) {
+        g_active = false;
+        return false;
+    }
+    const bool on = ledmath::pulseOn(t, kPulseHalfMs);
+    if(on != g_shownOn || g_litCount != -2) {
+        g_shownOn = on;
+        g_litCount = -2; /* marqueur : etat pulsation deja affiche */
+        applyBrightness();
+        showSolid(on ? loadingColor() : CRGB(CRGB::Black));
+    }
+    return true;
 }
 
 void scaleAll(uint8_t v) {
@@ -41,6 +93,24 @@ void ledsInit() {
 
 void ledsUpdate(bool force) {
     if(!g_ready) return;
+
+    if(g_active) {
+        /* Pendant l'envoi seul l'animation dessine ; les pulsations de fin vivent ici. */
+        if(g_phase != Phase::Pulses || pulsesStep()) return;
+        force = true; /* les pulsations viennent de se terminer : on redessine l'effet normal */
+    }
+    if(g_previewLoading) {
+        if(!force) return; /* l'image reste affichee : on ne redessine que sur changement */
+        if(settings().ledBrightness == 0) {
+            if(g_lit || force) { FastLED.clear(); FastLED.show(); g_lit = false; }
+            return;
+        }
+        applyBrightness();
+        showSolid(loadingColor());
+        g_lit = true;
+        return;
+    }
+
     const Settings& s = settings();
     const uint32_t now = millis();
     const uint16_t interval = ledmath::stepIntervalMs(s.ledSpeed);
@@ -57,7 +127,7 @@ void ledsUpdate(bool force) {
         return;
     }
 
-    FastLED.setBrightness((uint8_t)(((uint16_t)s.ledBrightness * 255U + 50U) / 100U));
+    applyBrightness();
     const uint8_t phase = (uint8_t)(now / interval);
     const CRGB color = selectedColor();
 
@@ -104,4 +174,74 @@ void ledsUpdate(bool force) {
     }
     FastLED.show();
     g_lit = true;
+}
+
+/* ---- Apercu ---- */
+
+void ledsPreviewLoading(bool on) {
+    g_previewLoading = on;
+    ledsUpdate(true);
+}
+
+/* ---- Animation d'envoi ---- */
+
+void ledsActivityStart() {
+    if(!loadingAvailable()) return;
+    g_active = true;
+    g_phase = Phase::Blink;
+    g_phaseStart = millis();
+    g_shownOn = false;
+    g_litCount = -1;
+    applyBrightness();
+    FastLED.clear(); /* toutes les LED eteintes */
+    FastLED.show();
+}
+
+void ledsActivityTick() {
+    if(!g_active || g_phase != Phase::Blink) return;
+    /* Eteint d'abord, puis allume : on ne redessine que sur changement d'etat. */
+    const bool on = ledmath::blinkOn(millis() - g_phaseStart, kBlinkHalfMs);
+    if(on == g_shownOn) return;
+    g_shownOn = on;
+    showSolid(on ? loadingColor() : CRGB(CRGB::Black));
+}
+
+void ledsActivityBlink() {
+    if(!g_active) return;
+    if(g_phase != Phase::Blink) {
+        g_phase = Phase::Blink;
+        g_phaseStart = millis();
+        g_shownOn = false;
+    }
+    ledsActivityTick();
+}
+
+void ledsActivityBar(size_t current, size_t total) {
+    if(!g_active || g_phase == Phase::Pulses) return;
+    g_phase = Phase::Bar;
+    const int clamped = ledmath::barLit(current, total, N);
+    if(clamped == g_litCount) return; /* rien n'a change : pas de redessin */
+    g_litCount = clamped;
+    const CRGB c = loadingColor();
+    for(uint8_t i = 0; i < N; i++) g_leds[i] = (i < clamped) ? c : CRGB(CRGB::Black);
+    FastLED.show();
+}
+
+void ledsActivityFinish() {
+    if(!g_active) return;
+    g_phase = Phase::Pulses;
+    g_phaseStart = millis();
+    g_shownOn = false;
+    g_litCount = -1;
+    pulsesStep(); /* premier affichage immediat ; la suite est animee par ledsUpdate() */
+}
+
+void ledsActivityStop() {
+    if(!g_active) return;
+    g_active = false;
+    ledsUpdate(true);
+}
+
+bool ledsActivityBusy() {
+    return g_active;
 }

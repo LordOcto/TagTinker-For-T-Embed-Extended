@@ -24,3 +24,7 @@ const char* tr(StrId id);
 
 /* Nom de la langue dans sa propre langue (non traduit). */
 const char* i18nLanguageName(Lang lang);
+
+/* Code court stable ("en", "fr"...) utilise dans le fichier de configuration. */
+const char* i18nLanguageCode(Lang lang);
+bool i18nLanguageFromCode(const char* code, Lang* out); /* insensible a la casse */

@@ -9,6 +9,7 @@
 
 #include "battery_calc.h"
 #include "bmp_format.h"
+#include "config_file.h"
 #include "i18n.h"
 #include "keyboard_layout.h"
 #include "led_math.h"
@@ -127,7 +128,7 @@ static void test_i18n() {
         for(const char* p = en; *p; p++) CHECK((unsigned char)*p < 128);
         for(const char* p = fr; *p; p++) CHECK((unsigned char)*p < 128);
         /* Pieds de page : 53 caracteres maximum. */
-        if(id >= STR_FOOT_LIST && id <= STR_FOOT_PRESS_STOP) {
+        if(id >= STR_FOOT_LIST && id <= STR_FOOT_IMPORT) {
             if(strlen(en) > 53 || strlen(fr) > 53) printf("  pied trop long id=%d\n", id);
             CHECK(strlen(en) <= 53);
             CHECK(strlen(fr) <= 53);
@@ -141,6 +142,16 @@ static void test_i18n() {
     i18nSetLanguage((Lang)9);
     CHECK(i18nLanguage() == Lang::EN);
     CHECK(strcmp(i18nLanguageName(Lang::EN), "English") == 0);
+
+    /* codes de langue du fichier de config */
+    Lang l = Lang::EN;
+    CHECK(i18nLanguageFromCode("fr", &l) && l == Lang::FR);
+    CHECK(i18nLanguageFromCode("EN", &l) && l == Lang::EN);
+    CHECK(!i18nLanguageFromCode("xx", &l) && !i18nLanguageFromCode("", &l) && !i18nLanguageFromCode(NULL, &l));
+    for(int i = 0; i < (int)Lang::COUNT; i++) {
+        Lang back = Lang::EN;
+        CHECK(i18nLanguageFromCode(i18nLanguageCode((Lang)i), &back) && (int)back == i);
+    }
 }
 
 /* ---------------- reglages ---------------- */
@@ -158,6 +169,14 @@ static void test_settings() {
     ok.ledColor = kLedColorCustom; ok.ledEffect = LED_FX_SCANNER; ok.ledBrightness = 0;
     settingsSanitize(ok);
     CHECK(ok.ledColor == kLedColorCustom && ok.ledEffect == LED_FX_SCANNER && ok.ledBrightness == 0);
+
+    /* animation de chargement LED : vert par defaut, valeurs corrompues rattrapees */
+    Settings d;
+    CHECK(d.ledLoadEnabled == 1 && d.ledLoadColor == 1 && d.ledLoadR == 0 && d.ledLoadG == 255 && d.ledLoadB == 0);
+    Settings bad;
+    bad.ledLoadEnabled = 7; bad.ledLoadColor = 200;
+    settingsSanitize(bad);
+    CHECK(bad.ledLoadEnabled == 1 && bad.ledLoadColor == 1);
 
     CHECK(settingsMigrateLedColor(10) == kLedColorCustom); /* perso */
     CHECK(settingsMigrateLedColor(9) == 0);                /* rainbow fixe supprime */
@@ -361,6 +380,25 @@ static void test_led() {
     ledmath::Scan a = ledmath::scanner(8, 0xFFFFFFFFu);
     CHECK(a.head >= 0 && a.head < 8);
     CHECK(ledmath::scanner(1, 5).head == 0);
+
+    /* barre de chargement : 0 LED au debut, 8 a la fin, croissante, bornee */
+    CHECK(ledmath::barLit(0, 100, 8) == 0 && ledmath::barLit(100, 100, 8) == 8 && ledmath::barLit(50, 100, 8) == 4);
+    CHECK(ledmath::barLit(500, 100, 8) == 8 && ledmath::barLit(5, 0, 8) == 0);
+    int prevLit = 0;
+    for(uint64_t c = 0; c <= 137; c++) {
+        int v = ledmath::barLit(c, 137, 8);
+        CHECK(v >= prevLit && v <= 8);
+        prevLit = v;
+    }
+    /* clignotement : eteint d'abord ; pulsations : allume d'abord ; 3 pulsations en 900 ms */
+    CHECK(!ledmath::blinkOn(0, 150) && !ledmath::blinkOn(149, 150) && ledmath::blinkOn(150, 150) && !ledmath::blinkOn(300, 150));
+    int rising = 0; bool prevOn = false;
+    for(uint32_t ms = 0; ms < 900; ms++) {
+        bool on = ledmath::pulseOn(ms, 150);
+        if(on && !prevOn) rising++;
+        prevOn = on;
+    }
+    CHECK(rising == 3);
     CHECK(ledmath::stepIntervalMs(1) == 237 && ledmath::stepIntervalMs(10) == 30);
 }
 
@@ -389,13 +427,118 @@ static void test_battery() {
     CHECK(st.done && !st.charging && st.powerGood);
 }
 
+/* ---------------- fichier de configuration ---------------- */
+
+static void test_config() {
+    char buf[kConfigSerializeBuffer];
+
+    /* Aller-retour complet : tout ce qui est ecrit est relu a l'identique. */
+    Settings s;
+    s.brightness = 60; s.rotation = 1; s.encInvert = 1; s.dataRepeats = 7; s.compression = CMP_RLE;
+    s.keyboardLayout = 1; s.ledColor = kLedColorCustom; s.ledBrightness = 0; s.ledEffect = LED_FX_SCANNER;
+    s.ledSpeed = 9; s.ledR = 10; s.ledG = 20; s.ledB = 30;
+    s.ledLoadEnabled = 0; s.ledLoadColor = 5; s.ledLoadR = 1; s.ledLoadG = 2; s.ledLoadB = 3;
+    ProfileList pl;
+    pl.add(mk("SHOP=A #1", "A0000000000000001"));  /* '=' et '#' dans le nom : autorises par le clavier */
+    pl.add(mk("Z;:.", "B1234567890123456"));
+    pl.select(0);
+    size_t n = configSerialize(s, Lang::FR, pl, "9.9.9", buf, sizeof(buf));
+    CHECK(n > 0 && n == strlen(buf) && n < sizeof(buf));
+    CHECK(strstr(buf, "config_version=1") && strstr(buf, "language=fr") && strstr(buf, "led_color=custom"));
+    CHECK(strstr(buf, "led_effect=scanner") && strstr(buf, "keyboard=qwerty") && strstr(buf, "compression=rle"));
+
+    Settings s2; Lang lang2 = Lang::EN; ProfileList pl2;
+    ConfigResult r = configParse(buf, n, &s2, &lang2, &pl2);
+    CHECK(r.recognized && r.ignored == 0 && r.profiles == 2 && r.profilesReplaced);
+    CHECK(lang2 == Lang::FR);
+    CHECK(memcmp(&s, &s2, sizeof(Settings)) == 0);
+    CHECK(pl2.count == 2 && pl2.active == 0);
+    CHECK(strcmp(pl2.items[0].name, "SHOP=A #1") == 0 && strcmp(pl2.items[1].barcode, "B1234567890123456") == 0);
+
+    /* Cle absente : le reglage actuel est conserve. */
+    const char* partial = "# commentaire\nled_speed=3\n";
+    Settings keep; keep.ledColor = 4; keep.brightness = 33; Lang lk = Lang::FR; ProfileList plk;
+    plk.add(mk("KEEP", "A0000000000000000"));
+    r = configParse(partial, strlen(partial), &keep, &lk, &plk);
+    CHECK(r.recognized && r.applied == 1 && r.ignored == 0 && keep.ledSpeed == 3);
+    CHECK(keep.ledColor == 4 && keep.brightness == 33 && lk == Lang::FR);
+    CHECK(!r.profilesReplaced && plk.count == 1 && strcmp(plk.items[0].name, "KEEP") == 0);
+
+    /* Valeurs invalides, cles inconnues, lignes mal formees : ignorees et comptees. */
+    const char* messy =
+        "config_version=1\r\n"
+        "led_speed=99\r\n"           /* hors plage */
+        "led_effect=disco\r\n"       /* nom inconnu */
+        "led_color=GREEN\r\n"        /* insensible a la casse */
+        "data_repeats=abc\r\n"       /* pas un nombre */
+        "language=xx\r\n"            /* langue inconnue */
+        "future_option=1\r\n"        /* cle d'une version plus recente */
+        "no equals sign\r\n"
+        "  brightness_x =  5\r\n"    /* cle inconnue avec espaces */
+        "screen_brightness =  80  \r\n";
+    Settings m; Lang lm = Lang::EN; ProfileList plm;
+    r = configParse(messy, strlen(messy), &m, &lm, &plm);
+    CHECK(r.recognized && r.applied == 2 && r.ignored == 7);
+    CHECK(m.ledColor == 1 && m.brightness == 80 && m.ledSpeed == 5 && m.dataRepeats == 2 && lm == Lang::EN);
+
+    /* Profils : code-barres invalide ignore, trous compactes, profil actif suit son profil. */
+    const char* profs =
+        "profile.active=3\n"
+        "profile.1.name=ONE\nprofile.1.barcode=A0000000000000001\n"
+        "profile.2.name=BAD\nprofile.2.barcode=NOTABARCODE\n"
+        "profile.3.barcode=C0000000000000003\n"           /* nom absent : LABEL 3 */
+        "profile.9.name=OUT\n";                           /* numero hors plage */
+    Settings sp; Lang lp = Lang::EN; ProfileList plp;
+    r = configParse(profs, strlen(profs), &sp, &lp, &plp);
+    CHECK(r.recognized && r.profiles == 2 && r.profilesReplaced && r.ignored == 2);
+    CHECK(plp.count == 2 && strcmp(plp.items[1].name, "LABEL 3") == 0 && plp.active == 1);
+
+    /* Fichier sans aucune cle connue : non reconnu. */
+    const char* other = "hello world\nfoo=bar\n";
+    Settings so; Lang lo = Lang::EN; ProfileList plo;
+    r = configParse(other, strlen(other), &so, &lo, &plo);
+    CHECK(!r.recognized);
+    r = configParse("", 0, &so, &lo, &plo);
+    CHECK(!r.recognized && r.applied == 0);
+
+    /* Lignes tres longues, fin sans retour a la ligne, octets quelconques : jamais de plantage. */
+    char longLine[400]; memset(longLine, 'x', sizeof(longLine) - 1); longLine[sizeof(longLine) - 1] = 0;
+    char big[900]; snprintf(big, sizeof(big), "led_speed=4\n%s\n# %s\nled_brightness=10", longLine, longLine);
+    Settings sl; Lang ll = Lang::EN; ProfileList pll;
+    r = configParse(big, strlen(big), &sl, &ll, &pll);
+    CHECK(r.applied == 2 && sl.ledSpeed == 4 && sl.ledBrightness == 10 && r.ignored == 1);
+    srand(77);
+    for(int iter = 0; iter < 2000; iter++) {
+        char junk[200];
+        size_t len = (size_t)(rand() % sizeof(junk));
+        for(size_t i = 0; i < len; i++) junk[i] = (char)(rand() % 256);
+        Settings sj; Lang lj = Lang::EN; ProfileList plj;
+        configParse(junk, len, &sj, &lj, &plj);
+        CHECK(sj.ledSpeed >= 1 && sj.ledSpeed <= 10 && sj.rotation != 2 && plj.count <= kMaxProfiles);
+    }
+
+    /* Tampon trop petit : echec propre (0), pas de debordement. */
+    char tiny[64];
+    CHECK(configSerialize(s, Lang::EN, pl, "1", tiny, sizeof(tiny)) == 0);
+    CHECK(configSerialize(s, Lang::EN, pl, "1", NULL, 10) == 0);
+
+    /* Sans profil : pas de section profils ; 5 profils tiennent dans le tampon. */
+    ProfileList none;
+    n = configSerialize(Settings(), Lang::EN, none, "1", buf, sizeof(buf));
+    CHECK(n > 0 && strstr(buf, "profile.") == NULL);
+    ProfileList full;
+    for(int i = 0; i < kMaxProfiles; i++) full.add(mk("NAMENAMENA", "Z9999999999999999"));
+    n = configSerialize(Settings(), Lang::FR, full, "1.5.1-beta", buf, sizeof(buf));
+    CHECK(n > 0 && n < sizeof(buf) / 2);
+}
+
 int main() {
     struct { const char* name; void (*fn)(); } tests[] = {
         {"code-barres", test_barcode},      {"plans de pixels (equivalence)", test_bitplanes_equivalent},
         {"traductions", test_i18n},         {"reglages", test_settings},
         {"profils", test_profiles},         {"BMP", test_bmp},
         {"clavier", test_keyboard},         {"LED", test_led},
-        {"batterie", test_battery},
+        {"batterie", test_battery},         {"fichier de config", test_config},
     };
     for(auto& t : tests) {
         const int before = g_failed;

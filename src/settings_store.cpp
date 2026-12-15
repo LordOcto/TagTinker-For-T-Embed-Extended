@@ -29,6 +29,11 @@ void settingsLoad() {
     s.ledG = p.getUChar("ledg", s.ledG);
     s.ledB = p.getUChar("ledb", s.ledB);
     s.keyboardLayout = p.getUChar("kbd", s.keyboardLayout);
+    s.ledLoadEnabled = p.getUChar("ldon", s.ledLoadEnabled);
+    s.ledLoadColor = p.getUChar("ldcol", s.ledLoadColor);
+    s.ledLoadR = p.getUChar("ldr", s.ledLoadR);
+    s.ledLoadG = p.getUChar("ldg", s.ledLoadG);
+    s.ledLoadB = p.getUChar("ldb", s.ledLoadB);
     settingsSanitize(s);
 
     i18nSetLanguage(p.getUChar("lang", (uint8_t)Lang::EN) == (uint8_t)Lang::FR ? Lang::FR : Lang::EN);
@@ -50,5 +55,10 @@ void settingsSave() {
     p.putUChar("ledg", s.ledG);
     p.putUChar("ledb", s.ledB);
     p.putUChar("kbd", s.keyboardLayout);
+    p.putUChar("ldon", s.ledLoadEnabled);
+    p.putUChar("ldcol", s.ledLoadColor);
+    p.putUChar("ldr", s.ledLoadR);
+    p.putUChar("ldg", s.ledLoadG);
+    p.putUChar("ldb", s.ledLoadB);
     p.putUChar("lang", (uint8_t)i18nLanguage());
 }

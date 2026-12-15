@@ -17,6 +17,7 @@
 namespace {
 
 volatile bool g_cancel = false;
+void (*g_tickHook)() = nullptr;
 
 StrId bmpStatusToError(BmpStatus st) {
     switch(st) {
@@ -74,7 +75,12 @@ bool sequence(const PreparedImage& img, uint8_t page, const uint8_t plid[4], TxP
 
 }  // namespace
 
+void txSetTickHook(void (*hook)()) {
+    g_tickHook = hook;
+}
+
 bool txStopRequested() {
+    if(g_tickHook) g_tickHook();
     if(encoderButtonDown()) g_cancel = true;
     return g_cancel;
 }

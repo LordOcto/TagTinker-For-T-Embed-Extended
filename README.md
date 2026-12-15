@@ -36,11 +36,22 @@ Alternative locale : installez PlatformIO puis `pio run -e t-embed-cc1101` ; le 
      ajouter un code-barres (1 lettre + 16 chiffres), renommer ou supprimer un profil.
      Le profil actif et les autres profils sont conservés en mémoire NVS.
    - **Envoyer une image BMP** → choisissez le fichier → page (0-7) → clic pour envoyer.
-   - **Réglages → Options LED** : *Couleur* (9 couleurs ; « Personnalisée » ouvre le réglage
-     Rouge/Vert/Bleu par pas de 5), *Luminosité* (0–100 %, 0 % = LED éteintes), *Options effet*
-     (profil : fixe, rainbow animé, pulsation, comète, scanner, respiration ; vitesse 1–10).
+   - **Réglages → Options LED** :
+     - *Couleur* : 9 couleurs + « Personnalisée » (Rouge/Vert/Bleu par pas de 5). **Aperçu en direct** :
+       les LED changent pendant que vous parcourez la liste ; appui long = annuler et restaurer.
+     - *Luminosité* : 0–100 % (0 % = LED éteintes, y compris pendant l'envoi).
+     - *Options effet* : profil (fixe, rainbow animé, pulsation, comète, scanner, respiration, avec
+       aperçu en direct) et vitesse 1–10.
+     - *Chargement LED* : animation pendant l'envoi d'une image — LED éteintes, **clignotement** au
+       réveil de l'étiquette, **barre** qui s'allume LED après LED pendant les données, puis
+       **3 pulsations** à la fin. Couleur réglable (verte par défaut), animation désactivable, et
+       *Aperçu animation* pour la voir sans rien envoyer.
      Les réglages sont conservés en mémoire NVS. GPIO15 reste actif car il alimente aussi le
      CC1101 et l'amplificateur audio.
+   - **Réglages → Fichier de config (SD)** : *Exporter vers la SD* écrit
+     `/tagtinker/tagtinkerconfig.conf` (réglages, langue et profils) ; *Importer depuis la SD* le
+     relit après confirmation. Sert à garder ses réglages d'une version à l'autre ou d'une carte à
+     l'autre. Voir « Fichier de configuration » plus bas.
    - Placez la LED IR **tout près** de la fenêtre IR de l'étiquette. Le bouton annule l'envoi.
 
 Commandes : **tourner** = choisir / changer une valeur, **clic** = valider, **appui long** = retour.
@@ -116,6 +127,20 @@ au canal RMT1. Les timings et les données du protocole IR ne sont pas modifiés
 
 La pastille de batterie de l'en-tête lit la jauge BQ27220 et le chargeur BQ25896 en I2C
 (lecture seule). Si les circuits ne répondent pas, rien n'est affiché.
+
+## Fichier de configuration
+
+`/tagtinker/tagtinkerconfig.conf` est un fichier texte, une ligne `cle=valeur`, `#` pour un
+commentaire. Les clés sont des **noms** (`led_color=green`) et non des numéros : le fichier reste
+valable quand le firmware évolue. Une clé absente laisse le réglage actuel ; une clé inconnue ou
+une valeur invalide est ignorée (l'écran indique combien). La liste de profils n'est remplacée que
+si le fichier contient au moins un profil valide. Un exemple complet :
+[docs/tagtinkerconfig.example.conf](docs/tagtinkerconfig.example.conf).
+
+Vous pouvez l'éditer sur un PC : valeurs numériques 0-255 / 0-100 / 1-10 selon la clé,
+couleurs `red green blue cyan magenta yellow white orange purple custom`, effets
+`static rainbow pulse comet scanner breathing`, `keyboard=azerty|qwerty`,
+`compression=auto|raw|rle`, `language=en|fr`.
 
 ## Développement (VS Code + PlatformIO)
 

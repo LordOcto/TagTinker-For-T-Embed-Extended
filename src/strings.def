@@ -35,6 +35,7 @@ X(FOOT_VALUE_STEP5,  "Turn: value (step 5)  Hold: back",               "Tourner:
 X(FOOT_SPEED,        "Turn: speed  Hold: back",                        "Tourner: vitesse  Appui long: retour")
 X(FOOT_PRESS_CANCEL, "Press button to cancel",                         "Appuyez sur le bouton pour annuler")
 X(FOOT_PRESS_STOP,   "Press the button to stop",                       "Appuyez sur le bouton pour arreter")
+X(FOOT_IMPORT,       "Click: import  Hold: cancel",                    "Clic: importer  Appui long: annuler")
 
 /* ---- Menu principal, avertissement, a propos ---- */
 X(MENU_LABELS,   "Label management", "Gestion des etiquettes")
@@ -189,3 +190,26 @@ X(LED_FX_PULSE,      "Pulse",            "Pulsation")
 X(LED_FX_COMET,      "Comet",            "Comete")
 X(LED_FX_SCANNER,    "Scanner",          "Scanner")
 X(LED_FX_BREATHING,  "Breathing",        "Respiration")
+
+/* ---- Animation LED pendant l'envoi ---- */
+X(ON,           "On",  "Active")
+X(OFF,          "Off", "Desactive")
+X(LED_LOADING,  "LED loading",       "Chargement LED")
+X(LOAD_ANIM,    "Animation",         "Animation")
+X(LOAD_TEST,    "Preview animation", "Apercu animation")
+
+/* ---- Fichier de configuration (carte SD) ---- */
+X(CFG_MENU,         "Config file (SD)",          "Fichier de config (SD)")
+X(CFG_EXPORT,       "Export to SD",              "Exporter vers la SD")
+X(CFG_IMPORT,       "Import from SD",            "Importer depuis la SD")
+X(CFG_EXPORT_OK,    "Config exported to:",       "Config exportee vers:")
+X(CFG_IMPORT_ASK1,  "Replace your settings",     "Remplacer vos reglages")
+X(CFG_IMPORT_ASK2,  "and profiles with those of","et profils par ceux du")
+X(CFG_IMPORT_ASK3,  "the config file?",          "fichier de config ?")
+X(CFG_IMPORT_OK,    "Config imported.",          "Config importee.")
+X(CFG_IMPORT_COUNTS,"%u settings, %u profiles",  "%u reglages, %u profils")
+X(CFG_IGNORED,      "%u line(s) ignored",        "%u ligne(s) ignoree(s)")
+X(CFG_NOT_FOUND,    "Config file not found:",    "Fichier introuvable:")
+X(CFG_TOO_BIG,      "Config file too large",     "Fichier de config trop gros")
+X(CFG_NOT_CONFIG,   "Not a TagTinker config file","Pas un fichier TagTinker")
+X(CFG_WRITE_FAIL,   "Could not write the file",  "Ecriture impossible")

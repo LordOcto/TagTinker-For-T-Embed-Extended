@@ -19,7 +19,7 @@ constexpr uint16_t COL_WARN = TFT_YELLOW;
 constexpr int SCR_W = 320;
 constexpr int SCR_H = 170;
 constexpr int HEADER_H = 22;
-constexpr int BADGE_W = 52; /* largeur reservee a droite de l'en-tete pour la batterie */
+constexpr int BADGE_W = 60; /* largeur reservee a droite de l'en-tete pour la batterie */
 
 extern TFT_eSPI tft;
 

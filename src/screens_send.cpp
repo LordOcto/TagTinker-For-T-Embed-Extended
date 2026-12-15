@@ -4,6 +4,7 @@
 #include "display.h"
 #include "i18n.h"
 #include "input.h"
+#include "leds.h"
 #include "profiles.h"
 #include "screens.h"
 #include "sdcard.h"
@@ -78,6 +79,13 @@ bool confirmSend(const char* fileName, uint8_t page) {
     }
 }
 
+/* Progression a l'ecran + animation LED (clignotement -> barre -> pulsations). */
+void onProgress(StrId stage, size_t cur, size_t total) {
+    drawProgress(stage, cur, total);
+    if(stage == STR_TX_WAKE || stage == STR_TX_PARAMS) ledsActivityBlink();
+    else ledsActivityBar(cur, total);
+}
+
 /* Prepare puis emet. Retourne STR_NONE ou le message d'erreur. */
 StrId sendFile(const char* fileName, uint8_t page) {
     PreparedImage image;
@@ -87,7 +95,14 @@ StrId sendFile(const char* fileName, uint8_t page) {
     clearScreen(tr(STR_TX_RUNNING));
     drawFooter(tr(STR_FOOT_PRESS_CANCEL));
     waitButtonRelease();
-    err = txTransmit(image, page, drawProgress);
+
+    txSetTickHook(ledsActivityTick);
+    ledsActivityStart();
+    err = txTransmit(image, page, onProgress);
+    txSetTickHook(nullptr);
+    if(err == STR_NONE) ledsActivityFinish(); /* 3 pulsations, animees pendant le message final */
+    else ledsActivityStop();
+
     txRelease(&image);
     waitButtonRelease();
     return err;

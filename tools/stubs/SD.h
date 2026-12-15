@@ -1,5 +1,6 @@
 #pragma once
 #include "SPI.h"
+#include "Arduino.h"
 #include <stddef.h>
 #include <stdint.h>
 struct File {
@@ -11,6 +12,7 @@ struct File {
     bool seek(uint32_t) { return true; }
     size_t read(uint8_t*, size_t n) { return n; }
     size_t size() { return 0; }
+    size_t write(const uint8_t*, size_t n) { return n; }
 };
 struct SDClass {
     bool begin(int, SPIClass&, int) { return true; }

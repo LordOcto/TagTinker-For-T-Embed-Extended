@@ -37,6 +37,10 @@ struct Settings {
     uint8_t ledSpeed = 5;              /* 1..10 */
     uint8_t ledR = 255, ledG = 80, ledB = 0; /* couleur personnalisee */
     uint8_t keyboardLayout = 0;        /* 0 AZERTY, 1 QWERTY */
+    /* Animation LED pendant l'envoi : clignote (reveil), barre de progression, 3 pulsations */
+    uint8_t ledLoadEnabled = 1;        /* 0/1 */
+    uint8_t ledLoadColor = 1;          /* meme numerotation que ledColor ; 1 = vert */
+    uint8_t ledLoadR = 0, ledLoadG = 255, ledLoadB = 0; /* couleur personnalisee de l'animation */
 };
 
 /* Ramene chaque champ dans sa plage valide (valeurs corrompues en NVS, etc.). */

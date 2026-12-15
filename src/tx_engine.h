@@ -32,5 +32,11 @@ StrId txTransmit(const PreparedImage& image, uint8_t page, TxProgressFn progress
 /* Rappel d'arret pour ir_transmit : vrai si le bouton central est enfonce. */
 bool txStopRequested();
 
+/*
+ * Rappel appele avant chaque rafale IR (entre deux rafales, jamais pendant). Sert a l'animation
+ * LED. Doit etre tres rapide. NULL pour le retirer.
+ */
+void txSetTickHook(void (*hook)());
+
 /* Remet a zero l'indicateur d'annulation (avant une emission hors txTransmit, ex. test LED IR). */
 void txResetCancel();

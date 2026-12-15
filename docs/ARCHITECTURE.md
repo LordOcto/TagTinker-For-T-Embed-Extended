@@ -9,9 +9,9 @@ broches, ni la carte SD vit dans des fichiers sans `#include <Arduino.h>` et est
 | Couche | Fichiers | Rôle | Testé sur PC |
 |---|---|---|---|
 | Protocole | `tagtinker_proto.*` | trames ESL, encodage RLE/brut, CRC (code d'origine) | oui |
-| Logique pure | `settings_model`, `profile_list`, `bmp_format`, `pixel_planes.h`, `keyboard_layout`, `led_math.h`, `battery_calc`, `i18n` | règles, validation, calculs | oui |
+| Logique pure | `settings_model`, `profile_list`, `config_file`, `bmp_format`, `pixel_planes.h`, `keyboard_layout`, `led_math.h`, `battery_calc`, `i18n` | règles, validation, calculs | oui |
 | Matériel | `board`, `display`, `input`, `leds`, `battery`, `sdcard`, `nvs_store`, `ir_tx`, `bmp_loader` | broches, écran, I2C, SD, RMT | compilation à blanc |
-| Services | `settings_store`, `profiles`, `tx_engine`, `services` | persistance NVS, moteur d'envoi, tâches de fond | compilation à blanc |
+| Services | `settings_store`, `profiles`, `config_store`, `tx_engine`, `services` | persistance NVS, moteur d'envoi, tâches de fond | compilation à blanc |
 | Interface | `ui`, `keyboard`, `screens_*` | widgets réutilisables et écrans | compilation à blanc |
 | Entrée | `main.cpp` | `setup()` / `loop()` uniquement | — |
 
@@ -40,6 +40,18 @@ des `enum` locaux (jamais de nombres magiques).
 
 **Un effet LED** : valeur dans `LedEffect`, texte dans `strings.def` (groupe contigu — ne pas
 insérer au milieu), calcul dans `led_math.h` s'il est testable, rendu dans `leds.cpp`.
+
+**Une clé de configuration** (fichier `.conf`) : ajouter une ligne dans `kNumKeys` ou `kNameKeys`
+de `config_file.cpp` — la même table sert à l'export et à l'import. Utiliser un **nom stable**
+(jamais un numéro d'index). Si le champ n'existe pas encore dans `Settings`, l'ajouter d'abord
+(valeur par défaut + `settingsSanitize` + clé NVS). Un test d'aller-retour couvre automatiquement
+toute clé ajoutée à la table.
+
+**Animation LED d'envoi** : `leds.cpp` (états `Blink` / `Bar` / `Pulses`), calculs dans
+`led_math.h`. `tx_engine` expose `txSetTickHook()`, appelé avant chaque rafale IR : c'est le seul
+endroit où les LED peuvent être redessinées pendant une émission (jamais pendant une rafale).
+Ne dessiner qu'en cas de changement d'état. Les pulsations de fin sont animées par `ledsUpdate()`
+(non bloquant) : le message de fin s'affiche pendant qu'elles jouent.
 
 ## Mémoire
 

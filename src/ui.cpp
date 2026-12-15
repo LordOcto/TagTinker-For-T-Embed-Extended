@@ -7,15 +7,21 @@
 #include "input.h"
 #include "settings.h"
 
-int runList(const char* title, LabelFn label, int count, int start, const char* footer) {
+int runList(const char* title, LabelFn label, int count, int start, const char* footer,
+            SelectFn onSelect) {
     constexpr int ROW_H = 20;
     constexpr int TOP = 26;
     constexpr int VISIBLE = 6;
     int sel = start;
     if(sel < 0 || sel >= count) sel = 0;
     int first = 0;
+    int notified = -1;
 
     for(;;) {
+        if(onSelect && sel != notified) {
+            notified = sel;
+            onSelect(sel);
+        }
         if(sel < first) first = sel;
         if(sel >= first + VISIBLE) first = sel - VISIBLE + 1;
 

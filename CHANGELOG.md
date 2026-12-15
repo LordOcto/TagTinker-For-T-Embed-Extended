@@ -1,5 +1,34 @@
 # Journal des modifications
 
+## V1.5.1
+
+Retours de test de la 1.5.0 intégrés.
+
+**Nouveautés**
+- **Aperçu en direct** des LED : la couleur et l'effet changent pendant que l'on parcourt la liste
+  (menus Couleur, Profil d'effet, Couleur de l'animation). Appui long : annule et restaure.
+- **Animation LED pendant l'envoi** (Options LED > *Chargement LED*) : LED éteintes → clignotement
+  au réveil de l'étiquette → barre qui s'allume LED après LED pendant les données → 3 pulsations
+  à la fin. Couleur réglable (verte par défaut, avec option « Personnalisée »), animation
+  désactivable, *Aperçu animation* pour la tester sans envoyer. Respecte la luminosité LED
+  (0 % = aucune LED allumée). Les rafraîchissements LED n'ont lieu qu'entre deux rafales IR
+  (jamais pendant) et uniquement quand l'affichage change.
+- **Fichier de configuration** `/tagtinker/tagtinkerconfig.conf` : export / import des réglages,
+  de la langue et des profils (Réglages > *Fichier de config (SD)*). Format texte à clés nommées,
+  tolérant (clés inconnues et valeurs invalides ignorées et comptées), import avec confirmation,
+  rien n'est modifié si le fichier n'est pas reconnu.
+- Éclair de charge **jaune**, placé à gauche de l'icône de batterie (la barre de niveau reste verte,
+  jaune puis rouge selon le niveau).
+
+**Technique**
+- Bibliothèques **figées** aux versions validées sur l'appareil : TFT_eSPI 2.5.43, RotaryEncoder
+  1.6.0, FastLED 3.10.10.
+- Avertissement `TOUCH_CS` de TFT_eSPI masqué (`DISABLE_ALL_LIBRARY_WARNINGS`).
+- `runList` accepte un rappel de sélection (aperçu en direct).
+- Tests PC : 10 600+ vérifications, dont le fichier de config (aller-retour complet, valeurs
+  invalides, profils, 2 000 fichiers aléatoires sous ASan/UBSan), la barre, le clignotement et les
+  3 pulsations.
+
 ## V1.5.0 — Fondations
 
 Version de restructuration : le comportement existant est conservé, le code est réorganisé pour

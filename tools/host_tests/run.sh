@@ -9,6 +9,6 @@ gcc -std=gnu11 -Wall -Wextra $FLAGS -Isrc -c src/tagtinker_proto.c -o "$OUT/prot
 g++ -std=gnu++17 -Wall -Wextra $FLAGS -Isrc \
     tools/host_tests/test_main.cpp "$OUT/proto.o" \
     src/i18n.cpp src/settings_model.cpp src/profile_list.cpp src/bmp_format.cpp \
-    src/keyboard_layout.cpp src/battery_calc.cpp \
+    src/keyboard_layout.cpp src/battery_calc.cpp src/config_file.cpp \
     -o "$OUT/host_tests"
 "$OUT/host_tests"

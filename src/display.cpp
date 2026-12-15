@@ -49,17 +49,19 @@ void drawBatteryBadge() {
     tft.fillRect(x0, 0, BADGE_W, HEADER_H, COL_HEAD);
     if(!b.hasLevel) return;
 
-    /* Icone 16x8 + pointe, puis pourcentage. */
-    const int ix = x0 + 2, iy = 7;
-    const uint16_t fillCol = b.charging ? COL_OK : (b.percent <= 15 ? COL_ERR : (b.percent <= 30 ? COL_WARN : COL_FG));
+    /* Eclair jaune (en charge) | icone 16x9 + pointe | pourcentage. */
+    if(b.charging) {
+        const int bx = x0 + 2;
+        tft.fillTriangle(bx + 5, 5, bx + 1, 11, bx + 5, 11, COL_WARN);
+        tft.fillTriangle(bx + 3, 10, bx + 7, 10, bx + 3, 17, COL_WARN);
+    }
+    const int ix = x0 + 12, iy = 7;
+    const uint16_t fillCol = b.percent <= 15 ? COL_ERR : (b.percent <= 30 ? COL_WARN : COL_OK);
     tft.drawRect(ix, iy, 16, 9, COL_FG);
     tft.fillRect(ix + 16, iy + 3, 2, 3, COL_FG);
     const int w = (12 * b.percent + 50) / 100;
     if(w > 0) tft.fillRect(ix + 2, iy + 2, w, 5, fillCol);
-    if(b.charging) { /* petit eclair sur l'icone */
-        tft.fillTriangle(ix + 9, iy + 1, ix + 5, iy + 5, ix + 9, iy + 5, COL_BG);
-        tft.fillTriangle(ix + 7, iy + 4, ix + 11, iy + 4, ix + 7, iy + 8, COL_BG);
-    }
+
     char txt[8];
     snprintf(txt, sizeof(txt), "%u%%", (unsigned)b.percent);
     tft.setTextDatum(TL_DATUM);

@@ -11,6 +11,7 @@
 #define INPUT_PULLUP 2
 #define OUTPUT 1
 #define FILE_READ "r"
+#define FILE_WRITE "w"
 using std::min; using std::max;
 void pinMode(int, int); void digitalWrite(int, int); int digitalRead(int);
 uint32_t millis(); void delay(uint32_t); void delayMicroseconds(uint32_t);

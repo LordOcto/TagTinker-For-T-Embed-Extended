@@ -24,6 +24,23 @@ inline Scan scanner(int n, uint32_t step) {
     return s;
 }
 
+/* Nombre de LED allumees (0..n) pour une progression current/total. */
+inline int barLit(uint64_t current, uint64_t total, int n) {
+    if(total == 0) return 0;
+    const uint64_t v = current * (uint64_t)n / total;
+    return v > (uint64_t)n ? n : (int)v;
+}
+
+/* Clignotement d'attente : eteint pendant la premiere demi-periode, puis allume, etc. */
+inline bool blinkOn(uint32_t elapsedMs, uint32_t halfPeriodMs) {
+    return ((elapsedMs / halfPeriodMs) % 2U) == 1U;
+}
+
+/* Pulsations de fin : allume pendant la premiere demi-periode, puis eteint, etc. */
+inline bool pulseOn(uint32_t elapsedMs, uint32_t halfPeriodMs) {
+    return ((elapsedMs / halfPeriodMs) % 2U) == 0U;
+}
+
 /* Intervalle d'un pas d'effet en ms pour une vitesse 1..10 (237 ms .. 30 ms). */
 inline uint16_t stepIntervalMs(uint8_t speed) {
     return (uint16_t)(260U - (speed * 23U));

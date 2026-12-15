@@ -11,6 +11,8 @@ void settingsSanitize(Settings& s) {
     if(s.ledEffect >= LED_FX_COUNT) s.ledEffect = LED_FX_STATIC;
     if(s.ledSpeed < kLedSpeedMin || s.ledSpeed > kLedSpeedMax) s.ledSpeed = 5;
     if(s.keyboardLayout > 1) s.keyboardLayout = 0;
+    if(s.ledLoadEnabled > 1) s.ledLoadEnabled = 1;
+    if(s.ledLoadColor >= kLedColorCount) s.ledLoadColor = 1;
 }
 
 uint8_t settingsMigrateLedColor(uint8_t legacyIndex) {
