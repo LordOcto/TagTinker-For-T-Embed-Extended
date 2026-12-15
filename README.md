@@ -23,8 +23,8 @@ de la carte (GPIO 2).
      (esptool / outil web), seulement si vous voulez remplacer le firmware.
 
 Alternative locale : installez PlatformIO puis `pio run -e t-embed-cc1101` ; le binaire est
-`.pio/build/t-embed-cc1101/TagTinker-T-Embed-V1.4.1.bin`. Le workflow GitHub publie aussi
-`TagTinker-T-Embed-V1.4.1.bin` (application) et `TagTinker-T-Embed-V1.4.1-Full.bin` (image complète).
+`.pio/build/t-embed-cc1101/TagTinker-T-Embed-V1.4.2.bin`. Le workflow GitHub publie aussi
+`TagTinker-T-Embed-V1.4.2.bin` (application) et `TagTinker-T-Embed-V1.4.2-Full.bin` (image complète).
 
 ## Utilisation
 
@@ -37,7 +37,11 @@ Alternative locale : installez PlatformIO puis `pio run -e t-embed-cc1101` ; le 
      ajouter un code-barres (1 lettre + 16 chiffres), renommer ou supprimer un profil.
      Le profil actif et les autres profils sont conservés en mémoire NVS.
    - **Envoyer une image BMP** → choisissez le fichier → page (0-7) → clic pour envoyer.
-   - **Réglages → Options LED** : activer/désactiver les 8 LED RGB, choisir une couleur, régler la luminosité (0–100 %) et sélectionner un effet (fixe, arc-en-ciel ou pulsation). Les réglages sont conservés en mémoire NVS. « Éteindre » coupe les pixels par logiciel ; GPIO15 reste actif car il alimente aussi le CC1101 et l’amplificateur audio.
+   - **Réglages → Options LED** : *Couleur* (9 couleurs ; « Personnalisée » ouvre le réglage
+     Rouge/Vert/Bleu par pas de 5), *Luminosité* (0–100 %, 0 % = LED éteintes), *Options effet*
+     (profil : fixe, rainbow animé, pulsation, comète, scanner, respiration ; vitesse 1–10).
+     Les réglages sont conservés en mémoire NVS. GPIO15 reste actif car il alimente aussi le
+     CC1101 et l'amplificateur audio.
    - Placez la LED IR **tout près** de la fenêtre IR de l'étiquette. Le bouton annule l'envoi.
 
 Commandes : **tourner** = choisir / changer une valeur, **clic** = valider, **appui long** = retour.
@@ -103,18 +107,32 @@ Une correction ou modification ciblée sans nouvelle fonctionnalité incrémente
 correctif, par exemple `V1.2.1`. La version affichée dans le menu principal et
 le nom du binaire doivent toujours correspondre à la version publiée.
 
-Les 8 LED WS2812 intégrées sont pilotées sur GPIO14. Leur alimentation partagée GPIO15 reste activée pour préserver le CC1101 et l’amplificateur audio ; l’option « Off » éteint les pixels sans couper cette alimentation. FastLED utilise le canal RMT0 ; l’émetteur IR est affecté au canal RMT1. Les timings et les données du protocole IR ne sont pas modifiés.
+Les 8 LED WS2812 intégrées sont pilotées sur GPIO14. Leur alimentation partagée GPIO15 reste activée pour préserver le CC1101 et l’amplificateur audio ; une luminosité de 0 % éteint les pixels sans couper cette alimentation. FastLED utilise le canal RMT0 ; l’émetteur IR est affecté au canal RMT1. Les timings et les données du protocole IR ne sont pas modifiés.
 
-Version actuelle : **V1.4.1**. Le binaire PlatformIO est nommé
-`TagTinker-T-Embed-V1.4.1.bin`.
+Version actuelle : **V1.4.2**. Le binaire PlatformIO est nommé
+`TagTinker-T-Embed-V1.4.2.bin`.
 
 
-## V1.4.1 development notes
+## Journal des modifications
 
-- RGB custom color (R/G/B 0-255), fixed rainbow palette, animated rainbow, pulse, comet, color chase and breathing effects.
-- LED effect speed: 1-10, persisted in NVS.
-- Screen brightness encoder step: 5%, preserving the 0%=10% physical backlight floor.
-- Rename keyboard layout selector: AZERTY/QWERTY (Settings > Advanced).
-- Firmware application binary is renamed to `TagTinker-T-Embed-V1.4.1.bin`.
+**V1.4.2**
+- Clavier de saisie des noms : lignes strictes AZERTY (`azertyuiop` / `qsdfghjklm` / `wxcvbn`) ou
+  QWERTY, chiffres au-dessus, deux lignes de caractères spéciaux courants (`- _ . , : ; ! ? @ #`
+  et `& + / ( ) ' * = % $`), touches en blanc. Molette seule = touche suivante ; touche latérale
+  **Back (GPIO6) maintenue + molette = changement de ligne** (comme sous Bruce).
+- Menu LED réorganisé : Couleur (9 couleurs + Personnalisée) / Luminosité / Options effet
+  (Profil, Vitesse) / Retour. Le réglage Rouge/Vert/Bleu n'existe plus qu'en sous-menu de la
+  couleur « Personnalisée », par pas de 5.
+- Suppression de la couleur « Rainbow fixe ». L'effet « Chase » est remplacé par « Scanner »
+  (aller-retour avec traînée) ; « Comète » est inchangé.
+- Les réglages LED existants sont migrés automatiquement (nouvelle clé NVS `ledcol2`).
+- Validation stricte du code-barres (1 lettre majuscule + 16 chiffres).
+- Traductions anglaises manquantes ajoutées.
 
-Localization note: this source still contains the original English/French translation table. Spanish, Italian, Portuguese and Russian have not yet been fully translated and are not exposed as selectable languages in this build.
+**V1.4.1** (notes de développement)
+- Couleur RGB personnalisée, effets animés (rainbow, pulse, comet, chase, breathing), vitesse
+  d'effet 1-10, pas de luminosité écran de 5 %, sélecteur de clavier AZERTY/QWERTY
+  (Réglages > Avancé).
+
+Note de localisation : la table de traduction contient l'anglais et le français ; les autres
+langues ne sont pas encore proposées.

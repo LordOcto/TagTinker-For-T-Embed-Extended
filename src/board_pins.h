@@ -12,6 +12,9 @@
 #define BOARD_IR_TX 2 /* "BOARD_IR_EN" chez LilyGo : sortie vers la LED IR */
 #define BOARD_IR_RX 1
 
+/* Touche laterale "Back" (BOARD_USER_KEY chez LilyGo) */
+#define BOARD_USER_KEY 6
+
 /* Encodeur rotatif */
 #define ENCODER_INA 4
 #define ENCODER_INB 5

@@ -10,7 +10,7 @@ static const UiTranslation UI_TEXT[] = {
  {"Tourner: choisir  Clic: valider  Appui long: retour", "Turn: select  Click: confirm  Hold: back"},
  {"Clic: continuer", "Click: continue"},
  {"Tourner: choisir   Clic: valider", "Turn: select   Click: confirm"},
- {"Tourner: valeur  Clic: suivant  Appui long: precedent/annuler", "Turn: change  Click: next  Hold: previous/cancel"},
+ {"Tourner: valeur  Clic: suivant  Long: precedent", "Turn: change  Click: next  Hold: previous/cancel"},
  {"Tourner: page 0-7  Clic: valider  Appui long: annuler", "Turn: page 0-7  Click: confirm  Hold: cancel"},
  {"Appuyez sur le bouton pour annuler", "Press button to cancel"},
  {"Clic: changer / lancer   Appui long: retour", "Click: change / launch   Hold: back"},
@@ -82,7 +82,20 @@ static const UiTranslation UI_TEXT[] = {
  {"Suppression du profil actif.", "Delete the active profile."},
  {"Clic pour confirmer.", "Click to confirm."}, {"Appui long pour annuler.", "Hold to cancel."},
  {"Tourner: choisir  Clic: activer  Appui long: retour", "Turn: select  Click: activate  Hold: back"},
- {"Appui long: annuler", "Hold: cancel"}
+ {"Appui long: annuler", "Hold: cancel"},
+ {"Clic: ouvrir / changer   Appui long: retour", "Click: open / change   Hold: back"},
+ {"Init IR (RMT) echouee.", "IR initialization (RMT) failed."},
+ {"Tourner: choisir  Clic: modifier  Appui long: retour", "Turn: select  Click: edit  Hold: back"},
+ {"Tourner: choisir  Clic: supprimer  Appui long: retour", "Turn: select  Click: delete  Hold: back"},
+ {"Molette: touche  Back+molette: ligne  Long: retour", "Wheel: key  Back+wheel: row  Hold: back"},
+ {"Couleur personnalisee", "Custom color"},
+ {"Reglage du Rouge", "Red level"}, {"Reglage du Vert", "Green level"}, {"Reglage du Bleu", "Blue level"},
+ {"Tourner: valeur (pas de 5)  Appui long: retour", "Turn: value (step 5)  Hold: back"},
+ {"Clic: regler   Appui long: retour", "Click: adjust   Hold: back"},
+ {"Clic: ouvrir   Appui long: retour", "Click: open   Hold: back"},
+ {"Options effet", "Effect options"}, {"Profil d'effet", "Effect profile"},
+ {"Profil", "Profile"}, {"Vitesse", "Speed"},
+ {"Tourner: vitesse  Appui long: retour", "Turn: speed  Hold: back"}
 };
 static inline const char* uiText(const char* text) {
     if(!text || g_language == UI_FR) return text;

@@ -109,7 +109,7 @@ static void append_word(uint8_t* buf, size_t* p, uint16_t value) {
 }
 
 bool tagtinker_barcode_to_plid(const char* barcode, uint8_t plid[4]) {
-    if(!barcode || strlen(barcode) != 17) return false;
+    if(!tagtinker_is_barcode_valid(barcode)) return false;
     uint64_t a = 0, b = 0;
     for(int i = 2; i < 7; i++)  a = a * 10 + (barcode[i] - '0');
     for(int i = 7; i < 12; i++) b = b * 10 + (barcode[i] - '0');
@@ -127,7 +127,7 @@ bool tagtinker_type_is_known(uint16_t type_code) {
 }
 
 bool tagtinker_barcode_to_type(const char* barcode, uint16_t* type_code) {
-    if(!barcode || strlen(barcode) != 17 || !type_code) return false;
+    if(!type_code || !tagtinker_is_barcode_valid(barcode)) return false;
     uint16_t type = 0;
     for(int i = 12; i < 16; i++) type = type * 10 + (barcode[i] - '0');
     *type_code = type;
@@ -324,7 +324,11 @@ void tagtinker_free_image_payload(TagTinkerImagePayload* payload) {
 }
 
 bool tagtinker_is_barcode_valid(const char* barcode) {
+    /* Format attendu : 1 lettre majuscule + 16 chiffres (17 caracteres). */
     if(!barcode || strlen(barcode) != 17) return false;
+    if(barcode[0] < 'A' || barcode[0] > 'Z') return false;
+    for(int i = 1; i < 17; i++)
+        if(barcode[i] < '0' || barcode[i] > '9') return false;
     return true;
 }
 

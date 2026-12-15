@@ -44,7 +44,7 @@ struct Settings {
     uint8_t rotation;    /* 1 ou 3 */
     uint8_t brightness;  /* niveau utilisateur : 0..100 % */
     uint8_t ledEnabled;  /* 0 eteint, 1 actif */
-    uint8_t ledColor;    /* index palette LED */
+    uint8_t ledColor;    /* 0..8 couleurs predefinies, 9 = Personnalisee */
     uint8_t ledBrightness; /* 0..100 % */
     uint8_t ledEffect;   /* 0 fixe, 1 rainbow anime, 2 pulse, 3 comet, 4 chase, 5 breathing */
     uint8_t ledSpeed;    /* 1..10 */
@@ -148,6 +148,11 @@ static Ev waitEvent() {
     }
 }
 
+/* Touche utilisateur laterale (GPIO6) = "Back". Etat repos lu au demarrage : fonctionne
+ * que le bouton tire la broche vers le bas ou vers le haut. */
+static int g_backIdle = HIGH;
+static inline bool backKeyHeld() { return digitalRead(BOARD_USER_KEY) != g_backIdle; }
+
 static void waitButtonRelease() {
     while(digitalRead(ENCODER_KEY) == LOW) delay(10);
     delay(30);
@@ -157,8 +162,8 @@ static void waitButtonRelease() {
 /* Dessin                                                                   */
 /* ------------------------------------------------------------------------ */
 
-#define TAGTINKER_VERSION "1.4"
-#define TAGTINKER_MAIN_TITLE "TagTinker - T-Embed CC1101 V 1.4.1"
+#define TAGTINKER_VERSION "1.4.2"
+#define TAGTINKER_MAIN_TITLE "TagTinker - T-Embed CC1101 V 1.4.2"
 
 static void drawHeader(const char* title) {
     tft.fillRect(0, 0, SCR_W, 22, COL_HEAD);
@@ -257,8 +262,14 @@ static void settingsLoad() {
     g_set.encInvert = prefs.getUChar("inv", 0);
     g_set.rotation = prefs.getUChar("rot", 3);
     g_set.brightness = prefs.getUChar("bri", 100);
-    g_set.ledEnabled = prefs.getUChar("ledon", 1);
-    g_set.ledColor = prefs.getUChar("ledcol", 0);
+    g_set.ledEnabled = 1; /* le menu n'a plus d'interrupteur : luminosite 0 % = LED eteintes */
+    if(prefs.isKey("ledcol2")) {
+        g_set.ledColor = prefs.getUChar("ledcol2", 0);
+    } else {
+        /* Migration V1.4.1 -> V1.4.2 : 9 (rainbow fixe, supprime) -> Rouge, 10 (perso) -> 9. */
+        uint8_t oldColor = prefs.getUChar("ledcol", 0);
+        g_set.ledColor = (oldColor == 10) ? 9 : (oldColor == 9 ? 0 : oldColor);
+    }
     g_set.ledBrightness = prefs.getUChar("ledbri", 35);
     g_set.ledEffect = prefs.getUChar("ledeff", 0);
     g_set.ledSpeed = prefs.getUChar("ledspd", 5);
@@ -271,7 +282,7 @@ static void settingsLoad() {
     if(g_set.rotation != 1 && g_set.rotation != 3) g_set.rotation = 3;
     if(g_set.brightness > 100) g_set.brightness = 100;
     if(g_set.ledEnabled > 1) g_set.ledEnabled = 1;
-    if(g_set.ledColor > 10) g_set.ledColor = 0;
+    if(g_set.ledColor > 9) g_set.ledColor = 0;
     if(g_set.ledBrightness > 100) g_set.ledBrightness = 35;
     if(g_set.ledEffect > 5) g_set.ledEffect = 0;
     if(g_set.ledSpeed < 1 || g_set.ledSpeed > 10) g_set.ledSpeed = 5;
@@ -283,7 +294,7 @@ static void settingsLoad() {
         snprintf(bcKey, sizeof(bcKey), "p%ubc", (unsigned)i);
         snprintf(nameKey, sizeof(nameKey), "p%unm", (unsigned)i);
         String bc = prefs.getString(bcKey, "");
-        if(bc.length() != 17) break;
+        if(!tagtinker_is_barcode_valid(bc.c_str())) break;
         String nm = prefs.getString(nameKey, "");
         strncpy(g_profiles[i].barcode, bc.c_str(), 17);
         g_profiles[i].barcode[17] = '\0';
@@ -294,7 +305,7 @@ static void settingsLoad() {
     }
     if(g_profileCount == 0) {
         String legacy = prefs.getString("bc", "");
-        if(legacy.length() == 17) {
+        if(tagtinker_is_barcode_valid(legacy.c_str())) {
             strncpy(g_profiles[0].barcode, legacy.c_str(), 17);
             g_profiles[0].barcode[17] = '\0';
             strcpy(g_profiles[0].name, "LABEL 1");
@@ -317,7 +328,7 @@ static void settingsSave() {
     prefs.putUChar("rot", g_set.rotation);
     prefs.putUChar("bri", g_set.brightness);
     prefs.putUChar("ledon", g_set.ledEnabled);
-    prefs.putUChar("ledcol", g_set.ledColor);
+    prefs.putUChar("ledcol2", g_set.ledColor);
     prefs.putUChar("ledbri", g_set.ledBrightness);
     prefs.putUChar("ledeff", g_set.ledEffect);
     prefs.putUChar("ledspd", g_set.ledSpeed);
@@ -686,7 +697,7 @@ static bool editBarcode(char* target) {
         tft.setTextColor(cur == 17 ? COL_BG : COL_FG, cur == 17 ? COL_OK : COL_BG);
         tft.setTextDatum(MC_DATUM);
         tft.drawString(uiText("VALIDER"), 160, 113, 2);
-        drawFooter("Tourner: valeur  Clic: suivant  Appui long: precedent/annuler");
+        drawFooter("Tourner: valeur  Clic: suivant  Long: precedent");
 
         Ev e = waitEvent();
         if(e == EV_CW || e == EV_CCW) {
@@ -737,30 +748,72 @@ static void showCurrentLabelInfo() {
     else showMessage("Etiquette detectee", COL_OK, l1, l2, l3, "Pret pour l'envoi d'image.");
 }
 
+/* ------------------------------------------------------------------------ */
+/* Clavier de saisie du nom de profil                                       */
+/*   Lignes strictes AZERTY / QWERTY, chiffres au-dessus, 2 lignes de       */
+/*   caracteres speciaux. Molette = touche suivante/precedente.             */
+/*   Touche Back (GPIO6) maintenue + molette = changement de ligne.         */
+/* ------------------------------------------------------------------------ */
+
+enum KbKind : uint8_t { KB_CHAR, KB_SPACE, KB_DEL, KB_OK };
+struct KbKey { const char* label; uint8_t span; uint8_t kind; };
+struct KbRow { const KbKey* keys; uint8_t count; };
+
+#define KC(c) {c, 1, KB_CHAR}
+#define KB_COLS 10
+
+static const KbKey KB_NUM[]  = {KC("1"),KC("2"),KC("3"),KC("4"),KC("5"),KC("6"),KC("7"),KC("8"),KC("9"),KC("0")};
+/* AZERTY : azertyuiop / qsdfghjklm / wxcvbn */
+static const KbKey KB_AZ1[]  = {KC("A"),KC("Z"),KC("E"),KC("R"),KC("T"),KC("Y"),KC("U"),KC("I"),KC("O"),KC("P")};
+static const KbKey KB_AZ2[]  = {KC("Q"),KC("S"),KC("D"),KC("F"),KC("G"),KC("H"),KC("J"),KC("K"),KC("L"),KC("M")};
+static const KbKey KB_AZ3[]  = {KC("W"),KC("X"),KC("C"),KC("V"),KC("B"),KC("N"),
+                                {"SPC", 2, KB_SPACE}, {"DEL", 1, KB_DEL}, {"OK", 1, KB_OK}};
+/* QWERTY : qwertyuiop / asdfghjkl / zxcvbnm */
+static const KbKey KB_QW1[]  = {KC("Q"),KC("W"),KC("E"),KC("R"),KC("T"),KC("Y"),KC("U"),KC("I"),KC("O"),KC("P")};
+static const KbKey KB_QW2[]  = {KC("A"),KC("S"),KC("D"),KC("F"),KC("G"),KC("H"),KC("J"),KC("K"),KC("L")};
+static const KbKey KB_QW3[]  = {KC("Z"),KC("X"),KC("C"),KC("V"),KC("B"),KC("N"),KC("M"),
+                                {"SPC", 1, KB_SPACE}, {"DEL", 1, KB_DEL}, {"OK", 1, KB_OK}};
+/* Caracteres speciaux courants */
+static const KbKey KB_SP1[]  = {KC("-"),KC("_"),KC("."),KC(","),KC(":"),KC(";"),KC("!"),KC("?"),KC("@"),KC("#")};
+static const KbKey KB_SP2[]  = {KC("&"),KC("+"),KC("/"),KC("("),KC(")"),KC("'"),KC("*"),KC("="),KC("%"),KC("$")};
+
+#define KB_ROW(a) {a, (uint8_t)(sizeof(a) / sizeof(a[0]))}
+#define KB_ROWS 6
+static const KbRow KB_AZERTY[KB_ROWS] = {KB_ROW(KB_NUM), KB_ROW(KB_AZ1), KB_ROW(KB_AZ2), KB_ROW(KB_AZ3), KB_ROW(KB_SP1), KB_ROW(KB_SP2)};
+static const KbRow KB_QWERTY[KB_ROWS] = {KB_ROW(KB_NUM), KB_ROW(KB_QW1), KB_ROW(KB_QW2), KB_ROW(KB_QW3), KB_ROW(KB_SP1), KB_ROW(KB_SP2)};
+
+/* Colonne de depart de la touche idx dans la ligne. */
+static int kbStartCol(const KbRow& row, int idx) {
+    int col = 0;
+    for(int i = 0; i < idx; ++i) col += row.keys[i].span;
+    return col;
+}
+
+/* Touche de la ligne qui couvre la colonne donnee (ou la derniere si la ligne est plus courte). */
+static int kbKeyAtCol(const KbRow& row, int col) {
+    int c = 0;
+    for(int i = 0; i < row.count; ++i) {
+        if(col < c + row.keys[i].span) return i;
+        c += row.keys[i].span;
+    }
+    return row.count - 1;
+}
+
 static bool editProfileName(char* target) {
-    /* Clavier visuel 6x7 : lettres, chiffres, tiret, underscore et commandes. */
-    static const char* const keysQwerty[42] = {
-        "Q","W","E","R","T","Y","U",
-        "I","O","P","A","S","D","F",
-        "G","H","J","K","L","Z","X",
-        "C","V","B","N","M","0","1",
-        "2","3","4","5","6","7","8",
-        "9","-","_","SPC","DEL","OK","BACK"
-    };
-    static const char* const keysAzerty[42] = {
-        "A","Z","E","R","T","Y","U",
-        "I","O","P","Q","S","D","F",
-        "G","H","J","K","L","M","W",
-        "X","C","V","B","N","0","1",
-        "2","3","4","5","6","7","8",
-        "9","-","_","SPC","DEL","OK","BACK"
-    };
-    const char* const* keys = g_set.keyboardLayout ? keysQwerty : keysAzerty;
+    const KbRow* rows = g_set.keyboardLayout ? KB_QWERTY : KB_AZERTY;
     char buf[PROFILE_NAME_LEN + 1] = {0};
     strncpy(buf, target, PROFILE_NAME_LEN);
     buf[PROFILE_NAME_LEN] = '\0';
     int length = (int)strlen(buf);
-    int selected = 0;
+    int selRow = 1; /* demarre sur la premiere ligne de lettres */
+    int selIdx = 0;
+
+    const int keyW = 30;
+    const int keyH = 17;
+    const int gapX = 2;
+    const int gapY = 1;
+    const int left = 1;
+    const int top = 45;
 
     for(;;) {
         clearScreen("Nom du profil");
@@ -770,44 +823,59 @@ static bool editProfileName(char* target) {
         snprintf(preview, sizeof(preview), "%s: %s_", uiText("Nom"), buf);
         tft.drawString(preview, 6, 27, 2);
 
-        const int keyW = 43;
-        const int keyH = 17;
-        const int gapX = 2;
-        const int gapY = 1;
-        const int left = 2;
-        const int top = 47;
-        for(int i = 0; i < 42; ++i) {
-            const int row = i / 7;
-            const int col = i % 7;
-            const int x = left + col * (keyW + gapX);
-            const int y = top + row * (keyH + gapY);
-            const bool active = (i == selected);
-            const uint16_t bg = active ? COL_SEL : COL_BG;
-            const uint16_t fg = active ? COL_FG : COL_DIM;
-            tft.fillRoundRect(x, y, keyW, keyH, 2, bg);
-            if(!active) tft.drawRoundRect(x, y, keyW, keyH, 2, COL_DIM);
-            tft.setTextDatum(MC_DATUM);
-            tft.setTextColor(fg, bg);
-            tft.drawString(keys[i], x + keyW / 2, y + keyH / 2, 1);
+        for(int r = 0; r < KB_ROWS; ++r) {
+            int col = 0;
+            for(int i = 0; i < rows[r].count; ++i) {
+                const KbKey& k = rows[r].keys[i];
+                const int x = left + col * (keyW + gapX);
+                const int y = top + r * (keyH + gapY);
+                const int w = k.span * keyW + (k.span - 1) * gapX;
+                const bool active = (r == selRow && i == selIdx);
+                const uint16_t bg = active ? COL_SEL : COL_BG;
+                tft.fillRoundRect(x, y, w, keyH, 2, bg);
+                if(!active) tft.drawRoundRect(x, y, w, keyH, 2, COL_DIM);
+                tft.setTextDatum(MC_DATUM);
+                tft.setTextColor(COL_FG, bg); /* texte toujours blanc */
+                tft.drawString(k.label, x + w / 2, y + keyH / 2, k.kind == KB_CHAR ? 2 : 1);
+                col += k.span;
+            }
         }
-        drawFooter("Tourner: choisir  Clic: saisir  Appui long: retour");
+        drawFooter("Molette: touche  Back+molette: ligne  Long: retour");
 
         Ev e = waitEvent();
-        if(e == EV_CW) selected = (selected + 1) % 42;
-        else if(e == EV_CCW) selected = (selected + 41) % 42;
-        else if(e == EV_LONG) return false;
-        else if(e == EV_CLICK) {
-            if(selected < 38) {
+        if(e == EV_CW || e == EV_CCW) {
+            const int d = (e == EV_CW) ? 1 : -1;
+            if(backKeyHeld()) {
+                /* Back + molette : change de ligne en gardant la colonne. */
+                const int col = kbStartCol(rows[selRow], selIdx);
+                selRow = (selRow + d + KB_ROWS) % KB_ROWS;
+                selIdx = kbKeyAtCol(rows[selRow], col);
+            } else {
+                /* Molette seule : touche suivante, passe a la ligne suivante en fin de ligne. */
+                selIdx += d;
+                if(selIdx >= rows[selRow].count) {
+                    selRow = (selRow + 1) % KB_ROWS;
+                    selIdx = 0;
+                } else if(selIdx < 0) {
+                    selRow = (selRow + KB_ROWS - 1) % KB_ROWS;
+                    selIdx = rows[selRow].count - 1;
+                }
+            }
+        } else if(e == EV_LONG) {
+            return false;
+        } else if(e == EV_CLICK) {
+            const KbKey& k = rows[selRow].keys[selIdx];
+            if(k.kind == KB_CHAR) {
                 if(length < PROFILE_NAME_LEN) {
-                    buf[length++] = keys[selected][0];
+                    buf[length++] = k.label[0];
                     buf[length] = '\0';
                 }
-            } else if(selected == 38) { /* Espace */
+            } else if(k.kind == KB_SPACE) {
                 if(length < PROFILE_NAME_LEN) buf[length++] = ' ';
                 buf[length] = '\0';
-            } else if(selected == 39) { /* Effacer */
+            } else if(k.kind == KB_DEL) {
                 if(length > 0) buf[--length] = '\0';
-            } else if(selected == 40) { /* Valider */
+            } else { /* KB_OK */
                 while(length > 0 && buf[length - 1] == ' ') buf[--length] = '\0';
                 int first = 0;
                 while(buf[first] == ' ') ++first;
@@ -822,8 +890,6 @@ static bool editProfileName(char* target) {
                     target[PROFILE_NAME_LEN] = '\0';
                     return true;
                 }
-            } else { /* BACK */
-                return false;
             }
         }
     }
@@ -1031,23 +1097,29 @@ static void screenSend() {
 
 /* --- RGB LEDs WS2812 integrees (GPIO14, 8 pixels) --- */
 
-static const CRGB LED_COLORS[] = {
+#define LED_COLOR_COUNT  10 /* 9 couleurs predefinies + Personnalisee */
+#define LED_COLOR_CUSTOM 9
+#define LED_EFFECT_COUNT 6
+
+static const CRGB LED_COLORS[LED_COLOR_CUSTOM] = {
     CRGB::Red, CRGB::Green, CRGB::Blue, CRGB::Cyan, CRGB::Magenta,
-    CRGB::Yellow, CRGB::White, CRGB::Orange, CRGB::Purple, CRGB::Black
+    CRGB::Yellow, CRGB::White, CRGB::Orange, CRGB::Purple
 };
-static const char* const LED_COLOR_FR[] = {"Rouge", "Vert", "Bleu", "Cyan", "Magenta", "Jaune", "Blanc", "Orange", "Violet", "Rainbow fixe", "Personnalisee"};
-static const char* const LED_COLOR_EN[] = {"Red", "Green", "Blue", "Cyan", "Magenta", "Yellow", "White", "Orange", "Purple", "Fixed rainbow", "Custom"};
-static const char* const LED_EFFECT_FR[] = {"Fixe", "Rainbow anime", "Pulsation", "Comete", "Chase", "Respiration"};
-static const char* const LED_EFFECT_EN[] = {"Static", "Animated rainbow", "Pulse", "Comet", "Color chase", "Breathing"};
+static const char* const LED_COLOR_FR[LED_COLOR_COUNT] = {"Rouge", "Vert", "Bleu", "Cyan", "Magenta", "Jaune", "Blanc", "Orange", "Violet", "Personnalisee"};
+static const char* const LED_COLOR_EN[LED_COLOR_COUNT] = {"Red", "Green", "Blue", "Cyan", "Magenta", "Yellow", "White", "Orange", "Purple", "Custom"};
+static const char* const LED_EFFECT_FR[LED_EFFECT_COUNT] = {"Fixe", "Rainbow anime", "Pulsation", "Comete", "Scanner", "Respiration"};
+static const char* const LED_EFFECT_EN[LED_EFFECT_COUNT] = {"Static", "Animated rainbow", "Pulse", "Comet", "Scanner", "Breathing"};
+
 static CRGB selectedLedColor() {
-    if(g_set.ledColor == 10) return CRGB(g_set.ledR, g_set.ledG, g_set.ledB);
-    return LED_COLORS[g_set.ledColor < 11 ? g_set.ledColor : 0];
+    if(g_set.ledColor == LED_COLOR_CUSTOM) return CRGB(g_set.ledR, g_set.ledG, g_set.ledB);
+    return LED_COLORS[g_set.ledColor < LED_COLOR_CUSTOM ? g_set.ledColor : 0];
 }
 static void ledsUpdate(bool force) {
     if(!g_ledsReady) return;
     const uint32_t now = millis();
     const uint16_t interval = (uint16_t)(260U - (g_set.ledSpeed * 23U));
-    if(!force && (now - g_ledLastUpdate) < max((uint16_t)12, interval / 8U)) return;
+    const uint32_t minGap = (interval / 8U) < 12U ? 12U : (interval / 8U);
+    if(!force && (now - g_ledLastUpdate) < minGap) return;
     g_ledLastUpdate = now;
     if(!g_set.ledEnabled || g_set.ledBrightness == 0) {
         if(force || g_ledLastPulse != 0) { FastLED.clear(); FastLED.show(); g_ledLastPulse = 0; }
@@ -1064,12 +1136,26 @@ static void ledsUpdate(bool force) {
     case 3: { /* comete */
         fill_solid(g_leds,BOARD_RGB_LED_COUNT,CRGB::Black); uint8_t head=phase%BOARD_RGB_LED_COUNT;
         g_leds[head]=color; g_leds[(head+BOARD_RGB_LED_COUNT-1)%BOARD_RGB_LED_COUNT]=color; g_leds[(head+BOARD_RGB_LED_COUNT-2)%BOARD_RGB_LED_COUNT]=color; g_leds[(head+BOARD_RGB_LED_COUNT-1)%BOARD_RGB_LED_COUNT].nscale8(90); g_leds[(head+BOARD_RGB_LED_COUNT-2)%BOARD_RGB_LED_COUNT].nscale8(25); break; }
-    case 4: { /* poursuite */
-        fill_solid(g_leds,BOARD_RGB_LED_COUNT,CRGB::Black); uint8_t head=phase%BOARD_RGB_LED_COUNT; g_leds[head]=color; g_leds[(head+1)%BOARD_RGB_LED_COUNT]=color; break; }
+    case 4: { /* scanner : un point fait l'aller-retour sur la barre, avec une traine derriere lui */
+        fill_solid(g_leds,BOARD_RGB_LED_COUNT,CRGB::Black);
+        const int cycle = 2 * (BOARD_RGB_LED_COUNT - 1);
+        const int p = (int)((now / interval) % (uint32_t)cycle);
+        const bool forward = p < BOARD_RGB_LED_COUNT;
+        const int head = forward ? p : cycle - p;
+        const int dir = forward ? -1 : 1; /* la traine est du cote d'ou il vient */
+        g_leds[head] = color;
+        for(int t = 1; t <= 2; t++) {
+            const int idx = head + dir * t;
+            if(idx >= 0 && idx < BOARD_RGB_LED_COUNT) {
+                CRGB c = color;
+                c.nscale8(t == 1 ? 90 : 25);
+                g_leds[idx] = c;
+            }
+        }
+        break; }
     case 5: { uint8_t v=beatsin8((uint8_t)(3U+g_set.ledSpeed*2U),10,255); fill_solid(g_leds,BOARD_RGB_LED_COUNT,color); for(uint8_t i=0;i<BOARD_RGB_LED_COUNT;i++) g_leds[i].nscale8_video(v); break; }
     default:
-        if(g_set.ledColor == 9) { for(uint8_t i=0;i<BOARD_RGB_LED_COUNT;i++) g_leds[i]=CHSV((uint8_t)(i*32U),255,255); }
-        else fill_solid(g_leds,BOARD_RGB_LED_COUNT,color);
+        fill_solid(g_leds,BOARD_RGB_LED_COUNT,color);
         break;
     }
     FastLED.show(); g_ledLastPulse=255;
@@ -1116,63 +1202,108 @@ static void screenLedBrightness() {
     }
 }
 
-static void screenLedCustomColor() {
-    uint8_t* channels[3] = {&g_set.ledR, &g_set.ledG, &g_set.ledB};
-    const char* names[3] = {"Rouge / Red", "Vert / Green", "Bleu / Blue"};
-    uint8_t channel=0;
+/* Reglage generique d'une valeur 8 bits avec barre, pas configurable, apercu LED en direct. */
+static void screenAdjust(const char* title, const char* label, uint8_t* value, uint8_t vmin,
+                         uint8_t vmax, uint8_t step, const char* footer, uint16_t barColor) {
     for(;;) {
-        char value[32]; snprintf(value,sizeof(value),"%s: %u",names[channel],*channels[channel]);
-        clearScreen("Custom RGB"); tft.setTextDatum(TL_DATUM); tft.setTextColor(COL_FG,COL_BG); tft.drawString(value,8,42,2);
-        tft.drawString("Click: next channel",8,75,2); drawFooter("Turn: 0-255  Hold: save/back");
-        Ev e=waitEvent();
-        if(e==EV_LONG) { settingsSave(); ledsUpdate(true); return; }
-        if(e==EV_CLICK) { channel=(channel+1)%3; }
-        else if(e==EV_CW && *channels[channel]<255) ++(*channels[channel]);
-        else if(e==EV_CCW && *channels[channel]>0) --(*channels[channel]);
-        ledsUpdate(true);
+        char text[40];
+        snprintf(text, sizeof(text), "%s: %u", uiText(label), (unsigned)*value);
+        clearScreen(title);
+        tft.setTextDatum(TL_DATUM);
+        tft.setTextColor(COL_FG, COL_BG);
+        tft.drawString(text, 8, 42, 2);
+        tft.drawRect(8, 78, 304, 18, COL_DIM);
+        const uint16_t fillWidth = (uint16_t)(300U * (uint32_t)(*value - vmin) / (uint32_t)(vmax - vmin));
+        if(fillWidth > 0U) tft.fillRect(10, 80, fillWidth, 14, barColor);
+        drawFooter(footer);
+        Ev e = waitEvent();
+        if(e == EV_LONG) { settingsSave(); ledsUpdate(true); return; }
+        if(e == EV_CW) {
+            *value = ((uint16_t)*value + step > vmax) ? vmax : (uint8_t)(*value + step);
+            ledsUpdate(true);
+        } else if(e == EV_CCW) {
+            *value = (*value < (uint16_t)vmin + step) ? vmin : (uint8_t)(*value - step);
+            ledsUpdate(true);
+        }
     }
 }
-static void screenLedSpeed() {
-    for(;;) { char value[24]; snprintf(value,sizeof(value),"Speed: %u / 10",g_set.ledSpeed);
-        clearScreen("Effect speed"); tft.setTextDatum(TL_DATUM); tft.setTextColor(COL_FG,COL_BG); tft.drawString(value,8,42,2); drawFooter("Turn: speed  Hold: save/back");
-        Ev e=waitEvent(); if(e==EV_LONG){settingsSave();return;} if(e==EV_CW&&g_set.ledSpeed<10)++g_set.ledSpeed; else if(e==EV_CCW&&g_set.ledSpeed>1)--g_set.ledSpeed; ledsUpdate(true);
+
+/* Sous-menu de la couleur Personnalisee : R, V, B par pas de 5. */
+static void ledCustomLabel(int idx, char* out, size_t n) {
+    switch(idx) {
+    case 0: snprintf(out, n, "%s: %u", uiText("Reglage du Rouge"), g_set.ledR); break;
+    case 1: snprintf(out, n, "%s: %u", uiText("Reglage du Vert"), g_set.ledG); break;
+    default: snprintf(out, n, "%s: %u", uiText("Reglage du Bleu"), g_set.ledB); break;
     }
 }
+
+static void screenLedCustom() {
+    int sel = 0;
+    for(;;) {
+        sel = runList("Couleur personnalisee", ledCustomLabel, 3, sel, "Clic: regler   Appui long: retour");
+        if(sel < 0) return;
+        const char* foot = "Tourner: valeur (pas de 5)  Appui long: retour";
+        if(sel == 0) screenAdjust("Reglage du Rouge", "Reglage du Rouge", &g_set.ledR, 0, 255, 5, foot, TFT_RED);
+        else if(sel == 1) screenAdjust("Reglage du Vert", "Reglage du Vert", &g_set.ledG, 0, 255, 5, foot, TFT_GREEN);
+        else screenAdjust("Reglage du Bleu", "Reglage du Bleu", &g_set.ledB, 0, 255, 5, foot, TFT_BLUE);
+    }
+}
+
+/* Options Effet : Profil + Vitesse. */
+static void ledEffectMenuLabel(int idx, char* out, size_t n) {
+    if(idx == 0)
+        snprintf(out, n, "%s: %s", uiText("Profil"), g_language == UI_EN ? LED_EFFECT_EN[g_set.ledEffect] : LED_EFFECT_FR[g_set.ledEffect]);
+    else
+        snprintf(out, n, "%s: %u/10", uiText("Vitesse"), g_set.ledSpeed);
+}
+
+static void screenLedEffectOptions() {
+    int sel = 0;
+    for(;;) {
+        sel = runList("Options effet", ledEffectMenuLabel, 2, sel, "Clic: ouvrir   Appui long: retour");
+        if(sel < 0) return;
+        if(sel == 0) {
+            int choice = runList("Profil d'effet", ledEffectLabel, LED_EFFECT_COUNT, g_set.ledEffect,
+                                 "Tourner: choisir  Clic: valider  Appui long: retour");
+            if(choice >= 0) { g_set.ledEffect = (uint8_t)choice; ledsUpdate(true); settingsSave(); }
+        } else {
+            screenAdjust("Vitesse", "Vitesse", &g_set.ledSpeed, 1, 10, 1,
+                         "Tourner: vitesse  Appui long: retour", COL_SEL);
+        }
+    }
+}
+
+/* Menu principal : Couleur / Luminosite / Options Effet / Retour. */
+#define LED_MENU_COUNT 4
 static void ledOptionLabel(int idx, char* out, size_t n) {
     switch(idx) {
-    case 0: snprintf(out, n, "%s: %s", uiText("LED"), uiText(g_set.ledEnabled ? "Activees" : "Eteintes")); break;
-    case 1: snprintf(out, n, "%s: %s", uiText("Couleur"), g_language == UI_EN ? LED_COLOR_EN[g_set.ledColor] : LED_COLOR_FR[g_set.ledColor]); break;
-    case 2: snprintf(out, n, "%s: %u%%", uiText("Luminosite LED"), g_set.ledBrightness); break;
-    case 3: snprintf(out, n, "%s: %s", uiText("Effet"), g_language == UI_EN ? LED_EFFECT_EN[g_set.ledEffect] : LED_EFFECT_FR[g_set.ledEffect]); break;
-    case 4: snprintf(out,n,"Custom RGB: %u,%u,%u",g_set.ledR,g_set.ledG,g_set.ledB); break;
-    case 5: snprintf(out,n,"Effect speed: %u/10",g_set.ledSpeed); break;
+    case 0: snprintf(out, n, "%s: %s", uiText("Couleur"), g_language == UI_EN ? LED_COLOR_EN[g_set.ledColor] : LED_COLOR_FR[g_set.ledColor]); break;
+    case 1: snprintf(out, n, "%s: %u%%", uiText("Luminosite LED"), g_set.ledBrightness); break;
+    case 2: snprintf(out, n, "%s", uiText("Options effet")); break;
     default: snprintf(out, n, "%s", uiText("Retour")); break;
     }
 }
 
 static void screenLedOptions() {
-    enum { LED_MENU_COUNT = 7 };
     int sel = 0;
     for(;;) {
         sel = runList("Options LED", ledOptionLabel, LED_MENU_COUNT, sel,
                       "Clic: ouvrir / changer   Appui long: retour");
         if(sel < 0 || sel == LED_MENU_COUNT - 1) return;
         if(sel == 0) {
-            g_set.ledEnabled = g_set.ledEnabled ? 0 : 1;
-            ledsUpdate(true);
-            settingsSave();
+            int choice = runList("Couleur LED", ledColorLabel, LED_COLOR_COUNT, g_set.ledColor,
+                                 "Tourner: choisir  Clic: valider  Appui long: retour");
+            if(choice >= 0) {
+                g_set.ledColor = (uint8_t)choice;
+                ledsUpdate(true);
+                settingsSave();
+                if(choice == LED_COLOR_CUSTOM) screenLedCustom();
+            }
         } else if(sel == 1) {
-            int choice = runList("Couleur LED", ledColorLabel, 11, g_set.ledColor,
-                                 "Tourner: choisir  Clic: valider  Appui long: retour");
-            if(choice >= 0) { g_set.ledColor = (uint8_t)choice; ledsUpdate(true); settingsSave(); }
-        } else if(sel == 2) {
             screenLedBrightness();
-        } else if(sel == 3) {
-            int choice = runList("Effet LED", ledEffectLabel, 6, g_set.ledEffect,
-                                 "Tourner: choisir  Clic: valider  Appui long: retour");
-            if(choice >= 0) { g_set.ledEffect = (uint8_t)choice; ledsUpdate(true); settingsSave(); }
-        } else if(sel == 4) { screenLedCustomColor(); }
-        else if(sel == 5) { screenLedSpeed(); }
+        } else if(sel == 2) {
+            screenLedEffectOptions();
+        }
     }
 }
 
@@ -1377,7 +1508,9 @@ void setup() {
     digitalWrite(BOARD_IR_TX, LOW);
 
     pinMode(ENCODER_KEY, INPUT_PULLUP);
+    pinMode(BOARD_USER_KEY, INPUT_PULLUP);
     delay(50);
+    g_backIdle = digitalRead(BOARD_USER_KEY);
 
     settingsLoad();
     ledsInit();
