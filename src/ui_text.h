@@ -67,10 +67,20 @@ static const UiTranslation UI_TEXT[] = {
  {"possedez uniquement. Ne modifiez", "own only. Do not modify"},
  {"pas les etiquettes d'un magasin.", "store labels."},
  {"Piles retirees = tag inutilisable.", "Removing batteries makes the tag unusable."},
- {"Gestion des etiquettes", "Label management"}, {"Saisir le code-barres", "Enter barcode"},
+ {"Gestion des etiquettes", "Label management"},
  {"Envoyer une image BMP", "Send a BMP image"}, {"Creer un contenu", "Create content"},
  {"A propos", "About"}, {"Fonction pas encore disponible.", "Feature not available yet."},
- {"Luminosite ecran", "Screen brightness"}, {"Options LED", "LED options"}
+ {"Tourner: caractere  Clic: suivant  Appui long: retour", "Turn: character  Click: next  Hold: back"}, {"Luminosite ecran", "Screen brightness"}, {"Options LED", "LED options"},
+ {"Choisir un profil", "Select profile"}, {"Ajouter un profil", "Add profile"},
+ {"Renommer le profil", "Rename profile"}, {"Supprimer le profil", "Delete profile"},
+ {"Nom du profil", "Profile name"}, {"Renommer profil", "Rename profile"},
+ {"Supprimer profil", "Delete profile"}, {"Confirmer suppression", "Confirm deletion"},
+ {"Clic: supprimer", "Click: delete"}, {"Aucun profil enregistre.", "No saved profiles."},
+ {"Nombre maximum atteint.", "Maximum reached."}, {"5 profils maximum.", "5 profiles maximum."},
+ {"Suppression du profil actif.", "Delete the active profile."},
+ {"Clic pour confirmer.", "Click to confirm."}, {"Appui long pour annuler.", "Hold to cancel."},
+ {"Tourner: choisir  Clic: activer  Appui long: retour", "Turn: select  Click: activate  Hold: back"},
+ {"Appui long: annuler", "Hold: cancel"}
 };
 static inline const char* uiText(const char* text) {
     if(!text || g_language == UI_FR) return text;

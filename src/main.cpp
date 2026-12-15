@@ -7,7 +7,7 @@
  * USAGE : etiquettes que vous possedez legalement. Ne pas modifier des
  * etiquettes de magasin ni interferer avec l'infrastructure d'un tiers.
  *
- * Fonctions portees : saisie du code-barres, detection du profil d'etiquette,
+ * Fonctions portees : gestion de profils d'etiquettes, detection du modele,
  * envoi d'une image BMP (mono ou couleur accent rouge/jaune) depuis la carte SD.
  * Non portes : tags a segments, SmartTag Color 2.6, broadcast, NFC, Wi-Fi.
  *
@@ -61,6 +61,12 @@ static void applyScreenBrightness() {
 }
 
 static char g_barcode[18] = "A0000000000000000";
+static constexpr uint8_t MAX_LABEL_PROFILES = 5;
+static constexpr uint8_t PROFILE_NAME_LEN = 10;
+struct SavedLabelProfile { char name[PROFILE_NAME_LEN + 1]; char barcode[18]; };
+static SavedLabelProfile g_profiles[MAX_LABEL_PROFILES];
+static uint8_t g_profileCount = 0;
+static uint8_t g_activeProfile = 0;
 static bool g_hasTag = false;
 static TagTinkerTagProfile g_profile;
 static uint8_t g_plid[4];
@@ -236,8 +242,37 @@ static void settingsLoad() {
     if(g_set.encInvert > 1) g_set.encInvert = 0;
     if(g_set.rotation != 1 && g_set.rotation != 3) g_set.rotation = 3;
     if(g_set.brightness > 100) g_set.brightness = 100;
-    String bc = prefs.getString("bc", "");
-    if(bc.length() == 17) strncpy(g_barcode, bc.c_str(), 17);
+    /* Charge les profils nommes. Migration automatique de l'ancien code-barres unique. */
+    g_profileCount = 0;
+    for(uint8_t i = 0; i < MAX_LABEL_PROFILES; ++i) {
+        char bcKey[8], nameKey[8];
+        snprintf(bcKey, sizeof(bcKey), "p%ubc", (unsigned)i);
+        snprintf(nameKey, sizeof(nameKey), "p%unm", (unsigned)i);
+        String bc = prefs.getString(bcKey, "");
+        if(bc.length() != 17) break;
+        String nm = prefs.getString(nameKey, "");
+        strncpy(g_profiles[i].barcode, bc.c_str(), 17);
+        g_profiles[i].barcode[17] = '\0';
+        if(nm.length() == 0) nm = String("LABEL ") + String(i + 1);
+        strncpy(g_profiles[i].name, nm.c_str(), PROFILE_NAME_LEN);
+        g_profiles[i].name[PROFILE_NAME_LEN] = '\0';
+        ++g_profileCount;
+    }
+    if(g_profileCount == 0) {
+        String legacy = prefs.getString("bc", "");
+        if(legacy.length() == 17) {
+            strncpy(g_profiles[0].barcode, legacy.c_str(), 17);
+            g_profiles[0].barcode[17] = '\0';
+            strcpy(g_profiles[0].name, "LABEL 1");
+            g_profileCount = 1;
+            prefs.putString("p0bc", g_profiles[0].barcode);
+            prefs.putString("p0nm", g_profiles[0].name);
+            prefs.putUChar("pcount", 1);
+        }
+    }
+    g_activeProfile = prefs.getUChar("pact", 0);
+    if(g_profileCount == 0 || g_activeProfile >= g_profileCount) g_activeProfile = 0;
+    if(g_profileCount) strncpy(g_barcode, g_profiles[g_activeProfile].barcode, sizeof(g_barcode));
     g_barcode[17] = '\0';
 }
 
@@ -248,6 +283,26 @@ static void settingsSave() {
     prefs.putUChar("rot", g_set.rotation);
     prefs.putUChar("bri", g_set.brightness);
     prefs.putUChar("lang", (uint8_t)g_language);
+}
+
+static void profilesSave() {
+    prefs.putUChar("pcount", g_profileCount);
+    prefs.putUChar("pact", g_activeProfile);
+    for(uint8_t i = 0; i < MAX_LABEL_PROFILES; ++i) {
+        char bcKey[8], nameKey[8];
+        snprintf(bcKey, sizeof(bcKey), "p%ubc", (unsigned)i);
+        snprintf(nameKey, sizeof(nameKey), "p%unm", (unsigned)i);
+        if(i < g_profileCount) {
+            prefs.putString(bcKey, g_profiles[i].barcode);
+            prefs.putString(nameKey, g_profiles[i].name);
+        } else {
+            prefs.remove(bcKey);
+            prefs.remove(nameKey);
+        }
+    }
+    /* Maintient la cle historique pour compatibilite avec les anciennes versions. */
+    if(g_profileCount) prefs.putString("bc", g_profiles[g_activeProfile].barcode);
+    else prefs.remove("bc");
 }
 
 /* ------------------------------------------------------------------------ */
@@ -561,9 +616,9 @@ static const char* colorName(TagTinkerTagColor c) {
 }
 
 /* Editeur de code-barres : 1 lettre + 16 chiffres. */
-static bool editBarcode() {
+static bool editBarcode(char* target) {
     char buf[18];
-    strncpy(buf, g_barcode, 17);
+    strncpy(buf, target, 17);
     buf[17] = '\0';
     /* garantit un format valide pour l'edition */
     if(buf[0] < 'A' || buf[0] > 'Z') buf[0] = 'A';
@@ -604,9 +659,8 @@ static bool editBarcode() {
             if(cur < 17) {
                 cur++;
             } else {
-                strncpy(g_barcode, buf, 17);
-                g_barcode[17] = '\0';
-                prefs.putString("bc", g_barcode);
+                strncpy(target, buf, 17);
+                target[17] = '\0';
                 return true;
             }
         } else if(e == EV_LONG) {
@@ -616,8 +670,7 @@ static bool editBarcode() {
     }
 }
 
-static void screenBarcode() {
-    if(!editBarcode()) return;
+static void showCurrentLabelInfo() {
     updateTagFromBarcode();
     if(!g_hasTag) {
         showMessage("Code-barres", COL_ERR, "Code-barres invalide.");
@@ -633,17 +686,178 @@ static void screenBarcode() {
     }
     char l1[48], l2[48], l3[48];
     snprintf(l1, sizeof(l1), "%s", g_profile.model_name ? g_profile.model_name : "?");
-    if(g_profile.width && g_profile.height)
+    if(g_profile.width && g_profile.height) {
         if(g_language == UI_EN) snprintf(l2, sizeof(l2), "Display: %ux%u px", (unsigned)g_profile.width, (unsigned)g_profile.height);
-    else snprintf(l2, sizeof(l2), "Ecran: %ux%u px", (unsigned)g_profile.width, (unsigned)g_profile.height);
-    else
-        snprintf(l2, sizeof(l2), "Ecran a segments");
+        else snprintf(l2, sizeof(l2), "Ecran: %ux%u px", (unsigned)g_profile.width, (unsigned)g_profile.height);
+    } else snprintf(l2, sizeof(l2), "Ecran a segments");
     snprintf(l3, sizeof(l3), "%s: %s", g_language == UI_EN ? "Colors" : "Couleurs", uiText(colorName(g_profile.color)));
     const char* why = NULL;
-    if(!profileSendable(g_profile, &why)) {
-        showMessage("Etiquette detectee", COL_WARN, l1, l2, l3, why);
+    if(!profileSendable(g_profile, &why)) showMessage("Etiquette detectee", COL_WARN, l1, l2, l3, why);
+    else showMessage("Etiquette detectee", COL_OK, l1, l2, l3, "Pret pour l'envoi d'image.");
+}
+
+static bool editProfileName(char* target) {
+    static const char chars[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_";
+    char buf[PROFILE_NAME_LEN + 1];
+    strncpy(buf, target, PROFILE_NAME_LEN);
+    buf[PROFILE_NAME_LEN] = '\0';
+    for(uint8_t i = 0; i < PROFILE_NAME_LEN; ++i) {
+        if(buf[i] == '\0' || !strchr(chars, buf[i])) buf[i] = ' ';
+    }
+    int cur = 0;
+    for(;;) {
+        clearScreen("Nom du profil");
+        tft.setTextDatum(TL_DATUM);
+        for(uint8_t i = 0; i < PROFILE_NAME_LEN; ++i) {
+            int x = 8 + i * 30;
+            char ch[2] = {buf[i], 0};
+            if(cur == i) {
+                tft.fillRect(x - 2, 54, 28, 34, COL_SEL);
+                tft.setTextColor(COL_FG, COL_SEL);
+            } else tft.setTextColor(COL_FG, COL_BG);
+            tft.drawString(ch, x, 58, 4);
+        }
+        if(cur == PROFILE_NAME_LEN) tft.fillRect(100, 105, 120, 25, COL_OK);
+        else tft.drawRect(100, 105, 120, 25, COL_DIM);
+        tft.setTextDatum(MC_DATUM);
+        tft.setTextColor(cur == PROFILE_NAME_LEN ? COL_BG : COL_FG, cur == PROFILE_NAME_LEN ? COL_OK : COL_BG);
+        tft.drawString(uiText("VALIDER"), 160, 117, 2);
+        drawFooter("Tourner: caractere  Clic: suivant  Appui long: retour");
+        Ev e = waitEvent();
+        if(e == EV_CW || e == EV_CCW) {
+            int d = (e == EV_CW) ? 1 : -1;
+            if(cur < PROFILE_NAME_LEN) {
+                const char* at = strchr(chars, buf[cur]);
+                int pos = at ? (int)(at - chars) : 0;
+                const int count = (int)sizeof(chars) - 1;
+                buf[cur] = chars[(pos + d + count) % count];
+            }
+        } else if(e == EV_CLICK) {
+            if(cur < PROFILE_NAME_LEN) ++cur;
+            else {
+                int last = PROFILE_NAME_LEN - 1;
+                while(last > 0 && buf[last] == ' ') --last;
+                buf[last + 1] = '\0';
+                if(buf[0] == '\0') strcpy(buf, "LABEL");
+                strncpy(target, buf, PROFILE_NAME_LEN);
+                target[PROFILE_NAME_LEN] = '\0';
+                return true;
+            }
+        } else if(e == EV_LONG) {
+            if(cur == 0) return false;
+            --cur;
+        }
+    }
+}
+
+static void profileListLabel(int idx, char* out, size_t n) {
+    if(idx < g_profileCount) {
+        snprintf(out, n, "%c %s", idx == g_activeProfile ? '*' : ' ', g_profiles[idx].name);
+    } else snprintf(out, n, "%s", uiText("Retour"));
+}
+
+static void selectLabelProfile() {
+    if(!g_profileCount) {
+        showMessage("Gestion des etiquettes", COL_WARN, "Aucun profil enregistre.");
+        return;
+    }
+    int sel = runList("Choisir un profil", profileListLabel, g_profileCount + 1, g_activeProfile,
+                      "Tourner: choisir  Clic: activer  Appui long: retour");
+    if(sel < 0 || sel >= g_profileCount) return;
+    g_activeProfile = (uint8_t)sel;
+    strncpy(g_barcode, g_profiles[sel].barcode, sizeof(g_barcode));
+    g_barcode[17] = '\0';
+    profilesSave();
+    showCurrentLabelInfo();
+}
+
+static void addLabelProfile() {
+    if(g_profileCount >= MAX_LABEL_PROFILES) {
+        showMessage("Ajouter un profil", COL_WARN, "Nombre maximum atteint.", "5 profils maximum.");
+        return;
+    }
+    SavedLabelProfile item = {};
+    strcpy(item.barcode, "A0000000000000000");
+    if(!editBarcode(item.barcode)) return;
+    if(!tagtinker_is_barcode_valid(item.barcode)) {
+        showMessage("Code-barres", COL_ERR, "Code-barres invalide.");
+        return;
+    }
+    snprintf(item.name, sizeof(item.name), "LABEL %u", (unsigned)(g_profileCount + 1));
+    if(!editProfileName(item.name)) return;
+    g_profiles[g_profileCount] = item;
+    g_activeProfile = g_profileCount;
+    ++g_profileCount;
+    strncpy(g_barcode, item.barcode, sizeof(g_barcode));
+    g_barcode[17] = '\0';
+    profilesSave();
+    showCurrentLabelInfo();
+}
+
+static void renameActiveProfile() {
+    if(!g_profileCount) {
+        showMessage("Renommer profil", COL_WARN, "Aucun profil enregistre.");
+        return;
+    }
+    if(editProfileName(g_profiles[g_activeProfile].name)) profilesSave();
+}
+
+static void deleteActiveProfile() {
+    if(!g_profileCount) {
+        showMessage("Supprimer profil", COL_WARN, "Aucun profil enregistre.");
+        return;
+    }
+    clearScreen("Confirmer suppression");
+    tft.setTextDatum(MC_DATUM);
+    tft.setTextColor(COL_WARN, COL_BG);
+    tft.drawString(g_profiles[g_activeProfile].name, 160, 62, 2);
+    tft.setTextColor(COL_FG, COL_BG);
+    tft.drawString(uiText("Clic: supprimer"), 160, 92, 2);
+    drawFooter("Appui long: annuler");
+    for(;;) {
+        Ev e = waitEvent();
+        if(e == EV_LONG) return;
+        if(e == EV_CLICK) break;
+    }
+    for(uint8_t i = g_activeProfile; i + 1 < g_profileCount; ++i) g_profiles[i] = g_profiles[i + 1];
+    --g_profileCount;
+    if(g_profileCount == 0) {
+        g_activeProfile = 0;
+        strcpy(g_barcode, "A0000000000000000");
+        g_hasTag = false;
+        memset(&g_profile, 0, sizeof(g_profile));
     } else {
-        showMessage("Etiquette detectee", COL_OK, l1, l2, l3, "Pret pour l'envoi d'image.");
+        if(g_activeProfile >= g_profileCount) g_activeProfile = g_profileCount - 1;
+        strncpy(g_barcode, g_profiles[g_activeProfile].barcode, sizeof(g_barcode));
+        g_barcode[17] = '\0';
+        updateTagFromBarcode();
+    }
+    profilesSave();
+}
+
+#define LABEL_MGMT_COUNT 5
+static void labelManagementLabel(int idx, char* out, size_t n) {
+    switch(idx) {
+    case 0: snprintf(out, n, "%s", uiText("Choisir un profil")); break;
+    case 1: snprintf(out, n, "%s", uiText("Ajouter un profil")); break;
+    case 2: snprintf(out, n, "%s", uiText("Renommer le profil")); break;
+    case 3: snprintf(out, n, "%s", uiText("Supprimer le profil")); break;
+    default: snprintf(out, n, "%s", uiText("Retour")); break;
+    }
+}
+
+static void screenLabelManagement() {
+    int sel = 0;
+    for(;;) {
+        sel = runList("Gestion des etiquettes", labelManagementLabel, LABEL_MGMT_COUNT, sel,
+                      "Tourner: choisir  Clic: valider  Appui long: retour");
+        if(sel < 0 || sel == LABEL_MGMT_COUNT - 1) return;
+        switch(sel) {
+        case 0: selectLabelProfile(); break;
+        case 1: addLabelProfile(); break;
+        case 2: renameActiveProfile(); break;
+        case 3: deleteActiveProfile(); break;
+        }
     }
 }
 
@@ -933,8 +1147,8 @@ void setup() {
     applyScreenBrightness();
 
     updateTagFromBarcode();
-    /* Au premier demarrage le code par defaut n'est pas une vraie etiquette */
-    if(prefs.getString("bc", "").length() != 17) g_hasTag = false;
+    /* Aucun profil enregistre : aucune etiquette active. */
+    if(g_profileCount == 0) g_hasTag = false;
 
     screenWarning();
 }
@@ -944,7 +1158,7 @@ void loop() {
     sel = runList("TagTinker - T-Embed CC1101", mainLabel, MAIN_COUNT, sel,
                   "Tourner: choisir  Clic: valider  Appui long: retour");
     switch(sel) {
-    case 0: screenBarcode(); break;
+    case 0: screenLabelManagement(); break;
     case 1: screenSend(); break;
     case 2: showMessage("Creer un contenu", COL_WARN, "Fonction pas encore disponible."); break;
     case 3: screenSettings(); break;

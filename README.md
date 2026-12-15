@@ -32,8 +32,9 @@ Alternative locale : installez PlatformIO puis `pio run` ; le binaire est
 2. Copiez le BMP dans `/tagtinker/dropped/` sur la carte SD (FAT32, SanDisk ≤ 32 Go conseillé
    par LilyGo ; le dossier est créé au premier accès).
 3. Sur le T-Embed :
-   - **Saisir le code-barres** (1 lettre + 16 chiffres imprimés sur l'étiquette). Le modèle et
-     la taille sont détectés.
+   - **Gestion des étiquettes** : enregistrer jusqu'à 5 profils, choisir le profil actif,
+     ajouter un code-barres (1 lettre + 16 chiffres), renommer ou supprimer un profil.
+     Le profil actif et les autres profils sont conservés en mémoire NVS.
    - **Envoyer une image BMP** → choisissez le fichier → page (0-7) → clic pour envoyer.
    - Placez la LED IR **tout près** de la fenêtre IR de l'étiquette. Le bouton annule l'envoi.
 
@@ -43,7 +44,7 @@ Commandes : **tourner** = choisir / changer une valeur, **clic** = valider, **ap
 
 | Porté | Non porté |
 |---|---|
-| Saisie du code-barres, profils d'étiquettes (table d'origine) | Étiquettes à segments (pas d'image) |
+| Gestion de 5 profils nommés, détection des étiquettes (table d'origine) | Étiquettes à segments (pas d'image) |
 | Envoi BMP mono et couleur d'accent rouge/jaune (BMP 1 bit ou 2 plans) | SmartTag Color 2.6 (type 1626) |
 | Compression auto / brute / RLE, répétition des trames | Broadcast (agit sur toutes les étiquettes à portée) |
 | Redimensionnement automatique de l'image vers la taille du tag | Rendu de texte, scan NFC, plugins Wi-Fi |
