@@ -9,7 +9,7 @@ nor the pins, nor the SD card lives in files without `#include <Arduino.h>` and 
 | Layer | Files | Role | Tested on PC |
 |---|---|---|---|
 | Protocol | `tagtinker_proto.*` | ESL frames, RLE/raw encoding, CRC (original code) | yes |
-| Pure logic | `settings_model`, `profile_list`, `config_file`, `font`, `png_header`, `file_names`, `bmp_format`, `pixel_planes.h`, `keyboard_layout`, `led_math.h`, `battery_calc`, `i18n`, `secret_codes` | rules, validation, calculations | yes |
+| Pure logic | `settings_model`, `profile_list`, `config_file`, `font`, `png_header`, `file_names`, `bmp_format`, `pixel_planes.h`, `keyboard_layout`, `led_math.h`, `battery_calc`, `i18n`, `secret_codes`, `qr_code` | rules, validation, calculations | yes |
 | Hardware | `board`, `display`, `input`, `leds`, `battery`, `sdcard`, `nvs_store`, `ir_tx`, `bmp_loader` | pins, screen, I2C, SD, RMT | dry compile |
 | Services | `settings_store`, `profiles`, `config_store`, `dev_mode`, `tx_engine`, `services` | NVS persistence, send engine, background tasks | dry compile |
 | Interface | `ui`, `keyboard`, `screens_*` | reusable widgets and screens | dry compile |
@@ -44,6 +44,15 @@ engine (`text.*`) does not change. Beware: a BDF can declare a code without draw
 **Drawing text**: always `drawText(font, text, x, y, fg, bg, scale, alignment, maxWidth)` (`text.h`),
 never `tft.drawString`. `y` is the top edge; the background is opaque; `maxWidth` truncates instead of
 overflowing. The scale is an integer (16x32 = 8x16 at scale 2).
+
+**A generated image (QR code)**: `qr_code.*` (pure logic) wraps the vendored `lib/qrcodegen`:
+`qrEncode()` picks the version, the error correction and the largest integer scale for the Tag,
+`qrDraw()` writes the code, centered, into a 1-bit plane (bit 1 = black, like a BMP pixel). The
+plane goes to `txPrepareBuffer()` (`tx_engine`), which encodes it for the current Tag exactly like
+a BMP read from the SD card: any future generated image (Tarot…) uses the same path. The screens
+are in `screens_create.cpp`; the send steps they share with `screens_send.cpp` are declared in
+`screens.h` (`sendCheckTag`, `sendPickPage`, `sendConfirm`, `sendImage`). Verify a change to the
+code with `bash tools/host_tests/run.sh` and, with OpenCV installed, `python3 tools/qr_check.py`.
 
 **Dev Mode and hidden codes**: `secret_codes.*` (pure logic: a special barcode, stored as an FNV-1a 64
 hash and not in clear, triggers an action instead of creating a profile; extensible table, row
@@ -92,6 +101,8 @@ play.
   payload is encoded.
 - File list: allocated only during the send screen (`fileListScan` / `fileListFree`).
 - IR buffer: sized on `TAGTINKER_MAX_FRAME_SIZE`.
+- QR code: about 3 KB of stack at the peak of `qrEncode()` (with the `QrCode` object of the screen), one plane (4.7 KB for 296×128) allocated
+  to send it and freed right after the payload is encoded.
 - Fonts: 5.3 KB of flash (2 sizes × 191 glyphs), a 1 KB buffer (RAM) to draw an enlarged glyph. PNG
   decoder (~50 KB) allocated only while an image is displayed.
 

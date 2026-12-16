@@ -40,6 +40,10 @@ liegt unter `.pio/build/t-embed-cc1101/TagTinker-T-Embed-V<Version>.bin`. Siehe 
      hinzufügen (1 Buchstabe + 16 Ziffern), ein Profil umbenennen oder löschen. Die Profile bleiben
      im NVS-Speicher erhalten.
    - **BMP-Bild senden** → Datei wählen → Seite (0-7) → Klick zum Senden.
+   - **Inhalt erstellen → QR-Code**: Text oder Link mit der Tastatur eingeben (bis zu 100 Zeichen;
+     die Taste unten rechts wechselt zwischen Groß- und Kleinbuchstaben), Vorschau prüfen, Seite
+     wählen und senden. Der Code wird so groß wie möglich gezeichnet, mit mindestens 2 Pixeln pro
+     Modul. Ein zu langer Text für den Tag wird abgelehnt.
    - **Einstellungen → LED-Optionen**:
      - *Farbe*: 9 Farben + „Eigene“ (Rot/Grün/Blau in 5er-Schritten). **Live-Vorschau**: Die LEDs
        wechseln beim Blättern durch die Liste; langer Druck = abbrechen und wiederherstellen.

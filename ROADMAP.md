@@ -2,7 +2,7 @@
 
 Base: port by [flyzen111](https://github.com/flyzen111-rgb/TAGTIKER-FOR-T-EMBED) of
 [i12bp8/TagTinker](https://github.com/i12bp8/TagTinker) (Flipper Zero, **GPL-3.0**).
-Hardware target: LilyGo T-Embed CC1101 (ESP32-S3, 16 MB flash, PSRAM). Current version: **1.6.1**.
+Hardware target: LilyGo T-Embed CC1101 (ESP32-S3, 16 MB flash, PSRAM). Current version: **1.7.0**.
 
 Legend: ✅ done · 🔲 to do · ⚠️ risk or point to check · Size: **S** (a few hours), **M** (a few evenings), **L** (several weeks)
 
@@ -25,6 +25,8 @@ Legend: ✅ done · 🔲 to do · ⚠️ risk or point to check · Size: **S** (
 - ✅ V1.5: code restructured into modules, PC tests, battery badge, single version
 - ✅ V1.5.1: live LED preview, LED animation while sending (adjustable color), yellow charging bolt, pinned libraries
 - ✅ V1.5.2: LED animation fixed (RMT memory conflict with IR), centered bolt, automatic `/tagtinkerconfig.conf` file (created, read at startup, updated)
+- ✅ V1.6 / V1.6.1: six languages with a pixel font, "Tag" wording, hidden Dev Mode, English comments
+- ✅ V1.7: QR codes generated on the device (Create content), images can be sent from memory
 
 ---
 
@@ -35,14 +37,14 @@ Legend: ✅ done · 🔲 to do · ⚠️ risk or point to check · Size: **S** (
 | Technical cleanup (single version, i18n by identifiers, CI) | M | — | ✅ done (V1.5) |
 | Battery display | S | — | ✅ done (V1.5), to validate |
 | New languages | M to L | i18n by identifiers, **font choice** | medium (accents, Cyrillic) |
-| QR code generator | M | in-memory pixel source | medium |
+| QR code generator | M | in-memory pixel source | ✅ done (V1.7), to validate |
+| Pixel art interface | L, ongoing | maintainer's Aseprite files | low, but long |
 | USB mode (SD card) | M | — | medium |
 | Protected webuser + BMP converter | L | Wi-Fi, file storage | medium to high |
-| Secret Tarot | S to M | in-memory pixel source, prepared images | low |
-| Android app / BLE | L | stable "send a barcode" command | high |
-| Graphical interface | L, ongoing | font choice | low, but long |
+| Secret Tarot | S to M | in-memory pixel source (✅ V1.7), prepared images | low |
+| Phone / BLE | L | stable "send a barcode" command | high |
 
-Proposed order: 1.5 → 1.6 → 1.7 → 1.8 → 1.9 → 2.0. It can change, see the open questions at the end.
+Order: 1.5 → 1.6 → 1.7 (QR) → 1.8 (pixel art interface) → 1.9 (USB mode, webuser) → 2.0 (Tarot) → 2.1 (phone). The interface comes before the rest so that everything is built in it. It can change, see the open questions at the end.
 
 ---
 
@@ -85,13 +87,23 @@ Goal: do not pile new features on fragile points.
 - ✅ README in the 6 languages, changelog / `docs/` / roadmap in English
 - ✅ Validated on the device: "Tag" wording, Dev Mode, comments
 
-### V1.7 — Create content: QR code
-- 🔲 **In-memory pixel source**: today sending reads a BMP from the SD card; it must be possible to send a generated buffer (prerequisite of QR and Tarot) — M
-- 🔲 **QR generator** (lightweight library such as `QRCode`, MIT license): text or link, scaled to the resolution of the Tag of the chosen profile — M
-- 🔲 Text entry: with the wheel keyboard for short texts. ⚠️ A long link is tedious to type; comfortable entry will come with the webuser (V1.8) or the phone (V2.0)
-- 🔲 Check capacity: Tag size and QR version (a 152×152 px Tag limits the length of the link)
+### V1.7 — Create content: QR code ✅ (delivered, to validate on the device)
+- ✅ **In-memory image source** (`txPrepareBuffer`): a generated image is encoded and sent like a BMP (prerequisite of the Tarot)
+- ✅ **QR generator**: vendored qrcodegen (MIT, unmodified), text or link up to 100 characters, error correction Medium or Low (whichever gives the larger scale), drawn centered at the largest whole-pixel scale (at least 2 px per module). Decoding checked with OpenCV (`tools/qr_check.py`)
+- ✅ **Text editor** on the wheel keyboard: case key (links are case sensitive), counter, long texts scroll
+- ✅ **Preview** of the code on the T-Embed screen, then the usual send steps (page, confirmation, LED animation)
+- 🔲 **To validate on the device**: the case key, the preview, sending a QR to a real Tag and **reading it with a phone camera**. The 2 px minimum per module is an estimate: raise `kQrMinScale` if phones fail on small Tags
+- ⚠️ A long link stays tedious to type with the wheel: comfortable entry will come with the webuser (V1.9) or the phone (V2.1)
 
-### V1.8 — USB mode and webuser
+### V1.8 — Pixel art interface (guided by the maintainer's mockups)
+- 🔲 **Inputs needed**: Aseprite source files (frames, icons, sprites), sprite sizes, which animations, where the controls help goes (not in the mockup yet)
+- 🔲 **Rendering engine**: integer scale, nine-slice frames, sprites exported from Aseprite sheets by a script, partial redraws to animate, buffers in PSRAM
+- 🔲 **PC simulator** that renders a screen to PNG, to compare it with the mockup without the device
+- 🔲 **Screens migrated one by one**, main menu first. Buttons that grow with the text (translations are longer: "Tag management" is shorter than "Gestion des tags"), list scroll bar, final battery badge
+- ✅ Font validated: Spleen 8x16 / 6x12 (a Flipper-like font can be added later with the same engine)
+- 🔲 Avoid a large library (LVGL): memory cost and complexity out of proportion for this project
+
+### V1.9 — USB mode and webuser
 **USB mode (SD card)** — M
 - 🔲 "USB mode" screen: the PC sees the SD card (mass storage through the native USB of the ESP32-S3)
 - ⚠️ The SD card shares the SPI bus with the screen, and the firmware must not write to it while the PC has it mounted: unmount on the firmware side before enabling the mode, remount on exit. Check the USB options of `platformio.ini` (CDC, flashing over USB)
@@ -104,26 +116,20 @@ Goal: do not pile new features on fragile points.
 - ⚠️ Stop the Wi-Fi server during IR transmission so as not to disturb the timings
 - ⚠️ A password over plain HTTP protects against a neighbor, not against someone listening on the local network. Acceptable here because the network is ephemeral and local; to document
 
-### V1.9 — Secret Tarot
+### V2.0 — Secret Tarot
 - 🔲 "Konami" sequence with the wheel in the main menu (e.g. 6 clicks left, 6 right, 6 left), with a state machine and reset on timeout or another action — S
 - 🔲 Hidden "Tarot" menu: random draw (hardware generator `esp_random()`), **no immediate repeat** (draw from a deck that is exhausted then reshuffled) — S
-- 🔲 Images pre-stored in flash (dedicated partition), prepared by a Python script from an image folder, one version per Tag type — M
+- 🔲 Images pre-stored in flash (dedicated partition), prepared by a Python script from an image folder, one version per Tag type; sent through the in-memory source of V1.7 — M
 - 🔲 Decision to make: 22 major arcana deck or free deck?
 - 🔲 The hidden-barcode mechanism of V1.6.1 can unlock it
 
-### V2.0 — Phone and interface
-**App / BLE** — L
-- 🔲 BLE service on the T-Embed (NimBLE library): receive a 17-character barcode, validate it with the same function as the firmware, select the profile
+### V2.1 — Phone (BLE)
+- 🔲 BLE service on the T-Embed (NimBLE library): receive a 17-character barcode, validate it with the same function as the firmware, select the profile — L
 - 🔲 On the phone side, two ways to compare:
   - **A. Web page (PWA) hosted over HTTPS** (GitHub Pages) with Web Bluetooth and barcode reading through the camera: no APK to maintain, works in Chrome on Android. ⚠️ The camera requires HTTPS, so it is impossible from the page served by the T-Embed over Wi-Fi (HTTP)
   - **B. Native Android app**: more comfortable (scan, history), but a higher maintenance cost (signing, Android updates)
 - ⚠️ Pairing / security: only accept commands from a paired phone
-
-**Graphical interface** — ongoing
-- 🔲 Pixel art interface inspired by the Flipper Zero, designed in Aseprite: nine-slice frames, animated sprites, integer scale
-- 🔲 Display buffer (TFT_eSPI sprites, the board has PSRAM) to remove flicker from full redraws
-- 🔲 Icons in the main menu, color theme, header with battery, list scroll bar
-- 🔲 Avoid a large library (LVGL): memory cost and complexity out of proportion for this project
+- 🔲 The phone could also send the text of a QR code, which is easier than typing it with the wheel
 
 ---
 
@@ -133,7 +139,7 @@ Goal: do not pile new features on fragile points.
 - Decide the font for the pixel art interface (Flipper-like style, Latin-1 accents)
 
 ## 5. Open questions
-1. **Order**: should the pixel art interface come **before** the QR code, USB mode and Tarot? (Recommended: yes, everything else is displayed in it.)
+1. **Pixel art interface (V1.8)**: Aseprite source files, sprite sizes, which animations, where the controls help goes.
 2. **Tarot**: which image format (PNG/JPG, which size)? A deck of 22?
 3. **Webuser**: entering the QR URL and sending images, or also a profile management tool?
 4. **Phone**: start with the PWA (way A) to validate quickly, or go straight to the native app?

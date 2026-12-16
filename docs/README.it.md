@@ -37,6 +37,10 @@ Alternativa locale: installa PlatformIO ed esegui `pio run -e t-embed-cc1101`; i
      barre (1 lettera + 16 cifre), rinominare o eliminare un profilo. I profili restano nella
      memoria NVS.
    - **Invia immagine BMP** → scegli il file → pagina (0-7) → clic per inviare.
+   - **Crea contenuto → QR code**: scrivi un testo o un link con la tastiera (fino a 100 caratteri;
+     il tasto in basso a destra alterna maiuscole e minuscole), controlla l'anteprima, scegli la
+     pagina e invia. Il codice è disegnato il più grande possibile per il tag, con almeno 2 pixel
+     per modulo. Un testo troppo lungo per il tag viene rifiutato.
    - **Impostazioni → Opzioni LED**:
      - *Colore*: 9 colori + «Personalizzato» (Rosso/Verde/Blu a passi di 5). **Anteprima dal
        vivo**: i LED cambiano mentre scorri l'elenco; pressione lunga = annulla e ripristina.

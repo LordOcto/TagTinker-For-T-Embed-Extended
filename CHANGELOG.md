@@ -1,5 +1,35 @@
 # Changelog
 
+## V1.7.0 — QR codes (Create content)
+
+**New**
+- **Create content → QR code**: type a text or a link (up to 100 characters), check the preview on
+  the screen, then pick the page and send it like any image (confirmation, LED animation, cancel
+  button). The code is drawn centered, at the largest whole-pixel scale that fits the Tag (at least
+  2 pixels per module), with the standard 4-module quiet zone. Medium or Low error correction,
+  whichever gives the larger scale. A text too long for the Tag is refused with a message.
+- **Case key** on the keyboard (bottom right, shows `ABC` / `abc`): lower case is needed for links.
+  The editor shows a counter for long texts and scrolls to keep the end visible. The profile name
+  editor uses the same code and is otherwise unchanged. The `$` key was replaced by the case key.
+- README introduction and credits rewritten, every paragraph in English then French.
+
+**Technical**
+- **Images from memory**: `txPrepareBuffer()` encodes a generated image like a BMP, so that other
+  features (the Tarot) can send images that are not on the SD card. The BMP path and the new one
+  share the same encoding function (`encodePlanes`).
+- The send steps (check the Tag, page, confirmation, transmission with LED animation, result) are
+  functions shared by *Send a BMP image* and *Create content*.
+- **qrcodegen** (Project Nayuki, MIT) vendored unmodified in `lib/qrcodegen`
+  (`lib/qrcodegen/VENDORED.md`). `qr_code.*` is pure logic tested on PC.
+- PC tests: 75,000+ checks, including the QR structure (finder patterns, margins, centering, no
+  overflow for 7 Tag sizes × 100 text lengths), the case key and the text window.
+- `tools/qr_check.py` (not in CI, needs OpenCV): decodes the generated codes with an independent
+  reader for 4 Tag sizes and 5 texts, including a 100-character text. All decode.
+- Stack: encoding a QR code takes about 3 KB of stack at its peak, including the code object (the loop task has 8 KB).
+
+**To validate on the device**: the keyboard case key, the preview, sending a QR to a real Tag and,
+above all, **reading it with a phone camera**. The minimum of 2 pixels per module is an estimate.
+
 ## V1.6.1 — "Tag" wording, Dev Mode, English comments
 
 **Wording**: the term "Tag" replaces label / étiquette / etiqueta / etichetta / Etikett in all six

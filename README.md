@@ -19,6 +19,8 @@ sur PC.
   sending, send cancellation.
   Jusqu'à 5 profils de tags avec saisie du code-barres (clavier AZERTY ou QWERTY), envoi de BMP
   mono et rouge/jaune, annulation de l'envoi.
+- QR codes generated on the device from a text or a link, sent to the Tag.
+  Codes QR générés sur l'appareil à partir d'un texte ou d'un lien, envoyés au tag.
 - RGB LED effects with live preview, and an LED animation while an image is sent.
   Effets LED RVB avec aperçu en direct, et une animation LED pendant l'envoi d'une image.
 - Battery and charging badge in the header.
@@ -69,6 +71,10 @@ Local alternative: install PlatformIO then `pio run -e t-embed-cc1101`; the bina
    - **Tag management**: store up to 5 profiles, choose the active profile, add a barcode
      (1 letter + 16 digits), rename or delete a profile. Profiles are kept in NVS memory.
    - **Send a BMP image** → choose the file → page (0-7) → click to send.
+   - **Create content → QR code**: type a text or a link on the keyboard (up to 100 characters;
+     the case key at the bottom right switches between capitals and lower case), check the
+     preview, choose the page and send. The code is drawn as large as the Tag allows, with at
+     least 2 pixels per module. A text too long for the Tag is refused.
    - **Settings → LED options**:
      - *Color*: 9 colors + "Custom" (Red/Green/Blue in steps of 5). **Live preview**: the LEDs
        change while you scroll the list; long press = cancel and restore.
