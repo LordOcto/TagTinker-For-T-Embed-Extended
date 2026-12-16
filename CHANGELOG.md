@@ -1,5 +1,40 @@
 # Changelog
 
+## V1.7.1 — Saved QR codes, choose the Tag when sending
+
+**Fixed**
+- **QR code colours**: on the Tag the code came out white on a black background (it still scanned).
+  The plane polarity was wrong: on a real Tag bit 1 is paper. `qrDraw()` now fills the whole plane
+  with paper, margins included, and draws the modules in ink. Found on a real Tag by the maintainer.
+
+**New**
+- **Choose the Tag when sending**, for a BMP image and for a QR code: a list of the saved Tags (name
+  and display size) with the current one highlighted. The choice becomes the current Tag. With a
+  single Tag the step is skipped. No need to select the Tag in *Tag management* beforehand.
+- **Saved QR codes**: *Create content → QR code* opens a list: new code, demo, and up to 8 saved
+  codes (NVS, text only). Click on the preview opens the actions: send, save, edit the text, delete.
+  Saving an edited saved code replaces it; the same text is never stored twice.
+- **Demo QR code**: a built-in entry that points to the project page on GitHub.
+- A QR code is encoded for the Tag chosen at send time: a code too long for a small Tag is refused
+  for that Tag only. The preview uses the current Tag (128 px if there is none).
+
+**Technical**
+- `sendPickTag()` is shared by both send flows. `qr_list.*` (pure logic, PC-tested) and `qr_store.*`
+  (NVS access) are new.
+- `.vscode/extensions.json` is committed as the PlatformIO extension writes it, which ends the
+  pending change it left in Git after every session.
+- `tools/qr_check.py` tries two detectors and two borders: OpenCV's classic detector alone missed a
+  clean code (the demo at 400x300). All 20 codes decode.
+- PC tests: 76,800+ checks.
+
+**To validate on the device**: the colours of a QR code on the Tag (black on white), the Tag list at
+send time, saving, editing and deleting codes, the demo code scanned with a phone, and a QR code that
+is too long for a small Tag.
+
+**Limits**: saved QR codes live in NVS only and are not in `tagtinkerconfig.conf` (a later version
+can add them). A QR code sent to a colour Tag uses the primary plane only; the second plane stays
+transparent.
+
 ## V1.7.0 — QR codes (Create content)
 
 **New**

@@ -36,11 +36,14 @@ Alternativa local: instale PlatformIO y ejecute `pio run -e t-embed-cc1101`; el 
    - **Gestión de tags**: guardar hasta 5 perfiles, elegir el perfil activo, añadir un código de
      barras (1 letra + 16 dígitos), renombrar o borrar un perfil. Los perfiles se conservan en la
      memoria NVS.
-   - **Enviar imagen BMP** → elija el archivo → página (0-7) → clic para enviar.
-   - **Crear contenido → Código QR**: escriba un texto o un enlace con el teclado (hasta 100
-     caracteres; la tecla de abajo a la derecha alterna entre mayúsculas y minúsculas), compruebe
-     la vista previa, elija la página y envíe. El código se dibuja lo más grande que permite el
-     tag, con al menos 2 píxeles por módulo. Un texto demasiado largo para el tag se rechaza.
+   - **Enviar imagen BMP** → elija el archivo → elija el Tag (se omite si solo tiene uno) → página (0-7) → clic para enviar.
+   - **Crear contenido → Código QR**: una lista con *Nuevo código QR*, un código de demostración
+     (lleva a este proyecto) y hasta 8 códigos guardados. Escriba un texto o un enlace con el
+     teclado (hasta 100 caracteres; la tecla de abajo a la derecha alterna entre mayúsculas y
+     minúsculas), compruebe la vista previa y pulse para las acciones: enviar, guardar, editar el
+     texto, borrar. Al enviar, elija el Tag y la página; el código se dibuja en negro sobre
+     blanco, lo más grande que permite ese tag, con al menos 2 píxeles por módulo. Un texto
+     demasiado largo para el tag se rechaza.
    - **Ajustes → Opciones LED**:
      - *Color*: 9 colores + «Personalizado» (Rojo/Verde/Azul en pasos de 5). **Vista previa en
        directo**: los LED cambian mientras recorre la lista; pulsación larga = cancelar y restaurar.

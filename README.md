@@ -70,11 +70,13 @@ Local alternative: install PlatformIO then `pio run -e t-embed-cc1101`; the bina
 3. On the T-Embed:
    - **Tag management**: store up to 5 profiles, choose the active profile, add a barcode
      (1 letter + 16 digits), rename or delete a profile. Profiles are kept in NVS memory.
-   - **Send a BMP image** → choose the file → page (0-7) → click to send.
-   - **Create content → QR code**: type a text or a link on the keyboard (up to 100 characters;
-     the case key at the bottom right switches between capitals and lower case), check the
-     preview, choose the page and send. The code is drawn as large as the Tag allows, with at
-     least 2 pixels per module. A text too long for the Tag is refused.
+   - **Send a BMP image** → choose the file → choose the Tag (skipped if you have only one) → page (0-7) → click to send.
+   - **Create content → QR code**: a list with *New QR code*, a demo code (it leads to this
+     project) and up to 8 saved codes. Type a text or a link on the keyboard (up to 100
+     characters; the case key at the bottom right switches between capitals and lower case),
+     check the preview, then click for the actions: send, save, edit the text, delete. When you
+     send, you choose the Tag and the page; the code is drawn black on white, as large as that
+     Tag allows, with at least 2 pixels per module. A text too long for the Tag is refused.
    - **Settings → LED options**:
      - *Color*: 9 colors + "Custom" (Red/Green/Blue in steps of 5). **Live preview**: the LEDs
        change while you scroll the list; long press = cancel and restore.

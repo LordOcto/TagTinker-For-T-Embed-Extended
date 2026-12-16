@@ -2,7 +2,7 @@
 
 Base: port by [flyzen111](https://github.com/flyzen111-rgb/TAGTIKER-FOR-T-EMBED) of
 [i12bp8/TagTinker](https://github.com/i12bp8/TagTinker) (Flipper Zero, **GPL-3.0**).
-Hardware target: LilyGo T-Embed CC1101 (ESP32-S3, 16 MB flash, PSRAM). Current version: **1.7.0**.
+Hardware target: LilyGo T-Embed CC1101 (ESP32-S3, 16 MB flash, PSRAM). Current version: **1.7.1**.
 
 Legend: ✅ done · 🔲 to do · ⚠️ risk or point to check · Size: **S** (a few hours), **M** (a few evenings), **L** (several weeks)
 
@@ -27,6 +27,7 @@ Legend: ✅ done · 🔲 to do · ⚠️ risk or point to check · Size: **S** (
 - ✅ V1.5.2: LED animation fixed (RMT memory conflict with IR), centered bolt, automatic `/tagtinkerconfig.conf` file (created, read at startup, updated)
 - ✅ V1.6 / V1.6.1: six languages with a pixel font, "Tag" wording, hidden Dev Mode, English comments
 - ✅ V1.7: QR codes generated on the device (Create content), images can be sent from memory
+- ✅ V1.7.1: QR code colours fixed, Tag chosen when sending, saved QR codes (8) and a demo code
 
 ---
 
@@ -94,6 +95,13 @@ Goal: do not pile new features on fragile points.
 - ✅ **Preview** of the code on the T-Embed screen, then the usual send steps (page, confirmation, LED animation)
 - 🔲 **To validate on the device**: the case key, the preview, sending a QR to a real Tag and **reading it with a phone camera**. The 2 px minimum per module is an estimate: raise `kQrMinScale` if phones fail on small Tags
 - ⚠️ A long link stays tedious to type with the wheel: comfortable entry will come with the webuser (V1.9) or the phone (V2.1)
+
+### V1.7.1 — Fixes and QR improvements ✅ (delivered, to validate on the device)
+- ✅ QR colours: black on white (the plane bit 1 is paper on a real Tag)
+- ✅ Tag chosen when sending (BMP and QR), no preselection in the menus
+- ✅ Up to 8 saved QR codes and a demo code (project page)
+- 🔲 To validate on the device: Tag list, save / edit / delete, demo scanned with a phone
+- 🔲 Idea for later: include the saved QR codes in `tagtinkerconfig.conf` (needs a larger buffer) — S
 
 ### V1.8 — Pixel art interface (guided by the maintainer's mockups)
 - 🔲 **Inputs needed**: Aseprite source files (frames, icons, sprites), sprite sizes, which animations, where the controls help goes (not in the mockup yet)

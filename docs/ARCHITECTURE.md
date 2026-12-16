@@ -9,7 +9,7 @@ nor the pins, nor the SD card lives in files without `#include <Arduino.h>` and 
 | Layer | Files | Role | Tested on PC |
 |---|---|---|---|
 | Protocol | `tagtinker_proto.*` | ESL frames, RLE/raw encoding, CRC (original code) | yes |
-| Pure logic | `settings_model`, `profile_list`, `config_file`, `font`, `png_header`, `file_names`, `bmp_format`, `pixel_planes.h`, `keyboard_layout`, `led_math.h`, `battery_calc`, `i18n`, `secret_codes`, `qr_code` | rules, validation, calculations | yes |
+| Pure logic | `settings_model`, `profile_list`, `config_file`, `font`, `png_header`, `file_names`, `bmp_format`, `pixel_planes.h`, `keyboard_layout`, `led_math.h`, `battery_calc`, `i18n`, `secret_codes`, `qr_code`, `qr_list` | rules, validation, calculations | yes |
 | Hardware | `board`, `display`, `input`, `leds`, `battery`, `sdcard`, `nvs_store`, `ir_tx`, `bmp_loader` | pins, screen, I2C, SD, RMT | dry compile |
 | Services | `settings_store`, `profiles`, `config_store`, `dev_mode`, `tx_engine`, `services` | NVS persistence, send engine, background tasks | dry compile |
 | Interface | `ui`, `keyboard`, `screens_*` | reusable widgets and screens | dry compile |
@@ -51,7 +51,10 @@ overflowing. The scale is an integer (16x32 = 8x16 at scale 2).
 plane goes to `txPrepareBuffer()` (`tx_engine`), which encodes it for the current Tag exactly like
 a BMP read from the SD card: any future generated image (Tarot…) uses the same path. The screens
 are in `screens_create.cpp`; the send steps they share with `screens_send.cpp` are declared in
-`screens.h` (`sendCheckTag`, `sendPickPage`, `sendConfirm`, `sendImage`). Verify a change to the
+`screens.h` (`sendPickTag`, `sendCheckTag`, `sendPickPage`, `sendConfirm`, `sendImage`).
+The Tag is chosen at send time (`sendPickTag`), and a QR code is encoded again for that Tag.
+Saved QR codes: `qr_list.*` (pure logic: add, replace, remove, no duplicates, 8 entries) and
+`qr_store.*` (NVS keys `qr0`..`qr7`, loaded on first use). Verify a change to the
 code with `bash tools/host_tests/run.sh` and, with OpenCV installed, `python3 tools/qr_check.py`.
 
 **Dev Mode and hidden codes**: `secret_codes.*` (pure logic: a special barcode, stored as an FNV-1a 64
