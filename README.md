@@ -2,16 +2,49 @@
 
 **English** | [Français](docs/README.fr.md) | [Español](docs/README.es.md) | [Italiano](docs/README.it.md) | [Português](docs/README.pt.md) | [Deutsch](docs/README.de.md)
 
-Port of [TagTinker](https://github.com/i12bp8/TagTinker) (Flipper Zero, GPL-3.0) to the
-**LilyGo T-Embed CC1101** (ESP32-S3). It sends BMP images to infrared electronic shelf tags (ESL)
-**that you own**. Protocol: research by [furrtek](https://www.furrtek.org/?a=esl).
+**TagTinker for T-Embed** is a firmware for the **LilyGo T-Embed CC1101** (ESP32-S3) that sends BMP
+images to infrared electronic shelf tags (ESL) **that you own**. It is an extended fork of the
+T-Embed port of [TagTinker](https://github.com/i12bp8/TagTinker) (Flipper Zero, GPL-3.0), developed
+with its own interface, six languages and a modular code base tested on a PC.
 
-> **Use**: only on your own tags. Do not modify store tags and do not interfere with a third
+**TagTinker for T-Embed** est un firmware pour le **LilyGo T-Embed CC1101** (ESP32-S3) qui envoie des
+images BMP à des tags électroniques de rayonnage (ESL) infrarouges **dont vous êtes propriétaire**.
+C'est un fork étendu du portage sur T-Embed de [TagTinker](https://github.com/i12bp8/TagTinker)
+(Flipper Zero, GPL-3.0), développé avec sa propre interface, six langues et un code modulaire testé
+sur PC.
+
+**What it does today / Ce qu'il fait aujourd'hui**
+
+- Up to 5 Tag profiles with barcode entry (AZERTY or QWERTY keyboard), mono and red/yellow BMP
+  sending, send cancellation.
+  Jusqu'à 5 profils de tags avec saisie du code-barres (clavier AZERTY ou QWERTY), envoi de BMP
+  mono et rouge/jaune, annulation de l'envoi.
+- RGB LED effects with live preview, and an LED animation while an image is sent.
+  Effets LED RVB avec aperçu en direct, et une animation LED pendant l'envoi d'une image.
+- Battery and charging badge in the header.
+  Pastille de batterie et de charge dans l'en-tête.
+- Interface in six languages (English, French, Spanish, Italian, Portuguese, German) with a pixel
+  font.
+  Interface en six langues (anglais, français, espagnol, italien, portugais, allemand) avec une
+  police pixel.
+- Settings file `/tagtinkerconfig.conf` on the SD card, created and kept up to date automatically.
+  Fichier de réglages `/tagtinkerconfig.conf` sur la carte SD, créé et tenu à jour automatiquement.
+- A hidden Dev Mode with developer tools (PNG mockup preview, font test).
+  Un Mode Dev caché avec des outils de développement (aperçu de maquettes PNG, test des polices).
+
+> **Use / Usage**: only on your own tags. Do not modify store tags and do not interfere with a third
 > party's infrastructure. On many tags, removing the battery erases the programming: the tag
 > becomes unusable.
+>
+> Uniquement sur vos propres tags. Ne modifiez pas les tags d'un magasin et n'interférez pas avec
+> l'infrastructure d'un tiers. Sur beaucoup de tags, retirer la pile efface la programmation : le
+> tag devient inutilisable.
 
 The CC1101 (sub-GHz radio) is **not** used: TagTinker works in infrared, through the board's IR LED
 (GPIO 2).
+
+Le CC1101 (radio sub-GHz) n'est **pas** utilisé : TagTinker fonctionne en infrarouge, avec la LED IR
+de la carte (GPIO 2).
 
 ## Get the .bin (nothing to install)
 
@@ -68,8 +101,13 @@ the original Flipper code over 6,048 combinations (mono / 2-plane images, severa
 orientations, 3 compression modes, 6 models, 2 pages), with decoding of simulated RMT pulses. The
 C++ code compiles without warnings against stubs of the Arduino/RMT/SD/TFT APIs.
 
-**Not verified on real hardware**: a full PlatformIO build, display, encoder, SD, and above all
-real IR emission.
+**Tested on a real T-Embed by the maintainer**: PlatformIO build, display, wheel, SD card, LEDs,
+battery badge and sending an image to a Tag. **Only one Tag model has been tested so far**: other
+models follow the original TagTinker tables but are not verified.
+
+**Testé sur un vrai T-Embed par le mainteneur** : build PlatformIO, écran, molette, carte SD, LED,
+pastille de batterie et envoi d'une image à un tag. **Un seul modèle de tag a été testé à ce jour** :
+les autres modèles suivent les tables de TagTinker d'origine mais ne sont pas vérifiés.
 
 ## If it does not work
 
@@ -184,8 +222,25 @@ up automatically by the code (main menu), the binary name and the GitHub workflo
 4. Code organisation and rules for adding a screen, a language or a setting: see
    [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Commits follow Conventional Commits.
 
-## License and credits
+## License and credits / Licence et crédits
 
-GPL-3.0 (see `LICENSE`). Protocol code (`src/tagtinker_proto.*`) taken from TagTinker (i12bp8).
-Protocol research: furrtek. Pinout: official LilyGo T-Embed-CC1101 repository. Fonts: Spleen
-(BSD-2-Clause), PNG decoder: PNGdec (Apache-2.0). Details in `docs/THIRD_PARTY.md`.
+GPL-3.0 (see `LICENSE` / voir `LICENSE`).
+
+This project stands on the work of others / Ce projet repose sur le travail d'autres personnes :
+
+- **[i12bp8](https://github.com/i12bp8/TagTinker)**: TagTinker for Flipper Zero, the original
+  application, the protocol code (`src/tagtinker_proto.*`) and the web image preparer.
+  TagTinker pour Flipper Zero : l'application d'origine, le code du protocole et le préparateur
+  d'images web.
+- **[furrtek](https://www.furrtek.org/?a=esl)**: research on the ESL infrared protocol.
+  Recherches sur le protocole infrarouge des ESL.
+- **[flyzen111-rgb](https://github.com/flyzen111-rgb/TAGTIKER-FOR-T-EMBED)**: the first port to the
+  T-Embed CC1101, the repository this fork starts from.
+  Le premier portage sur T-Embed CC1101, le dépôt dont ce fork est issu.
+- **LilyGo**: pinout from the official T-Embed-CC1101 repository.
+  Brochage tiré du dépôt officiel T-Embed-CC1101.
+- **Spleen** (Frederic Cambus, BSD-2-Clause): pixel fonts. Polices pixel.
+- **PNGdec** (Larry Bank, Apache-2.0): PNG decoder. Décodeur PNG.
+- TFT_eSPI, FastLED, RotaryEncoder.
+
+Details and license texts / Détails et textes de licence : `docs/THIRD_PARTY.md`.
