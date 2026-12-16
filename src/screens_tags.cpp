@@ -2,18 +2,35 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "dev_mode.h"
+
 #include "display.h"
 #include "i18n.h"
 #include "input.h"
 #include "keyboard.h"
 #include "profiles.h"
 #include "screens.h"
+#include "secret_codes.h"
 #include "text.h"
 #include "ui.h"
 
 namespace {
 
 enum { LM_SELECT, LM_ADD, LM_RENAME, LM_DELETE, LM_BACK, LM_COUNT };
+
+/* Runs the action bound to a hidden barcode (see secret_codes.h). */
+void runSecretAction(SecretAction action) {
+    switch(action) {
+    case SecretAction::DevMode: {
+        const bool enable = !devModeEnabled();
+        devModeSet(enable);
+        if(enable) showMessage(tr(STR_DEV_MODE), COL_OK, tr(STR_DEV_MODE_ON), tr(STR_DEV_MODE_HINT));
+        else showMessage(tr(STR_DEV_MODE), COL_WARN, tr(STR_DEV_MODE_OFF));
+        break;
+    }
+    case SecretAction::None: break;
+    }
+}
 
 void showCurrentLabelInfo() {
     labelRefresh();
@@ -78,6 +95,11 @@ void addProfile() {
     LabelProfile item = {};
     strcpy(item.barcode, kDefaultBarcode);
     if(!editBarcode(item.barcode)) return;
+    const SecretAction secret = secretCodeLookup(item.barcode);
+    if(secret != SecretAction::None) {
+        runSecretAction(secret);
+        return; /* a hidden code never creates a profile */
+    }
     if(!tagtinker_is_barcode_valid(item.barcode)) {
         showMessage(tr(STR_BARCODE), COL_ERR, tr(STR_BARCODE_INVALID));
         return;

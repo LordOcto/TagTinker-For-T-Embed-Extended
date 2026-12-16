@@ -168,6 +168,11 @@ X(ADV_ROTATION, "Screen rotation", "Orientation écran", "Orientación de pantal
 X(ADV_KEYBOARD, "Keyboard", "Clavier", "Teclado", "Tastiera", "Teclado", "Tastatur")
 X(ADV_PNG, "PNG mockup preview", "Aperçu de maquette PNG", "Vista previa de maqueta PNG", "Anteprima mockup PNG", "Pré-visualização PNG", "PNG-Vorschau")
 X(ADV_FONTS, "Font test", "Test des polices", "Prueba de fuentes", "Test dei caratteri", "Teste de tipos de letra", "Schrifttest")
+X(ADV_DEV_OFF, "Turn Dev Mode off", "Désactiver Dev Mode", "Desactivar Dev Mode", "Disattiva Dev Mode", "Desativar Dev Mode", "Dev Mode ausschalten")
+X(DEV_MODE, "Dev Mode", "Dev Mode", "Dev Mode", "Dev Mode", "Dev Mode", "Dev Mode")
+X(DEV_MODE_ON, "Activated.", "Activé.", "Activado.", "Attivato.", "Ativado.", "Aktiviert.")
+X(DEV_MODE_OFF, "Deactivated.", "Désactivé.", "Desactivado.", "Disattivato.", "Desativado.", "Deaktiviert.")
+X(DEV_MODE_HINT, "Tools: Settings > Advanced", "Outils: Réglages > Avancé", "Herramientas: Ajustes > Avanzado", "Strumenti: Impostazioni > Avanzate", "Ferramentas: Definições > Avançado", "Tools: Einstellungen > Erweitert")
 
 /* ---- Aperçu PNG (maquettes d'interface) ---- */
 X(PNG_TITLE, "PNG mockups", "Maquettes PNG", "Maquetas PNG", "Mockup PNG", "Maquetas PNG", "PNG-Entwürfe")

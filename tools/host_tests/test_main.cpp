@@ -18,6 +18,7 @@
 #include "led_math.h"
 #include "pixel_planes.h"
 #include "profile_list.h"
+#include "secret_codes.h"
 #include "settings.h"
 #include "tagtinker_proto.h"
 
@@ -131,7 +132,7 @@ static const StrId kTitleIds[] = {
     STR_NOBMP_TITLE, STR_PICK_BMP, STR_PAGE_TITLE, STR_CONFIRM_SEND, STR_TX_TITLE, STR_TX_DONE_TITLE, STR_TX_RUNNING,
     STR_SET_LANGUAGE, STR_SET_SCREEN, STR_SET_LED, STR_SET_TX, STR_SET_ADVANCED, STR_IRT_TITLE, STR_LED_COLOR_TITLE,
     STR_LED_EFFECT_OPTS, STR_LED_PROFILE_TITLE, STR_LED_CUSTOM_TITLE, STR_LED_BRIGHTNESS, STR_LED_SPEED,
-    STR_LED_RED, STR_LED_GREEN, STR_LED_BLUE, STR_LED_LOADING, STR_ADV_FONTS, STR_PNG_TITLE, STR_PNG_NONE_1,
+    STR_LED_RED, STR_LED_GREEN, STR_LED_BLUE, STR_LED_LOADING, STR_ADV_FONTS, STR_PNG_TITLE, STR_PNG_NONE_1, STR_DEV_MODE,
 };
 
 static void test_i18n() {
@@ -808,6 +809,39 @@ static void test_sync_plan() {
     CHECK(!configPlanSync(r2, configCrc32((const uint8_t*)out, n), configCrc32((const uint8_t*)out, n)).rewrite);
 }
 
+/* ---------------- hidden barcodes ---------------- */
+
+static void test_secret_codes() {
+    /* A private table built here: no real hidden code is written anywhere in the repository. */
+    const char* fake = "Z1234567890123456";
+    const SecretEntry table[] = {{secretCodeHash(fake), SecretAction::DevMode}};
+    CHECK(secretCodeLookupIn(table, 1, fake) == SecretAction::DevMode);
+    /* anything else is an ordinary barcode, including one-character variations */
+    CHECK(secretCodeLookupIn(table, 1, "Z1234567890123457") == SecretAction::None);
+    CHECK(secretCodeLookupIn(table, 1, "Y1234567890123456") == SecretAction::None);
+    CHECK(secretCodeLookupIn(table, 1, "z1234567890123456") == SecretAction::None);
+    CHECK(secretCodeLookupIn(table, 1, "Z123456789012345") == SecretAction::None);
+    CHECK(secretCodeLookupIn(table, 1, "Z12345678901234567") == SecretAction::None);
+    CHECK(secretCodeLookupIn(table, 1, "") == SecretAction::None);
+    CHECK(secretCodeLookupIn(table, 1, NULL) == SecretAction::None);
+    CHECK(secretCodeLookupIn(table, 0, fake) == SecretAction::None);
+    CHECK(secretCodeLookupIn(NULL, 1, fake) == SecretAction::None);
+    /* FNV-1a 64 reference vector with the salt: tools/secret_code_hash.py must give the same value */
+    CHECK(secretCodeHash("Z1234567890123456") == 0xDBB8FC0496FF9E6BULL);
+
+    /* the real table: not empty, no duplicate hash, no unbound action */
+    CHECK(secretCodeCount() >= 1);
+    for(unsigned i = 0; i < secretCodeCount(); i++) {
+        CHECK(secretCodeEntry(i).hash != 0);
+        CHECK(secretCodeEntry(i).action != SecretAction::None);
+        for(unsigned j = i + 1; j < secretCodeCount(); j++) CHECK(secretCodeEntry(i).hash != secretCodeEntry(j).hash);
+    }
+    /* ordinary barcodes never trigger an action */
+    CHECK(secretCodeLookup("A0000000000000000") == SecretAction::None);
+    CHECK(secretCodeLookup("C1234567890123456") == SecretAction::None);
+    CHECK(secretCodeLookup(NULL) == SecretAction::None);
+}
+
 int main() {
     struct { const char* name; void (*fn)(); } tests[] = {
         {"code-barres", test_barcode},      {"plans de pixels (equivalence)", test_bitplanes_equivalent},
@@ -817,6 +851,7 @@ int main() {
         {"batterie", test_battery},         {"fichier de config", test_config},
         {"police pixel (Latin-1, UTF-8)", test_font}, {"PNG et noms de fichiers", test_png_and_files},
         {"synchro au demarrage", test_sync_plan},
+        {"hidden barcodes", test_secret_codes},
     };
     for(auto& t : tests) {
         const int before = g_failed;

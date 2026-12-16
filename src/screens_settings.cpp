@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "dev_mode.h"
+
 #include "display.h"
 #include "i18n.h"
 #include "input.h"
@@ -353,13 +355,30 @@ void screenTransmissionSettings() {
     }
 }
 
-/* ---- Avance ---- */
+/* ---- Advanced ---- */
 
-enum { ADV_ENCODER, ADV_ROTATION, ADV_KEYBOARD, ADV_PNG, ADV_FONTS, ADV_BACK, ADV_COUNT };
+enum AdvItem { ADV_ENCODER, ADV_ROTATION, ADV_KEYBOARD, ADV_PNG, ADV_FONTS, ADV_DEV_OFF, ADV_BACK };
+
+/* The developer entries only exist while Dev Mode is on, so the list is built on demand. */
+AdvItem g_advItems[8];
+int g_advCount = 0;
+
+void buildAdvancedItems() {
+    g_advCount = 0;
+    g_advItems[g_advCount++] = ADV_ENCODER;
+    g_advItems[g_advCount++] = ADV_ROTATION;
+    g_advItems[g_advCount++] = ADV_KEYBOARD;
+    if(devModeEnabled()) {
+        g_advItems[g_advCount++] = ADV_PNG;
+        g_advItems[g_advCount++] = ADV_FONTS;
+        g_advItems[g_advCount++] = ADV_DEV_OFF;
+    }
+    g_advItems[g_advCount++] = ADV_BACK;
+}
 
 void advancedLabel(int idx, char* out, size_t n) {
     const Settings& s = settings();
-    switch(idx) {
+    switch(g_advItems[idx]) {
     case ADV_ENCODER:
         snprintf(out, n, "%s: %s", tr(STR_ADV_ENCODER), tr(s.encInvert ? STR_ADV_REVERSED : STR_ADV_NORMAL));
         break;
@@ -367,6 +386,7 @@ void advancedLabel(int idx, char* out, size_t n) {
     case ADV_KEYBOARD: snprintf(out, n, "%s: %s", tr(STR_ADV_KEYBOARD), s.keyboardLayout ? "QWERTY" : "AZERTY"); break;
     case ADV_PNG: snprintf(out, n, "%s", tr(STR_ADV_PNG)); break;
     case ADV_FONTS: snprintf(out, n, "%s", tr(STR_ADV_FONTS)); break;
+    case ADV_DEV_OFF: snprintf(out, n, "%s", tr(STR_ADV_DEV_OFF)); break;
     default: snprintf(out, n, "%s", tr(STR_BACK)); break;
     }
 }
@@ -374,17 +394,25 @@ void advancedLabel(int idx, char* out, size_t n) {
 void screenAdvanced() {
     int sel = 0;
     for(;;) {
-        sel = runList(tr(STR_SET_ADVANCED), advancedLabel, ADV_COUNT, sel, tr(STR_FOOT_CHANGE_RUN));
-        if(sel < 0 || sel == ADV_BACK) return;
-        if(sel == ADV_PNG) { screenPngPreview(); continue; }
-        if(sel == ADV_FONTS) { screenFontTest(); continue; }
+        buildAdvancedItems();
+        sel = runList(tr(STR_SET_ADVANCED), advancedLabel, g_advCount, sel, tr(STR_FOOT_CHANGE_RUN));
+        if(sel < 0) return;
+        const AdvItem item = g_advItems[sel];
+        if(item == ADV_BACK) return;
+        if(item == ADV_PNG) { screenPngPreview(); continue; }
+        if(item == ADV_FONTS) { screenFontTest(); continue; }
+        if(item == ADV_DEV_OFF) {
+            devModeSet(false);
+            sel = 0; /* the list shrinks: restart from the top */
+            continue;
+        }
         Settings& s = settings();
-        if(sel == ADV_ENCODER) {
+        if(item == ADV_ENCODER) {
             s.encInvert = s.encInvert ? 0 : 1;
-        } else if(sel == ADV_ROTATION) {
+        } else if(item == ADV_ROTATION) {
             s.rotation = (s.rotation == 3) ? 1 : 3;
             displayApplyRotation();
-        } else if(sel == ADV_KEYBOARD) {
+        } else if(item == ADV_KEYBOARD) {
             s.keyboardLayout = s.keyboardLayout ? 0 : 1;
         }
         settingsSave();
