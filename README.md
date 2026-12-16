@@ -1,196 +1,191 @@
-# TagTinker pour LilyGo T-Embed CC1101
+# TagTinker for LilyGo T-Embed CC1101
 
-Portage de [TagTinker](https://github.com/i12bp8/TagTinker) (Flipper Zero, GPL-3.0) vers le
-**LilyGo T-Embed CC1101** (ESP32-S3). Il envoie des images BMP à des étiquettes électroniques
-de rayon (ESL) infrarouges **que vous possédez**. Protocole : recherches de
-[furrtek](https://www.furrtek.org/?a=esl).
+**English** | [Français](docs/README.fr.md) | [Español](docs/README.es.md) | [Italiano](docs/README.it.md) | [Português](docs/README.pt.md) | [Deutsch](docs/README.de.md)
 
-> **Usage** : uniquement sur vos propres étiquettes. Ne modifiez pas celles d'un magasin, ne
-> perturbez pas l'infrastructure d'un tiers. Sur beaucoup d'étiquettes, retirer la pile efface
-> la programmation : le tag devient inutilisable.
+Port of [TagTinker](https://github.com/i12bp8/TagTinker) (Flipper Zero, GPL-3.0) to the
+**LilyGo T-Embed CC1101** (ESP32-S3). It sends BMP images to infrared electronic shelf tags (ESL)
+**that you own**. Protocol: research by [furrtek](https://www.furrtek.org/?a=esl).
 
-Le CC1101 (sous-GHz) n'est **pas** utilisé : TagTinker fonctionne en infrarouge, via la LED IR
-de la carte (GPIO 2).
+> **Use**: only on your own tags. Do not modify store tags and do not interfere with a third
+> party's infrastructure. On many tags, removing the battery erases the programming: the tag
+> becomes unusable.
 
-## Obtenir le .bin (sans rien installer)
+The CC1101 (sub-GHz radio) is **not** used: TagTinker works in infrared, through the board's IR LED
+(GPIO 2).
 
-1. Créez un dépôt GitHub (gratuit) et déposez-y **tout le contenu** de ce dossier, y compris
-   le dossier caché `.github`.
-2. Onglet **Actions** → workflow *Build firmware* → attendez la fin (3 à 6 min la 1re fois).
-3. Ouvrez l'exécution → **Artifacts** → `tagtinker-tembed` → deux fichiers :
-   - `TagTinker-T-Embed-V<version>.bin` : **celui à copier sur la carte SD** pour votre Launcher.
-   - `TagTinker-T-Embed-V<version>-Full.bin` : image complète à flasher à l'adresse `0x0`
-     (esptool / outil web), seulement si vous voulez remplacer le firmware.
+## Get the .bin (nothing to install)
 
-Alternative locale : installez PlatformIO puis `pio run -e t-embed-cc1101` ; le binaire est
-`.pio/build/t-embed-cc1101/TagTinker-T-Embed-V<version>.bin`. Voir « Développement » plus bas.
+1. Create a GitHub repository (free) and push **the whole content** of this folder, including the
+   hidden `.github` folder.
+2. **Actions** tab → *Build firmware* workflow → wait for it to finish (3 to 6 min the first time).
+3. Open the run → **Artifacts** → `tagtinker-tembed` → two files:
+   - `TagTinker-T-Embed-V<version>.bin`: **the one to copy to the SD card** for your Launcher.
+   - `TagTinker-T-Embed-V<version>-Full.bin`: complete image to flash at address `0x0`
+     (esptool / web tool), only if you want to replace the firmware.
 
-## Utilisation
+Local alternative: install PlatformIO then `pio run -e t-embed-cc1101`; the binary is
+`.pio/build/t-embed-cc1101/TagTinker-T-Embed-V<version>.bin`. See "Development" below.
 
-1. Préparez une image avec l'outil web de TagTinker : <https://i12bp8.github.io/TagTinker/>
-   (choisissez le profil de votre étiquette, téléchargez le BMP).
-2. Copiez le BMP dans `/tagtinker/dropped/` sur la carte SD (FAT32, SanDisk ≤ 32 Go conseillé
-   par LilyGo ; le dossier est créé au premier accès).
-3. Sur le T-Embed :
-   - **Gestion des étiquettes** : enregistrer jusqu'à 5 profils, choisir le profil actif,
-     ajouter un code-barres (1 lettre + 16 chiffres), renommer ou supprimer un profil.
-     Le profil actif et les autres profils sont conservés en mémoire NVS.
-   - **Envoyer une image BMP** → choisissez le fichier → page (0-7) → clic pour envoyer.
-   - **Réglages → Options LED** :
-     - *Couleur* : 9 couleurs + « Personnalisée » (Rouge/Vert/Bleu par pas de 5). **Aperçu en direct** :
-       les LED changent pendant que vous parcourez la liste ; appui long = annuler et restaurer.
-     - *Luminosité* : 0–100 % (0 % = LED éteintes, y compris pendant l'envoi).
-     - *Options effet* : profil (fixe, rainbow animé, pulsation, comète, scanner, respiration, avec
-       aperçu en direct) et vitesse 1–10.
-     - *Chargement LED* : animation pendant l'envoi d'une image — LED éteintes, **clignotement** au
-       réveil de l'étiquette, **barre** qui s'allume LED après LED pendant les données, puis
-       **3 pulsations** à la fin. Couleur réglable (verte par défaut), animation désactivable, et
-       *Aperçu animation* pour la voir sans rien envoyer.
-     Les réglages sont conservés en mémoire NVS. GPIO15 reste actif car il alimente aussi le
-     CC1101 et l'amplificateur audio.
-   - Placez la LED IR **tout près** de la fenêtre IR de l'étiquette. Le bouton annule l'envoi.
+## Usage
 
-Commandes : **tourner** = choisir / changer une valeur, **clic** = valider, **appui long** = retour.
+1. Prepare an image with TagTinker's web tool: <https://i12bp8.github.io/TagTinker/>
+   (choose your tag's profile, download the BMP).
+2. Copy the BMP to `/tagtinker/dropped/` on the SD card (FAT32, SanDisk ≤ 32 GB recommended by
+   LilyGo; the folder is created on first access).
+3. On the T-Embed:
+   - **Tag management**: store up to 5 profiles, choose the active profile, add a barcode
+     (1 letter + 16 digits), rename or delete a profile. Profiles are kept in NVS memory.
+   - **Send a BMP image** → choose the file → page (0-7) → click to send.
+   - **Settings → LED options**:
+     - *Color*: 9 colors + "Custom" (Red/Green/Blue in steps of 5). **Live preview**: the LEDs
+       change while you scroll the list; long press = cancel and restore.
+     - *Brightness*: 0-100 % (0 % = LEDs off, also during a send).
+     - *Effect options*: profile (static, animated rainbow, pulse, comet, scanner, breathing, with
+       live preview) and speed 1-10.
+     - *LED loading*: animation while an image is sent: LEDs off, **blink** while the tag wakes
+       up, **bar** that fills LED by LED during the data, then **3 pulses** at the end. Color
+       adjustable (green by default), can be turned off, with an *Animation preview* to see it
+       without sending anything.
+     Settings are kept in NVS memory. GPIO15 stays on because it also powers the CC1101 and the
+     audio amplifier.
+   - Place the IR LED **very close** to the tag's IR window. The button cancels the send.
 
-## Ce qui est porté / pas porté
+Controls: **turn** = choose / change a value, **click** = confirm, **long press** = back.
 
-| Porté | Non porté |
+## What is ported / not ported
+
+| Ported | Not ported |
 |---|---|
-| Gestion de 5 profils nommés, détection des étiquettes (table d'origine) | Étiquettes à segments (pas d'image) |
-| Envoi BMP mono et couleur d'accent rouge/jaune (BMP 1 bit ou 2 plans) | SmartTag Color 2.6 (type 1626) |
-| Compression auto / brute / RLE, répétition des trames | Broadcast (agit sur toutes les étiquettes à portée) |
-| Redimensionnement automatique de l'image vers la taille du tag | Rendu de texte, scan NFC, plugins Wi-Fi |
+| 5 named profiles, tag detection (original table) | Segment tags (no image) |
+| Mono and red/yellow accent color BMP upload (1-bit BMP or 2 planes) | SmartTag Color 2.6 (type 1626) |
+| Auto / raw / RLE compression, frame repetition | Broadcast (acts on every tag in range) |
+| Automatic image resize to the tag size | Text rendering, NFC scan, Wi-Fi plugins |
 
-## Vérifications faites (sur PC) et limites
+## Checks done (on PC) and limits
 
-Fait : les trames produites (ping, paramètres, données, rafraîchissement, CRC) ont été comparées
-octet par octet au code d'origine du Flipper sur 6 048 combinaisons (images mono/2 plans,
-plusieurs tailles, orientations de BMP, 3 modes de compression, 6 modèles, 2 pages), avec
-décodage des impulsions RMT simulées. Le code C++ compile sans avertissement contre des
-maquettes des API Arduino/RMT/SD/TFT.
+Done: the frames produced (ping, parameters, data, refresh, CRC) were compared byte by byte with
+the original Flipper code over 6,048 combinations (mono / 2-plane images, several sizes, BMP
+orientations, 3 compression modes, 6 models, 2 pages), with decoding of simulated RMT pulses. The
+C++ code compiles without warnings against stubs of the Arduino/RMT/SD/TFT APIs.
 
-**Non vérifié sur le vrai matériel** : compilation PlatformIO complète, affichage, encodeur, SD,
-et surtout l'émission IR réelle.
+**Not verified on real hardware**: a full PlatformIO build, display, encoder, SD, and above all
+real IR emission.
 
-## Si ça ne marche pas
+## If it does not work
 
-- **Écran décalé / couleurs inversées** : dans `platformio.ini`, retirez `-DTFT_INVERSION_ON=1`
-  ou `-DCGRAM_OFFSET=1`. L'orientation se règle dans *Réglages*.
-- **Encodeur à l'envers** : *Réglages → Sens encodeur*. S'il saute plusieurs crans, changez
-  `LatchMode::TWO03` en `FOUR3` dans `main.cpp`.
-- **L'étiquette ne réagit pas** :
-  1. *Réglages → Test LED IR* : filmez la LED avec un téléphone, elle doit apparaître allumée.
-     (Ce test prouve que la LED s'allume, pas que la modulation est fidèle.)
-  2. Certains T-Embed CC1101 Plus ont une émission IR défaillante (voir l'issue #64 du dépôt
-     LilyGo). Testez l'exemple `infrared_send_test` de LilyGo.
-  3. **Point faible connu** : les étiquettes ESL attendent une porteuse d'environ **1,25 MHz**.
-     La LED du T-Embed est prévue pour des télécommandes à 38 kHz ; son étage de commande peut
-     être trop lent ou trop faible à cette fréquence, et sa portée est courte. Collez la LED à
-     l'étiquette, ou envisagez une LED IR externe rapide (GPIO libre à modifier dans
-     `board_pins.h`).
-- **Erreur « Image trop lourde »** : en mode brut, une image 2 plans 800x480 dépasse les 65 535
-  octets du champ « taille » du protocole. Utilisez la compression auto ou RLE. (Le code d'origine
-  tronque silencieusement cette valeur ; ce portage refuse plutôt que d'envoyer une trame
-  corrompue.)
+- **Shifted screen / inverted colors**: in `platformio.ini`, remove `-DTFT_INVERSION_ON=1`
+  or `-DCGRAM_OFFSET=1`. Orientation is set in *Settings*.
+- **Encoder reversed**: *Settings → Advanced → Encoder direction*. If it skips several steps,
+  change `LatchMode::TWO03` to `FOUR3` in `input.cpp`.
+- **The tag does not react**:
+  1. *Settings → Transmission settings → IR LED test (phone camera)*: film the LED with a phone, it must appear lit.
+     (This test proves that the LED lights up, not that the modulation is faithful.)
+  2. Some T-Embed CC1101 Plus boards have a faulty IR emission (see issue #64 of the LilyGo
+     repository). Try LilyGo's `infrared_send_test` example.
+  3. **Known weak point**: ESL tags expect a carrier of about **1.25 MHz**. The T-Embed's LED is
+     designed for 38 kHz remote controls; its driver stage may be too slow or too weak at that
+     frequency, and its range is short. Put the LED against the tag, or consider a fast external
+     IR LED (free GPIO to change in `board_pins.h`).
+- **"Image too large" error**: in raw mode, an 800x480 2-plane image exceeds the 65,535 bytes of
+  the protocol's "size" field. Use auto or RLE compression. (The original code silently
+  truncates this value; this port refuses instead of sending a corrupted frame.)
 
-## Licence et crédits
+## Languages and font
 
-GPL-3.0 (voir `LICENSE`). Code protocole (`src/tagtinker_proto.*`) repris de TagTinker
-(i12bp8). Recherche sur le protocole : furrtek. Brochage : dépôt officiel LilyGo T-Embed-CC1101.
+Six languages: **English** (default), **French, Spanish, Italian, Portuguese, German**
+(Settings → Language). The interface uses the **Spleen** pixel fonts (8x16 for the body, 6x12 for
+footers): full Latin-1 accents (é è ê ë à â ç î ï ô ù û ü ñ ã õ ä ö ß ¿ ¡…). Characters outside
+Latin-1 (`œ`, `’`, `€`, `…`) cannot be displayed: the texts avoid them, and a test rejects any
+character missing from the font. The word **"Tag"** is used for the electronic labels in every
+language.
 
-## Interface languages
+To review or fix translations: open `docs/translations.csv` in a spreadsheet (one row per text,
+one column per language, with the width limit), then report the fixes in `src/strings.def` (see
+`docs/ARCHITECTURE.md`). `tools/export_translations.py` regenerates the CSV.
 
-The interface starts in English on first boot. English/French can be selected in
-Settings and the choice is stored in ESP32 Preferences (NVS). Existing
-transmission parameters remain available under Settings > Transmission Settings;
-encoder direction and display rotation are under Settings > Advanced.
+## PNG mockup preview (Dev Mode)
 
+> **Dev Mode**: this tool and the font test only appear in **Settings → Advanced** once Dev Mode
+> is on. Access is hidden (a special code typed in the barcode editor instead of creating a
+> profile) and it can be turned off from the same Advanced menu.
 
-## Versionnement
+To test interface mockups at the real size of the screen:
 
-Le firmware suit un versionnement progressif : `V1.0`, `V1.1`, `V1.2`, etc.
-Une correction ou modification ciblée sans nouvelle fonctionnalité incrémente le
-correctif, par exemple `V1.2.1`.
+1. Create **320 × 170 pixel** PNGs (8 bits per channel or less, not interlaced; transparency is
+   composited on a black background; colors are displayed in 65,536 colors).
+2. Copy them to **`/tagtinker/mockups/`** on the SD card (folder created automatically).
+3. **Settings → Advanced → PNG mockup preview**, choose an image.
 
-**La version se change à un seul endroit** : `custom_version` dans `platformio.ini`. Elle est
-reprise automatiquement par le code (menu principal), le nom du binaire et le workflow GitHub.
-Historique : voir [CHANGELOG.md](CHANGELOG.md).
+In the viewer: **wheel** = next / previous image (alphabetical order), **click** = reload the file
+(useful if you just replaced it), **long press** = quit. Nothing is added over the image: no text,
+battery badge hidden. A smaller image is centred.
 
-Les 8 LED WS2812 intégrées sont pilotées sur GPIO14. Leur alimentation partagée GPIO15 reste
-activée pour préserver le CC1101 et l'amplificateur audio ; une luminosité de 0 % éteint les
-pixels sans couper cette alimentation. FastLED utilise le canal RMT0 ; l'émetteur IR est affecté
-au canal RMT1. Les timings et les données du protocole IR ne sont pas modifiés.
+`docs/mockups/` contains a **template** (interface zones, 10 px grid) and two **examples** rendered
+with the real fonts and colors. `python3 tools/make_mockup_samples.py` regenerates them.
 
-La pastille de batterie de l'en-tête lit la jauge BQ27220 et le chargeur BQ25896 en I2C
-(lecture seule). Si les circuits ne répondent pas, rien n'est affiché.
+**Settings → Advanced → Font test** shows every character of both fonts and sample texts in the
+current language, to check the rendering on the device.
 
-## Langues et police
+## Configuration file
 
-Six langues : **anglais** (par défaut), **français, espagnol, italien, portugais, allemand**
-(Réglages → Langue). L'interface utilise les polices pixel **Spleen** (8x16 pour le corps, 6x12 pour
-les pieds de page) : accents du Latin-1 complets (é è ê ë à â ç î ï ô ù û ü ñ ã õ ä ö ß ¿ ¡…).
-Les caractères hors Latin-1 (`œ`, `’`, `€`, `…`) ne sont pas affichables : les textes les évitent, et
-un test refuse tout caractère absent de la police.
+`/tagtinkerconfig.conf`, **at the root of the SD card**, is managed automatically:
 
-Relire ou corriger les traductions : ouvrir `docs/translations.csv` dans un tableur (une ligne par
-texte, une colonne par langue, avec la limite de largeur), puis reporter les corrections dans
-`src/strings.def` (voir `docs/ARCHITECTURE.md`). `tools/export_translations.py` régénère le CSV.
+- **Created** at the first boot with the SD card (settings, language, profiles).
+- **Read at every boot**: if you edited it (on a PC for example), your values are applied. Nothing
+  to do in the menus.
+- **Always up to date**: every change made in the menus is written back to the file.
+- **Updated by new versions**: if a version adds settings, the file is rewritten with the new
+  keys, **keeping your values**. A file written by a newer version is never overwritten by an
+  older one (useful with the Launcher).
+- Without an SD card nothing changes: settings stay in internal memory (NVS).
 
-## Aperçu de maquettes PNG
+Readable text, one `key=value` line, `#` for a comment. Keys are **names** (`led_color=green`),
+not numbers: the file stays valid from one version to the next. An unknown key or an invalid value
+is ignored. The profile list is replaced only if the file holds at least one valid profile.
+Complete example: [docs/tagtinkerconfig.example.conf](docs/tagtinkerconfig.example.conf).
 
-Pour tester des maquettes d'interface à la taille réelle de l'écran :
+Values: numbers 0-255 / 0-100 / 1-10 depending on the key; colors `red green blue cyan magenta
+yellow white orange purple custom`; effects `static rainbow pulse comet scanner breathing`;
+`keyboard=azerty|qwerty`; `compression=auto|raw|rle`; `language=en|fr|es|it|pt|de`.
 
-1. Créez des PNG de **320 × 170 pixels** (8 bits par canal ou moins, non entrelacés ; la transparence
-   est composée sur fond noir ; les couleurs sont affichées en 65 536 couleurs).
-2. Copiez-les dans **`/tagtinker/mockups/`** sur la carte SD (dossier créé automatiquement).
-3. **Réglages → Avancé → Aperçu PNG**, choisissez une image.
+## Hardware notes
 
-Dans la visionneuse : **molette** = image suivante / précédente (ordre alphabétique), **clic** = recharger
-le fichier (utile si vous venez de le remplacer), **appui long** = quitter. Rien n'est ajouté sur
-l'image : pas de texte, pastille batterie masquée. Une image plus petite est centrée.
+The 8 built-in WS2812 LEDs are driven on GPIO14. Their shared power rail GPIO15 stays enabled to
+protect the CC1101 and the audio amplifier; a brightness of 0 % turns the pixels off without
+cutting this rail. FastLED uses RMT channel 0; the IR transmitter uses RMT channel 1. The IR
+protocol timings and data are not modified.
 
-`docs/mockups/` contient un **gabarit** (zones de l'interface, grille de 10 px) et deux **exemples**
-rendus avec les vraies polices et couleurs. `python3 tools/make_mockup_samples.py` les régénère.
+The battery badge in the header reads the BQ27220 gauge and the BQ25896 charger over I2C
+(read-only). If the chips do not answer, nothing is displayed.
 
-**Réglages → Avancé → Test des polices** affiche tous les caractères des deux polices et des textes
-d'exemple dans la langue courante, pour vérifier le rendu sur l'appareil.
+## Versioning
 
-## Fichier de configuration
+The firmware follows a progressive versioning: `V1.0`, `V1.1`, `V1.2`, etc. A targeted fix or
+change without a new feature increments the patch number, for example `V1.2.1`.
 
-`/tagtinkerconfig.conf`, **à la racine de la carte SD**, est géré automatiquement :
+**The version is changed in a single place**: `custom_version` in `platformio.ini`. It is picked
+up automatically by the code (main menu), the binary name and the GitHub workflow. History: see
+[CHANGELOG.md](CHANGELOG.md).
 
-- **Créé** au premier démarrage avec la carte SD (réglages, langue, profils).
-- **Relu à chaque démarrage** : si vous l'avez modifié (sur un PC par exemple), vos valeurs sont
-  appliquées. Aucune action dans les menus.
-- **Toujours à jour** : chaque changement fait dans les menus est réécrit dans le fichier.
-- **Mis à jour par les nouvelles versions** : si une version ajoute des paramètres, le fichier est
-  réécrit avec les nouvelles clés, **en conservant vos valeurs**. Un fichier écrit par une version
-  plus récente n'est jamais écrasé par une version plus ancienne (utile avec le Launcher).
-- Sans carte SD, rien ne change : les réglages restent en mémoire interne (NVS).
+## Development (VS Code + PlatformIO)
 
-Texte lisible, une ligne `cle=valeur`, `#` pour un commentaire. Les clés sont des **noms**
-(`led_color=green`), pas des numéros : le fichier reste valable d'une version à l'autre. Une clé
-inconnue ou une valeur invalide est ignorée. La liste de profils n'est remplacée que si le fichier
-contient au moins un profil valide. Exemple complet :
-[docs/tagtinkerconfig.example.conf](docs/tagtinkerconfig.example.conf).
-
-Valeurs : nombres 0-255 / 0-100 / 1-10 selon la clé ; couleurs `red green blue cyan magenta yellow
-white orange purple custom` ; effets `static rainbow pulse comet scanner breathing` ;
-`keyboard=azerty|qwerty` ; `compression=auto|raw|rle` ; `language=en|fr|es|it|pt|de`.
-
-## Développement (VS Code + PlatformIO)
-
-1. Installez [VS Code](https://code.visualstudio.com/) puis l'extension **PlatformIO IDE**
-   (proposée automatiquement à l'ouverture du dossier). Ouvrez ce dossier.
-2. Compiler : bouton ✔ de la barre PlatformIO, ou `pio run -e t-embed-cc1101`.
-   Téléverser : `pio run -e t-embed-cc1101 -t upload`.
-3. **Avant chaque commit**, lancez les contrôles sur PC (aucun matériel, quelques secondes) :
+1. Install [VS Code](https://code.visualstudio.com/) then the **PlatformIO IDE** extension
+   (suggested automatically when the folder is opened). Open this folder.
+2. Build: the ✔ button of the PlatformIO bar, or `pio run -e t-embed-cc1101`.
+   Upload: `pio run -e t-embed-cc1101 -t upload`.
+3. **Before every commit**, run the PC checks (no hardware, a few seconds):
 
    ```
-   tools/host_tests/run.sh        # tests : protocole, traductions, profils, BMP, clavier, LED, batterie
-   tools/stubs/check_syntax.sh    # compilation à blanc de tous les fichiers du firmware
+   tools/host_tests/run.sh        # tests: protocol, translations, profiles, BMP, keyboard, LEDs, battery
+   tools/stubs/check_syntax.sh    # compile-only check of every firmware file
    ```
 
-   Ils tournent aussi dans le workflow GitHub, avant la compilation du firmware.
-4. Organisation du code et règles d'ajout (écran, langue, réglage) : voir
-   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+   They also run in the GitHub workflow, before the firmware build.
+4. Code organisation and rules for adding a screen, a language or a setting: see
+   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Commits follow Conventional Commits.
+
+## License and credits
+
+GPL-3.0 (see `LICENSE`). Protocol code (`src/tagtinker_proto.*`) taken from TagTinker (i12bp8).
+Protocol research: furrtek. Pinout: official LilyGo T-Embed-CC1101 repository. Fonts: Spleen
+(BSD-2-Clause), PNG decoder: PNGdec (Apache-2.0). Details in `docs/THIRD_PARTY.md`.

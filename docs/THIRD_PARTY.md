@@ -1,17 +1,17 @@
-# Composants tiers
+# Third-party components
 
-TagTinker for T-Embed est distribué sous **GPL-3.0** (voir `LICENSE`). Il inclut ou utilise :
+TagTinker for T-Embed is distributed under **GPL-3.0** (see `LICENSE`). It includes or uses:
 
-| Composant | Rôle | Licence | Où |
+| Component | Role | License | Where |
 |---|---|---|---|
-| **TagTinker** (i12bp8) et les recherches de furrtek | protocole et application d'origine | GPL-3.0 | `src/tagtinker_proto.*`, structure générale |
-| **Spleen** 2.3.0 (Frederic Cambus) | polices pixel 6x12 et 8x16 | BSD 2-Clause | `third_party/spleen/` (BDF + licence), `src/font_data.cpp` (généré) |
-| **PNGdec** 1.1.7 (Larry Bank, BitBank Software) | décodage des maquettes PNG | Apache 2.0 | `lib/PNGdec/` (copie modifiée : voir `lib/PNGdec/VENDORED.md`) |
-| TFT_eSPI 2.5.43 (Bodmer) | pilote d'écran | FreeBSD / MIT | dépendance PlatformIO |
-| FastLED 3.10.10 | LED RGB | MIT | dépendance PlatformIO |
-| RotaryEncoder 1.6.0 (Matthias Hertel) | molette | BSD 3-Clause | dépendance PlatformIO |
+| **TagTinker** (i12bp8) and furrtek's research | original protocol and application | GPL-3.0 | `src/tagtinker_proto.*`, overall structure |
+| **Spleen** 2.3.0 (Frederic Cambus) | 6x12 and 8x16 pixel fonts | BSD 2-Clause | `third_party/spleen/` (BDF + license), `src/font_data.cpp` (generated) |
+| **PNGdec** 1.1.7 (Larry Bank, BitBank Software) | PNG mockup decoding | Apache 2.0 | `lib/PNGdec/` (modified copy: see `lib/PNGdec/VENDORED.md`) |
+| TFT_eSPI 2.5.43 (Bodmer) | display driver | FreeBSD / MIT | PlatformIO dependency |
+| FastLED 3.10.10 | RGB LEDs | MIT | PlatformIO dependency |
+| RotaryEncoder 1.6.0 (Matthias Hertel) | rotary wheel | BSD 3-Clause | PlatformIO dependency |
 
-## Spleen — notice de copyright (BSD 2-Clause)
+## Spleen — copyright notice (BSD 2-Clause)
 
 > Copyright (c) 2018-2026, Frederic Cambus — https://github.com/fcambus/spleen
 >
@@ -21,10 +21,10 @@ TagTinker for T-Embed est distribué sous **GPL-3.0** (voir `LICENSE`). Il inclu
 > binary form must reproduce the above copyright notice, this list of conditions and the following
 > disclaimer in the documentation and/or other materials provided with the distribution.
 
-Texte complet : `third_party/spleen/LICENSE`. Cette page tient lieu de reproduction de la notice pour
-les binaires distribués.
+Full text: `third_party/spleen/LICENSE`. This page serves as the reproduction of the notice for the
+distributed binaries.
 
 ## PNGdec — Apache 2.0
 
-Copyright 2020 BitBank Software, Inc. Texte complet : `lib/PNGdec/LICENSE`. Les modifications
-apportées à la copie embarquée sont listées dans `lib/PNGdec/VENDORED.md`.
+Copyright 2020 BitBank Software, Inc. Full text: `lib/PNGdec/LICENSE`. The changes made to the
+embedded copy are listed in `lib/PNGdec/VENDORED.md`.

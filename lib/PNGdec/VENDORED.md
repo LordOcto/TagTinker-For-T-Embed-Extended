@@ -1,18 +1,18 @@
-# PNGdec — copie embarquée
+# PNGdec — vendored copy
 
-- **Origine** : https://github.com/bitbank2/PNGdec, version **1.1.7** (tag `1.1.7`), Larry Bank / BitBank Software.
-- **Licence** : Apache License 2.0 (voir `LICENSE`), compatible avec la GPL-3.0 du projet.
-- **Usage** : décodage des maquettes PNG (`src/png_view.cpp`, menu Réglages > Avancé > Aperçu PNG).
+- **Origin**: https://github.com/bitbank2/PNGdec, version **1.1.7** (tag `1.1.7`), Larry Bank / BitBank Software.
+- **License**: Apache License 2.0 (see `LICENSE`), compatible with the project's GPL-3.0.
+- **Use**: decoding of PNG mockups (`src/png_view.cpp`, Settings > Advanced > PNG mockup preview, visible in Dev Mode).
 
-## Modifications apportées (Apache-2.0 §4 : modifications signalées)
+## Changes made (Apache-2.0 §4: modifications must be stated)
 
-1. `src/s3_simd_rgb565.S` **supprimé** : code assembleur optimisé pour l'ESP32-S3 qui dépend de
-   l'en-tête ESP-DSP du framework (non garanti avec Arduino-ESP32 2.0.14) et n'apporte rien ici
-   (lignes de 320 pixels au plus).
-2. `src/png.inl` : les deux `#ifdef ARDUINO_ESP32S3_DEV` (déclaration et appel de `s3_rgb565`)
-   deviennent `#if defined(ARDUINO_ESP32S3_DEV) && defined(PNGDEC_USE_S3_SIMD)` : le chemin SIMD
-   n'est actif que si on définit `PNGDEC_USE_S3_SIMD` ET qu'on remet le fichier `.S`. Le code C
-   générique, identique, est utilisé à la place.
+1. `src/s3_simd_rgb565.S` **removed**: assembly code optimised for the ESP32-S3 that depends on the
+   ESP-DSP header of the framework (not guaranteed with Arduino-ESP32 2.0.14) and brings nothing here
+   (lines of at most 320 pixels).
+2. `src/png.inl`: the two `#ifdef ARDUINO_ESP32S3_DEV` (declaration and call of `s3_rgb565`) become
+   `#if defined(ARDUINO_ESP32S3_DEV) && defined(PNGDEC_USE_S3_SIMD)`: the SIMD path is only active if
+   `PNGDEC_USE_S3_SIMD` is defined AND the `.S` file is put back. The generic C code, which gives the
+   same result, is used instead.
 
-Aucune autre modification. Pour mettre à jour : recopier `src/` de la nouvelle version, supprimer le
-`.S`, refaire la modification 2, relancer `tools/stubs/check_syntax.sh`.
+No other changes. To update: copy `src/` from the new version, delete the `.S` file, redo change 2,
+run `tools/stubs/check_syntax.sh` again.
