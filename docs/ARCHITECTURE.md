@@ -47,7 +47,7 @@ overflowing. The scale is an integer (16x32 = 8x16 at scale 2).
 
 **A generated image (QR code)**: `qr_code.*` (pure logic) wraps the vendored `lib/qrcodegen`:
 `qrEncode()` picks the version, the error correction and the largest integer scale for the Tag,
-`qrDraw()` writes the code, centered, into a 1-bit plane (bit 1 = black, like a BMP pixel). The
+`qrDraw()` writes the code, centered, into a 1-bit plane (bit 1 = paper, bit 0 = ink; the whole plane is filled, margins included). The
 plane goes to `txPrepareBuffer()` (`tx_engine`), which encodes it for the current Tag exactly like
 a BMP read from the SD card: any future generated image (Tarot…) uses the same path. The screens
 are in `screens_create.cpp`; the send steps they share with `screens_send.cpp` are declared in

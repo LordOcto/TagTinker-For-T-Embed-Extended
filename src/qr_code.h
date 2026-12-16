@@ -39,8 +39,15 @@ bool qrModule(const QrCode& qr, int x, int y);
 uint16_t qrSidePx(const QrCode& qr);
 
 /*
- * Draws the code, centered, into a width x height plane of 1 bit per pixel (bit = 1: dark,
- * the same polarity as a black pixel of a BMP). plane must be zeroed and hold
- * planes::byteCount(width * height) bytes.
+ * Plane bits as the Tag shows them: 1 = paper (white), 0 = ink (black). Measured on a real Tag
+ * in V1.7.0, where the opposite choice printed a white code on a black background.
+ */
+constexpr uint8_t kQrPaperBit = 1;
+constexpr uint8_t kQrInkBit = 0;
+
+/*
+ * Draws the code, centered, into a width x height plane of 1 bit per pixel: the whole plane is
+ * first filled with paper (quiet zone and margins included), then the dark modules are drawn in
+ * ink. plane needs no initialisation but must hold planes::byteCount(width * height) bytes.
  */
 void qrDraw(const QrCode& qr, uint16_t width, uint16_t height, uint8_t* plane);

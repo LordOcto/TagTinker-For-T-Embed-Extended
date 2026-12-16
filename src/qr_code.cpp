@@ -57,6 +57,7 @@ uint16_t qrSidePx(const QrCode& qr) {
 }
 
 void qrDraw(const QrCode& qr, uint16_t width, uint16_t height, uint8_t* plane) {
+    memset(plane, kQrPaperBit ? 0xFF : 0x00, planes::byteCount((size_t)width * height));
     const int side = qrSidePx(qr);
     const int originX = ((int)width - side) / 2 + kQrQuietModules * qr.scale;
     const int originY = ((int)height - side) / 2 + kQrQuietModules * qr.scale;
@@ -69,7 +70,7 @@ void qrDraw(const QrCode& qr, uint16_t width, uint16_t height, uint8_t* plane) {
                 for(int dx = 0; dx < qr.scale; dx++) {
                     const int px = originX + mx * qr.scale + dx;
                     if(px < 0 || px >= (int)width) continue;
-                    planes::set(plane, (size_t)py * width + (size_t)px, 1);
+                    planes::set(plane, (size_t)py * width + (size_t)px, kQrInkBit);
                 }
             }
         }

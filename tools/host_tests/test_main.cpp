@@ -844,9 +844,10 @@ static void test_sync_plan() {
 
 /* ---------------- QR code ---------------- */
 
+/* Pixels drawn in ink (bit kQrInkBit); the padding bits after the last pixel are not counted. */
 static size_t countDark(const uint8_t* plane, size_t pixels) {
     size_t n = 0;
-    for(size_t i = 0; i < pixels; i++) n += planes::get(plane, i);
+    for(size_t i = 0; i < pixels; i++) n += (planes::get(plane, i) == kQrInkBit) ? 1U : 0U;
     return n;
 }
 
@@ -868,7 +869,9 @@ static void test_qr_code() {
     /* drawing: the dark pixel count is the dark module count times scale^2, margins stay light */
     {
         const uint16_t w = 296, h = 128;
-        uint8_t* plane = (uint8_t*)calloc(planes::byteCount((size_t)w * h), 1);
+        /* the plane starts as garbage: qrDraw must fill it completely (paper first, then ink) */
+        uint8_t* plane = (uint8_t*)malloc(planes::byteCount((size_t)w * h));
+        memset(plane, 0x5A, planes::byteCount((size_t)w * h));
         qrDraw(qr, w, h, plane);
         size_t darkModules = 0;
         for(int y = 0; y < qr.modules; y++)
@@ -878,12 +881,16 @@ static void test_qr_code() {
         const int side = qrSidePx(qr);
         const int ox = (w - side) / 2 + kQrQuietModules * qr.scale;
         const int oy = (h - side) / 2 + kQrQuietModules * qr.scale;
-        CHECK(planes::get(plane, (size_t)oy * w + ox) == 1);
-        CHECK(planes::get(plane, (size_t)(oy - 1) * w + ox) == 0 && planes::get(plane, (size_t)oy * w + ox - 1) == 0);
+        CHECK(planes::get(plane, (size_t)oy * w + ox) == kQrInkBit);
+        CHECK(planes::get(plane, (size_t)(oy - 1) * w + ox) == kQrPaperBit &&
+              planes::get(plane, (size_t)oy * w + ox - 1) == kQrPaperBit);
         bool marginsLight = true;
-        for(int x = 0; x < w; x++) marginsLight = marginsLight && !planes::get(plane, (size_t)(oy - 1) * w + x);
-        for(int y = 0; y < h; y++) marginsLight = marginsLight && !planes::get(plane, (size_t)y * w + (ox - 1));
+        for(int x = 0; x < w; x++) marginsLight = marginsLight && planes::get(plane, (size_t)(oy - 1) * w + x) == kQrPaperBit;
+        for(int y = 0; y < h; y++) marginsLight = marginsLight && planes::get(plane, (size_t)y * w + (ox - 1)) == kQrPaperBit;
         CHECK(marginsLight);
+        /* corners of the Tag are paper too: a black frame around the code was the V1.7.0 defect */
+        CHECK(planes::get(plane, 0) == kQrPaperBit && planes::get(plane, (size_t)w * h - 1) == kQrPaperBit);
+        CHECK(kQrPaperBit == 1 && kQrInkBit == 0); /* polarity measured on a real Tag */
         free(plane);
     }
 
@@ -932,7 +939,7 @@ static void test_qr_code() {
         int minX = w, maxX = -1;
         for(int y = 0; y < h; y++)
             for(int x = 0; x < w; x++)
-                if(planes::get(plane, (size_t)y * w + x)) { if(x < minX) minX = x; if(x > maxX) maxX = x; }
+                if(planes::get(plane, (size_t)y * w + x) == kQrInkBit) { if(x < minX) minX = x; if(x > maxX) maxX = x; }
         CHECK(maxX >= minX);
         CHECK(abs(minX - (w - 1 - maxX)) <= qr.scale * 2); /* same margin left and right (within rounding) */
         free(plane);
