@@ -21,7 +21,7 @@ FOOT_SPEED;Turn: speed  Hold: back;Tourner: vitesse  Appui long: retour;Girar: v
 FOOT_PRESS_CANCEL;Press button to cancel;Appuyez sur le bouton pour annuler;Pulsa el botón para cancelar;Premi il pulsante per annullare;Prima o botão para cancelar;Taste drücken zum Abbrechen;52
 FOOT_PRESS_STOP;Press the button to stop;Appuyez sur le bouton pour arrêter;Pulsa el botón para detener;Premi il pulsante per fermare;Prima o botão para parar;Taste drücken zum Stoppen;52
 FOOT_PNG;Turn: prev/next  Click: reload  Hold: back;Tourner: préc/suiv  Clic: recharger  Long: retour;Girar: ant/sig  Clic: recargar  Mantener: volver;Ruota: prec/succ  Clic: ricarica  Tieni: indietro;Rodar: ant/seg  Clique: recarregar  Manter: voltar;Drehen: Bild  Klick: neu laden  Halten: zurück;52
-FOOT_QR;Click: send  Hold: edit text;Clic: envoyer  Appui long: modifier;Clic: enviar  Mantener: editar;Clic: invia  Tieni: modifica;Clique: enviar  Manter: editar;Klick: senden  Halten: ändern;52
+FOOT_QR;Click: actions  Hold: back;Clic: actions  Appui long: retour;Clic: acciones  Mantener: volver;Clic: azioni  Tieni: indietro;Clique: ações  Manter: voltar;Klick: Aktionen  Halten: zurück;52
 FOOT_FONT;Click: next page  Hold: back;Clic: page suivante  Appui long: retour;Clic: página siguiente  Mantener: volver;Clic: pagina successiva  Tieni: indietro;Clique: página seguinte  Manter: voltar;Klick: nächste Seite  Halten: zurück;52
 MENU_LABELS;Tag management;Gestion des tags;Gestión de tags;Gestione tag;Gestão de tags;Tags verwalten;38
 MENU_SEND;Send a BMP image;Envoyer une image BMP;Enviar una imagen BMP;Invia un'immagine BMP;Enviar uma imagem BMP;BMP-Bild senden;38
@@ -44,6 +44,16 @@ QR_EMPTY;Enter a text first.;Saisissez d'abord un texte.;Introduzca primero un t
 QR_TOO_LONG;Too long for this Tag.;Trop long pour ce tag.;Demasiado largo para este tag.;Troppo lungo per questo tag.;Demasiado longo para este tag.;Zu lang für diesen Tag.;38
 QR_TOO_LONG_HINT;Shorten the text.;Raccourcissez le texte.;Acorte el texto.;Accorcia il testo.;Encurte o texto.;Text kürzen.;38
 QR_INFO;v%u  %ux%u  x%u;v%u  %ux%u  x%u;v%u  %ux%u  x%u;v%u  %ux%u  x%u;v%u  %ux%u  x%u;v%u  %ux%u  x%u;38
+QR_NEW;New QR code;Nouveau QR code;Nuevo código QR;Nuovo QR code;Novo código QR;Neuer QR-Code;38
+QR_DEMO;Demo: project page;Démo : page du projet;Demo: página del proyecto;Demo: pagina del progetto;Demo: página do projeto;Demo: Projektseite;38
+QR_SEND;Send to a Tag;Envoyer sur un Tag;Enviar a un Tag;Invia a un Tag;Enviar para um Tag;An einen Tag senden;38
+QR_SAVE;Save;Enregistrer;Guardar;Salva;Guardar;Speichern;38
+QR_EDIT;Edit the text;Modifier le texte;Editar el texto;Modifica il testo;Editar o texto;Text ändern;38
+QR_DELETE;Delete;Supprimer;Borrar;Elimina;Apagar;Löschen;38
+QR_SAVED;QR code saved.;QR code enregistré.;Código QR guardado.;QR code salvato.;Código QR guardado.;QR-Code gespeichert.;38
+QR_ALREADY;Already saved.;Déjà enregistré.;Ya guardado.;Già salvato.;Já guardado.;Bereits gespeichert.;38
+QR_LIST_FULL;The list is full.;La liste est pleine.;La lista está llena.;La lista è piena.;A lista está cheia.;Die Liste ist voll.;38
+QR_LIST_FULL_HINT;Delete one first.;Supprimez-en un d'abord.;Borre uno primero.;Eliminane prima uno.;Apague um primeiro.;Zuerst einen löschen.;38
 LM_SELECT;Select profile;Choisir un profil;Elegir perfil;Scegli profilo;Escolher perfil;Profil wählen;38
 LM_ADD;Add profile;Ajouter un profil;Añadir perfil;Aggiungi profilo;Adicionar perfil;Profil hinzufügen;38
 LM_RENAME;Rename profile;Renommer le profil;Renombrar perfil;Rinomina profilo;Renomear perfil;Profil umbenennen;38

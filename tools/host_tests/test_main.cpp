@@ -19,6 +19,7 @@
 #include "pixel_planes.h"
 #include "profile_list.h"
 #include "qr_code.h"
+#include "qr_list.h"
 #include "secret_codes.h"
 #include "settings.h"
 #include "tagtinker_proto.h"
@@ -946,6 +947,59 @@ static void test_qr_code() {
     }
 }
 
+/* ---------------- saved QR codes ---------------- */
+
+static void test_qr_list() {
+    QrList list;
+    int idx = -1;
+    CHECK(list.count == 0 && list.find("a") == -1 && list.find(NULL) == -1);
+    CHECK(list.add("", &idx) == QrAdd::Empty && list.add(NULL, &idx) == QrAdd::Empty && list.count == 0);
+
+    CHECK(list.add("https://a.example", &idx) == QrAdd::Saved && idx == 0 && list.count == 1);
+    CHECK(list.add("second", &idx) == QrAdd::Saved && idx == 1);
+    /* the same text is never stored twice, and the index of the existing entry is reported */
+    CHECK(list.add("https://a.example", &idx) == QrAdd::Duplicate && idx == 0 && list.count == 2);
+    CHECK(list.add("https://a.example", NULL) == QrAdd::Duplicate);
+    CHECK(list.find("second") == 1 && list.find("seco") == -1 && list.find("second ") == -1);
+
+    /* replace: same text on the same entry is fine, another entry's text is refused */
+    CHECK(list.replace(1, "second edited") == QrAdd::Saved && strcmp(list.items[1], "second edited") == 0);
+    CHECK(list.replace(1, "second edited") == QrAdd::Saved);
+    CHECK(list.replace(1, "https://a.example") == QrAdd::Duplicate && strcmp(list.items[1], "second edited") == 0);
+    CHECK(list.replace(1, "") == QrAdd::Empty && list.replace(5, "x") == QrAdd::Full);
+
+    /* the list is bounded */
+    for(int i = list.count; i < kMaxSavedQr; i++) {
+        char t[16];
+        snprintf(t, sizeof(t), "entry %d", i);
+        CHECK(list.add(t, NULL) == QrAdd::Saved);
+    }
+    CHECK(list.count == kMaxSavedQr && list.add("one too many", &idx) == QrAdd::Full);
+    CHECK(list.add("https://a.example", &idx) == QrAdd::Duplicate); /* a duplicate is reported even when full */
+
+    /* remove shifts the following entries up and clears the freed slot */
+    char third[kQrTextMax + 1];
+    strcpy(third, list.items[2]);
+    list.remove(1);
+    CHECK(list.count == kMaxSavedQr - 1 && strcmp(list.items[1], third) == 0);
+    CHECK(list.items[kMaxSavedQr - 1][0] == '\0');
+    list.remove(200); /* out of range: ignored */
+    CHECK(list.count == kMaxSavedQr - 1);
+    while(list.count) list.remove(0);
+    CHECK(list.count == 0 && list.find("https://a.example") == -1);
+
+    /* texts longer than the editor limit are cut, never overflow */
+    char longText[kQrTextMax + 40];
+    memset(longText, 'x', sizeof(longText));
+    longText[sizeof(longText) - 1] = '\0';
+    CHECK(list.add(longText, &idx) == QrAdd::Saved && strlen(list.items[idx]) == kQrTextMax);
+
+    /* the built-in demo code points to the project page and always fits a Tag of 296x128 */
+    CHECK(strncmp(kQrDemoText, "https://github.com/", 19) == 0 && strlen(kQrDemoText) <= kQrTextMax);
+    QrCode qr;
+    CHECK(qrEncode(kQrDemoText, 128, &qr) == QrStatus::Ok);
+}
+
 /* ---------------- hidden barcodes ---------------- */
 
 static void test_secret_codes() {
@@ -990,6 +1044,7 @@ int main() {
         {"synchro au demarrage", test_sync_plan},
         {"hidden barcodes", test_secret_codes},
         {"QR code", test_qr_code},
+        {"saved QR codes", test_qr_list},
     };
     for(auto& t : tests) {
         const int before = g_failed;
