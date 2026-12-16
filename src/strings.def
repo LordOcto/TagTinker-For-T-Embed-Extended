@@ -43,6 +43,7 @@ X(FOOT_SPEED, "Turn: speed  Hold: back", "Tourner: vitesse  Appui long: retour",
 X(FOOT_PRESS_CANCEL, "Press button to cancel", "Appuyez sur le bouton pour annuler", "Pulsa el botón para cancelar", "Premi il pulsante per annullare", "Prima o botão para cancelar", "Taste drücken zum Abbrechen")
 X(FOOT_PRESS_STOP, "Press the button to stop", "Appuyez sur le bouton pour arrêter", "Pulsa el botón para detener", "Premi il pulsante per fermare", "Prima o botão para parar", "Taste drücken zum Stoppen")
 X(FOOT_PNG, "Turn: prev/next  Click: reload  Hold: back", "Tourner: préc/suiv  Clic: recharger  Long: retour", "Girar: ant/sig  Clic: recargar  Mantener: volver", "Ruota: prec/succ  Clic: ricarica  Tieni: indietro", "Rodar: ant/seg  Clique: recarregar  Manter: voltar", "Drehen: Bild  Klick: neu laden  Halten: zurück")
+X(FOOT_QR, "Click: send  Hold: edit text", "Clic: envoyer  Appui long: modifier", "Clic: enviar  Mantener: editar", "Clic: invia  Tieni: modifica", "Clique: enviar  Manter: editar", "Klick: senden  Halten: ändern")
 X(FOOT_FONT, "Click: next page  Hold: back", "Clic: page suivante  Appui long: retour", "Clic: página siguiente  Mantener: volver", "Clic: pagina successiva  Tieni: indietro", "Clique: página seguinte  Manter: voltar", "Klick: nächste Seite  Halten: zurück")
 
 /* ---- Main menu, warning, about ---- */
@@ -51,7 +52,6 @@ X(MENU_SEND, "Send a BMP image", "Envoyer une image BMP", "Enviar una imagen BMP
 X(MENU_CREATE, "Create content", "Créer un contenu", "Crear contenido", "Crea contenuto", "Criar conteúdo", "Inhalt erstellen")
 X(MENU_SETTINGS, "Settings", "Réglages", "Ajustes", "Impostazioni", "Definições", "Einstellungen")
 X(MENU_ABOUT, "About", "À propos", "Acerca de", "Informazioni", "Sobre", "Info")
-X(FEATURE_SOON, "Feature not available yet.", "Fonction pas encore disponible.", "Función aún no disponible.", "Funzione non ancora disponibile.", "Função ainda não disponível.", "Funktion noch nicht verfügbar.")
 X(WARN_TITLE, "Warning", "Avertissement", "Advertencia", "Avviso", "Aviso", "Warnung")
 X(WARN_1, "Research / tags that you", "Recherche / tags que vous", "Investigación / tags que", "Ricerca / solo tag di", "Pesquisa / tags que", "Forschung / nur Tags,")
 X(WARN_2, "own only. Do not modify", "possédez uniquement. Ne modifiez", "posea. No modifique las", "tua proprietà. Non modificare", "possui. Não modifique as", "die Ihnen gehören. Keine")
@@ -61,6 +61,15 @@ X(ABOUT_1, "TagTinker T-Embed (GPL-3.0)", "TagTinker T-Embed (GPL-3.0)", "TagTin
 X(ABOUT_2, "Based on: i12bp8/TagTinker", "Base: i12bp8/TagTinker", "Basado en: i12bp8/TagTinker", "Basato su: i12bp8/TagTinker", "Baseado em: i12bp8/TagTinker", "Basiert auf: i12bp8/TagTinker")
 X(ABOUT_3, "Protocol: research by furrtek", "Protocole: recherches de furrtek", "Protocolo: investigación de furrtek", "Protocollo: ricerche di furrtek", "Protocolo: pesquisa de furrtek", "Protokoll: Forschung von furrtek")
 X(ABOUT_4, "Use: your own tags", "Usage: vos propres tags", "Uso: sus propios tags", "Uso: solo tag propri", "Uso: os seus tags", "Nutzung: eigene Tags")
+
+/* ---- Create content: QR code ---- */
+X(CREATE_QR, "QR code", "QR code", "Código QR", "QR code", "Código QR", "QR-Code")
+X(CREATE_QR_TEXT, "QR code text", "Texte du QR code", "Texto del código QR", "Testo del QR code", "Texto do código QR", "QR-Code-Text")
+X(QR_PROMPT, "Text", "Texte", "Texto", "Testo", "Texto", "Text")
+X(QR_EMPTY, "Enter a text first.", "Saisissez d'abord un texte.", "Introduzca primero un texto.", "Inserisci prima un testo.", "Introduza primeiro um texto.", "Geben Sie zuerst einen Text ein.")
+X(QR_TOO_LONG, "Too long for this Tag.", "Trop long pour ce tag.", "Demasiado largo para este tag.", "Troppo lungo per questo tag.", "Demasiado longo para este tag.", "Zu lang für diesen Tag.")
+X(QR_TOO_LONG_HINT, "Shorten the text.", "Raccourcissez le texte.", "Acorte el texto.", "Accorcia il testo.", "Encurte o texto.", "Text kürzen.")
+X(QR_INFO, "v%u  %ux%u  x%u", "v%u  %ux%u  x%u", "v%u  %ux%u  x%u", "v%u  %ux%u  x%u", "v%u  %ux%u  x%u", "v%u  %ux%u  x%u")
 
 /* ---- Profile management ---- */
 X(LM_SELECT, "Select profile", "Choisir un profil", "Elegir perfil", "Scegli profilo", "Escolher perfil", "Profil wählen")

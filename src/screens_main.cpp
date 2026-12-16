@@ -26,10 +26,6 @@ void screenAbout() {
     showMessage(tr(STR_MENU_ABOUT), COL_FG, tr(STR_ABOUT_1), tr(STR_ABOUT_2), tr(STR_ABOUT_3), tr(STR_ABOUT_4));
 }
 
-void screenCreateContent() {
-    showMessage(tr(STR_MENU_CREATE), COL_WARN, tr(STR_FEATURE_SOON));
-}
-
 void runMainMenu() {
     static int sel = 0;
     sel = runList(TAGTINKER_MAIN_TITLE, mainLabel, MAIN_COUNT, sel);
