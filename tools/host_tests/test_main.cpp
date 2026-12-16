@@ -557,6 +557,38 @@ static void test_keyboard() {
     rowStr(qw[3], s); CHECK(strcmp(s, "ZXCVBNM") == 0);
     rowStr(az[0], s); CHECK(strcmp(s, "1234567890") == 0);
 
+    /* Case key: exactly one per layout, on the last row; letters follow the case flag, the rest never changes */
+    for(int layout = 0; layout < 2; layout++) {
+        const KbRow* rows = kbLayout(layout);
+        int caseKeys = 0;
+        for(int r = 0; r < kKbRows; r++)
+            for(int i = 0; i < rows[r].count; i++) {
+                const KbKey& k = rows[r].keys[i];
+                if(k.kind == KB_CASE) { caseKeys++; CHECK(r == kKbRows - 1); }
+                if(k.kind != KB_CHAR) continue;
+                const char up = kbKeyChar(k, false), low = kbKeyChar(k, true);
+                CHECK(up == k.label[0]);
+                if(up >= 'A' && up <= 'Z') CHECK(low == up + 32);
+                else CHECK(low == up);
+            }
+        CHECK(caseKeys == 1);
+    }
+    /* characters needed by common links are on the keyboard (letters and digits aside) */
+    {
+        const char* needed = "-_.:/?#@!&+=%()',;";
+        const KbRow* rows = kbLayout(0);
+        for(const char* c = needed; *c; c++) {
+            bool found = false;
+            for(int r = 0; r < kKbRows; r++)
+                for(int i = 0; i < rows[r].count; i++)
+                    if(rows[r].keys[i].kind == KB_CHAR && rows[r].keys[i].label[0] == *c) found = true;
+            CHECK(found);
+        }
+    }
+    /* what the editor shows of a long text */
+    CHECK(strcmp(kbTail("abcdef", 3), "def") == 0 && strcmp(kbTail("abc", 3), "abc") == 0);
+    CHECK(strcmp(kbTail("ab", 10), "ab") == 0 && strcmp(kbTail("", 5), "") == 0 && strcmp(kbTail("abc", 0), "") == 0);
+
     /* The three commands exist on the bottom row of letters. */
     int cmds = 0;
     for(int i = 0; i < az[3].count; i++) if(az[3].keys[i].kind != KB_CHAR) cmds++;

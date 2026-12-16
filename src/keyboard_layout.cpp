@@ -1,5 +1,7 @@
 #include "keyboard_layout.h"
 
+#include <string.h>
+
 namespace {
 
 #define KC(c) {c, 1, KB_CHAR}
@@ -17,7 +19,7 @@ const KbKey kQw3[] = {KC("Z"), KC("X"), KC("C"), KC("V"), KC("B"), KC("N"), KC("
                       {"SPC", 1, KB_SPACE}, {"DEL", 1, KB_DEL}, {"OK", 1, KB_OK}};
 /* Common special characters */
 const KbKey kSp1[] = {KC("-"), KC("_"), KC("."), KC(","), KC(":"), KC(";"), KC("!"), KC("?"), KC("@"), KC("#")};
-const KbKey kSp2[] = {KC("&"), KC("+"), KC("/"), KC("("), KC(")"), KC("'"), KC("*"), KC("="), KC("%"), KC("$")};
+const KbKey kSp2[] = {KC("&"), KC("+"), KC("/"), KC("("), KC(")"), KC("'"), KC("*"), KC("="), KC("%"), {"aA", 1, KB_CASE}};
 
 #define ROW(a) {a, (uint8_t)(sizeof(a) / sizeof(a[0]))}
 const KbRow kAzerty[kKbRows] = {ROW(kNum), ROW(kAz1), ROW(kAz2), ROW(kAz3), ROW(kSp1), ROW(kSp2)};
@@ -61,4 +63,15 @@ KbPos kbStepRow(const KbRow* rows, KbPos pos, int dir) {
     pos.row = (pos.row + dir + kKbRows) % kKbRows;
     pos.idx = kbKeyAtCol(rows[pos.row], col);
     return pos;
+}
+
+char kbKeyChar(const KbKey& key, bool lower) {
+    const char c = key.label[0];
+    if(lower && c >= 'A' && c <= 'Z') return (char)(c + ('a' - 'A'));
+    return c;
+}
+
+const char* kbTail(const char* text, size_t window) {
+    const size_t len = strlen(text);
+    return len > window ? text + (len - window) : text;
 }

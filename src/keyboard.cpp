@@ -1,5 +1,5 @@
 /*
- * Profile name entry keyboard:
+ * Text entry keyboard (profile name, QR code text):
  *   - wheel alone: next / previous key (moves to the neighbouring row at the end of a row)
  *   - Back key (GPIO6) held + wheel: row change, column kept
  *   - click: confirms the key; long press: cancels
@@ -19,12 +19,19 @@
 
 namespace {
 
-void drawKeyboard(const KbRow* rows, KbPos sel, const char* buf) {
+constexpr int kScreenChars = (SCR_W - 12) / 8; /* characters of the 8x16 font on the entry line */
+
+void drawKeyboard(const KbRow* rows, KbPos sel, const char* buf, const TextEditSpec& spec, bool lower) {
     constexpr int keyW = 30, keyH = 17, gapX = 2, gapY = 1, left = 1, top = 45;
 
-    clearScreen(tr(STR_NAME_TITLE));
-    char preview[48];
-    snprintf(preview, sizeof(preview), "%s: %s_", tr(STR_NAME_LABEL), buf);
+    clearScreen(tr(spec.title));
+    char prefix[32];
+    if(spec.showCount) snprintf(prefix, sizeof(prefix), "%s %u/%u: ", tr(spec.prompt), (unsigned)strlen(buf), (unsigned)spec.maxLen);
+    else snprintf(prefix, sizeof(prefix), "%s: ", tr(spec.prompt));
+    /* a long text scrolls: only its end is shown, the cursor stays visible */
+    const int room = kScreenChars - (int)strlen(prefix) - 1;
+    char preview[kScreenChars + 8];
+    snprintf(preview, sizeof(preview), "%s%s_", prefix, kbTail(buf, room > 1 ? (size_t)room : 1U));
     drawText(kFont8x16, preview, 6, 27, COL_FG, COL_BG, 1, Align::Left, SCR_W - 12);
 
     for(int r = 0; r < kKbRows; ++r) {
@@ -37,9 +44,13 @@ void drawKeyboard(const KbRow* rows, KbPos sel, const char* buf) {
             const bool active = (r == sel.row && i == sel.idx);
             const uint16_t bg = active ? COL_SEL : COL_BG;
             tft.fillRoundRect(x, y, w, keyH, 2, bg);
-            /* text always white; letters in 8x16, commands (SPC, DEL, OK) in 6x12 */
+            /* text always white; letters in 8x16, commands (SPC, DEL, OK, case) in 6x12 */
             const PixelFont& kf = (k.kind == KB_CHAR) ? kFont8x16 : kFont6x12;
-            drawText(kf, k.label, x + w / 2, y + (keyH - kf.height) / 2, COL_FG, bg, 1, Align::Center);
+            char label[4] = {0, 0, 0, 0};
+            if(k.kind == KB_CHAR) label[0] = kbKeyChar(k, lower);
+            else if(k.kind == KB_CASE) strcpy(label, lower ? "abc" : "ABC");
+            else strncpy(label, k.label, sizeof(label) - 1);
+            drawText(kf, label, x + w / 2, y + (keyH - kf.height) / 2, COL_FG, bg, 1, Align::Center);
             if(!active) tft.drawRoundRect(x, y, w, keyH, 2, COL_DIM); /* border drawn after the text: never clipped by the glyph cell */
             col += k.span;
         }
@@ -58,15 +69,17 @@ void trim(char* buf) {
 
 }  // namespace
 
-bool editProfileName(char* target) {
+bool editText(const TextEditSpec& spec, char* text) {
     const KbRow* rows = kbLayout(settings().keyboardLayout);
-    char buf[kProfileNameLen + 1] = {0};
-    profileCopyName(buf, target);
-    int length = (int)strlen(buf);
+    const size_t maxLen = spec.maxLen < kTextEditMax ? spec.maxLen : kTextEditMax;
+    char buf[kTextEditMax + 1] = {0};
+    strncpy(buf, text, maxLen);
+    size_t length = strlen(buf);
+    bool lower = false;
     KbPos sel = {kKbFirstLetterRow, 0};
 
     for(;;) {
-        drawKeyboard(rows, sel, buf);
+        drawKeyboard(rows, sel, buf, spec, lower);
 
         const Ev e = waitEvent();
         if(e == EV_CW || e == EV_CCW) {
@@ -78,13 +91,13 @@ bool editProfileName(char* target) {
             const KbKey& k = rows[sel.row].keys[sel.idx];
             switch(k.kind) {
             case KB_CHAR:
-                if(length < kProfileNameLen) {
-                    buf[length++] = k.label[0];
+                if(length < maxLen) {
+                    buf[length++] = kbKeyChar(k, lower);
                     buf[length] = '\0';
                 }
                 break;
             case KB_SPACE:
-                if(length < kProfileNameLen) {
+                if(length < maxLen) {
                     buf[length++] = ' ';
                     buf[length] = '\0';
                 }
@@ -92,19 +105,32 @@ bool editProfileName(char* target) {
             case KB_DEL:
                 if(length > 0) buf[--length] = '\0';
                 break;
+            case KB_CASE:
+                lower = !lower;
+                break;
             default: /* KB_OK */
                 trim(buf);
-                length = (int)strlen(buf);
+                length = strlen(buf);
                 if(length == 0) {
-                    showMessage(tr(STR_NAME_TITLE), COL_WARN, tr(STR_NAME_EMPTY));
+                    showMessage(tr(spec.title), COL_WARN, tr(spec.emptyMsg));
                 } else {
-                    profileCopyName(target, buf);
+                    strncpy(text, buf, maxLen);
+                    text[maxLen] = '\0';
                     return true;
                 }
                 break;
             }
         }
     }
+}
+
+bool editProfileName(char* target) {
+    const TextEditSpec spec = {STR_NAME_TITLE, STR_NAME_LABEL, STR_NAME_EMPTY, kProfileNameLen, false};
+    char buf[kProfileNameLen + 1] = {0};
+    profileCopyName(buf, target);
+    if(!editText(spec, buf)) return false;
+    profileCopyName(target, buf);
+    return true;
 }
 
 bool editBarcode(char* target) {

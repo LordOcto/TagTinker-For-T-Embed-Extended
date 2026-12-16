@@ -3,12 +3,15 @@
  *
  * 6 rows: digits / 3 rows of letters (strict AZERTY or QWERTY) / 2 rows of
  * special characters. Each key spans 1 or more columns out of 10.
+ * The last special row ends with a case key (KB_CASE): letters are typed in capitals
+ * until it is pressed, then in lower case (links are case sensitive).
  */
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 
-enum KbKind : uint8_t { KB_CHAR, KB_SPACE, KB_DEL, KB_OK };
+enum KbKind : uint8_t { KB_CHAR, KB_SPACE, KB_DEL, KB_OK, KB_CASE };
 
 struct KbKey {
     const char* label;
@@ -44,3 +47,9 @@ KbPos kbStepLinear(const KbRow* rows, KbPos pos, int dir);
 
 /* Back + wheel: next/previous row, keeping the column. */
 KbPos kbStepRow(const KbRow* rows, KbPos pos, int dir);
+
+/* Character typed by a KB_CHAR key. Letters follow the case flag, everything else is unchanged. */
+char kbKeyChar(const KbKey& key, bool lower);
+
+/* Last `window` characters of text (the whole text if it is shorter): what the editor shows. */
+const char* kbTail(const char* text, size_t window);
