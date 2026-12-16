@@ -82,7 +82,7 @@ void addProfile() {
         showMessage(tr(STR_BARCODE), COL_ERR, tr(STR_BARCODE_INVALID));
         return;
     }
-    snprintf(item.name, sizeof(item.name), "LABEL %u", (unsigned)(list.count + 1));
+    snprintf(item.name, sizeof(item.name), "TAG %u", (unsigned)(list.count + 1));
     if(!editProfileName(item.name)) return;
     list.add(item);
     profilesSave();
@@ -131,7 +131,7 @@ void labelManagementLabel(int idx, char* out, size_t n) {
 
 }  // namespace
 
-void screenLabelManagement() {
+void screenTagManagement() {
     int sel = 0;
     for(;;) {
         sel = runList(tr(STR_MENU_LABELS), labelManagementLabel, LM_COUNT, sel);

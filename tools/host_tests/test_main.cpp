@@ -170,6 +170,19 @@ static void test_i18n() {
                 CHECK(fontHasGlyph(cp));
             }
 
+            /* one word for tags in every language: no label / etiqueta / etichetta / Etikett */
+            {
+                char low[96];
+                size_t k = 0;
+                for(; s[k] && k + 1 < sizeof(low); k++) low[k] = (char)((s[k] >= 'A' && s[k] <= 'Z') ? s[k] + 32 : s[k]);
+                low[k] = '\0';
+                const char* banned[] = {"label", "tiquet", "etichett", "etikett"};
+                for(const char* b : banned) {
+                    if(strstr(low, b)) printf("  term to replace by 'tag' lang=%d id=%d '%s'\n", l, id, s);
+                    CHECK(strstr(low, b) == NULL);
+                }
+            }
+
             /* largeur a l'ecran */
             const size_t len = displayLength(s);
             size_t limit = 38; /* police 8x16 : 304 px */
@@ -697,7 +710,7 @@ static void test_config() {
     Settings sp; Lang lp = Lang::EN; ProfileList plp;
     r = configParse(profs, strlen(profs), &sp, &lp, &plp);
     CHECK(r.recognized && r.profiles == 2 && r.profilesReplaced && r.ignored == 2);
-    CHECK(plp.count == 2 && strcmp(plp.items[1].name, "LABEL 3") == 0 && plp.active == 1);
+    CHECK(plp.count == 2 && strcmp(plp.items[1].name, "TAG 3") == 0 && plp.active == 1);
 
     /* Fichier sans aucune cle connue : non reconnu. */
     const char* other = "hello world\nfoo=bar\n";

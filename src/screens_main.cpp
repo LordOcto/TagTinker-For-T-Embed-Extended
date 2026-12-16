@@ -34,7 +34,7 @@ void runMainMenu() {
     static int sel = 0;
     sel = runList(TAGTINKER_MAIN_TITLE, mainLabel, MAIN_COUNT, sel);
     switch(sel) {
-    case MAIN_LABELS: screenLabelManagement(); break;
+    case MAIN_LABELS: screenTagManagement(); break;
     case MAIN_SEND: screenSend(); break;
     case MAIN_CREATE: screenCreateContent(); break;
     case MAIN_SETTINGS: screenSettings(); break;

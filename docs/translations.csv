@@ -22,21 +22,21 @@ FOOT_PRESS_CANCEL;Press button to cancel;Appuyez sur le bouton pour annuler;Puls
 FOOT_PRESS_STOP;Press the button to stop;Appuyez sur le bouton pour arrêter;Pulsa el botón para detener;Premi il pulsante per fermare;Prima o botão para parar;Taste drücken zum Stoppen;52
 FOOT_PNG;Turn: prev/next  Click: reload  Hold: back;Tourner: préc/suiv  Clic: recharger  Long: retour;Girar: ant/sig  Clic: recargar  Mantener: volver;Ruota: prec/succ  Clic: ricarica  Tieni: indietro;Rodar: ant/seg  Clique: recarregar  Manter: voltar;Drehen: Bild  Klick: neu laden  Halten: zurück;52
 FOOT_FONT;Click: next page  Hold: back;Clic: page suivante  Appui long: retour;Clic: página siguiente  Mantener: volver;Clic: pagina successiva  Tieni: indietro;Clique: página seguinte  Manter: voltar;Klick: nächste Seite  Halten: zurück;52
-MENU_LABELS;Label management;Gestion des étiquettes;Gestión de etiquetas;Gestione etichette;Gestão de etiquetas;Etiketten verwalten;38
+MENU_LABELS;Tag management;Gestion des tags;Gestión de tags;Gestione tag;Gestão de tags;Tags verwalten;38
 MENU_SEND;Send a BMP image;Envoyer une image BMP;Enviar una imagen BMP;Invia un'immagine BMP;Enviar uma imagem BMP;BMP-Bild senden;38
 MENU_CREATE;Create content;Créer un contenu;Crear contenido;Crea contenuto;Criar conteúdo;Inhalt erstellen;38
 MENU_SETTINGS;Settings;Réglages;Ajustes;Impostazioni;Definições;Einstellungen;38
 MENU_ABOUT;About;À propos;Acerca de;Informazioni;Sobre;Info;38
 FEATURE_SOON;Feature not available yet.;Fonction pas encore disponible.;Función aún no disponible.;Funzione non ancora disponibile.;Função ainda não disponível.;Funktion noch nicht verfügbar.;38
 WARN_TITLE;Warning;Avertissement;Advertencia;Avviso;Aviso;Warnung;38
-WARN_1;Research / labels that you;Recherche / étiquettes que vous;Investigación / etiquetas que;Ricerca / solo etichette di;Pesquisa / etiquetas que;Forschung / nur Etiketten,;38
+WARN_1;Research / tags that you;Recherche / tags que vous;Investigación / tags que;Ricerca / solo tag di;Pesquisa / tags que;Forschung / nur Tags,;38
 WARN_2;own only. Do not modify;possédez uniquement. Ne modifiez;posea. No modifique las;tua proprietà. Non modificare;possui. Não modifique as;die Ihnen gehören. Keine;38
-WARN_3;store labels.;pas les étiquettes d'un magasin.;etiquetas de una tienda.;le etichette di un negozio.;etiquetas de uma loja.;Ladenetiketten verändern.;38
-WARN_4;Removed battery = unusable tag.;Pile retirée = tag inutilisable.;Sin pila = etiqueta inservible.;Senza batteria = etichetta inutile.;Sem pilha = etiqueta inutilizável.;Ohne Batterie = Etikett unbrauchbar.;38
+WARN_3;store tags.;pas les tags d'un magasin.;tags de una tienda.;i tag di un negozio.;tags de uma loja.;Shop-Tags verändern.;38
+WARN_4;Removed battery = unusable tag.;Pile retirée = tag inutilisable.;Sin pila = tag inservible.;Senza batteria = tag inutile.;Sem pilha = tag inutilizável.;Ohne Batterie = Tag unbrauchbar.;38
 ABOUT_1;TagTinker T-Embed (GPL-3.0);TagTinker T-Embed (GPL-3.0);TagTinker T-Embed (GPL-3.0);TagTinker T-Embed (GPL-3.0);TagTinker T-Embed (GPL-3.0);TagTinker T-Embed (GPL-3.0);38
 ABOUT_2;Based on: i12bp8/TagTinker;Base: i12bp8/TagTinker;Basado en: i12bp8/TagTinker;Basato su: i12bp8/TagTinker;Baseado em: i12bp8/TagTinker;Basiert auf: i12bp8/TagTinker;38
 ABOUT_3;Protocol: research by furrtek;Protocole: recherches de furrtek;Protocolo: investigación de furrtek;Protocollo: ricerche di furrtek;Protocolo: pesquisa de furrtek;Protokoll: Forschung von furrtek;38
-ABOUT_4;Use: your own labels;Usage: vos propres étiquettes;Uso: sus propias etiquetas;Uso: solo etichette proprie;Uso: as suas etiquetas;Nutzung: eigene Etiketten;38
+ABOUT_4;Use: your own tags;Usage: vos propres tags;Uso: sus propios tags;Uso: solo tag propri;Uso: os seus tags;Nutzung: eigene Tags;38
 LM_SELECT;Select profile;Choisir un profil;Elegir perfil;Scegli profilo;Escolher perfil;Profil wählen;38
 LM_ADD;Add profile;Ajouter un profil;Añadir perfil;Aggiungi profilo;Adicionar perfil;Profil hinzufügen;38
 LM_RENAME;Rename profile;Renommer le profil;Renombrar perfil;Rinomina profilo;Renomear perfil;Profil umbenennen;38
@@ -51,15 +51,15 @@ PROFILES_MAX;%u profiles maximum.;%u profils maximum.;%u perfiles como máximo.;
 NAME_TITLE;Profile name;Nom du profil;Nombre del perfil;Nome del profilo;Nome do perfil;Profilname;38
 NAME_LABEL;Name;Nom;Nombre;Nome;Nome;Name;38
 NAME_EMPTY;The name cannot be empty.;Le nom ne peut pas être vide.;El nombre no puede estar vacío.;Il nome non può essere vuoto.;O nome não pode estar vazio.;Der Name darf nicht leer sein.;38
-BARCODE_TITLE;Label barcode;Code-barres de l'étiquette;Código de barras;Codice a barre;Código de barras;Etiketten-Barcode;38
+BARCODE_TITLE;Tag barcode;Code-barres du tag;Código de barras del tag;Codice a barre del tag;Código de barras do tag;Tag-Barcode;38
 BARCODE_CONFIRM;CONFIRM;VALIDER;ACEPTAR;CONFERMA;CONFIRMAR;BESTÄTIGEN;38
 BARCODE;Barcode;Code-barres;Código de barras;Codice a barre;Código de barras;Barcode;38
 BARCODE_INVALID;Invalid barcode.;Code-barres invalide.;Código de barras no válido.;Codice a barre non valido.;Código de barras inválido.;Ungültiger Barcode.;38
-LABEL_UNKNOWN;Unrecognised label;Étiquette non reconnue;Etiqueta no reconocida;Etichetta non riconosciuta;Etiqueta não reconhecida;Etikett nicht erkannt;38
+LABEL_UNKNOWN;Unrecognised tag;Tag non reconnu;Tag no reconocido;Tag non riconosciuto;Tag não reconhecido;Tag nicht erkannt;38
 LABEL_NO_PROFILE;No profile for this type.;Aucun profil pour ce type.;Sin perfil para este tipo.;Nessun profilo per questo tipo.;Sem perfil para este tipo.;Kein Profil für diesen Typ.;38
-LABEL_TAG_TYPE;Tag type: %u;Type de tag: %u;Tipo de etiqueta: %u;Tipo di tag: %u;Tipo de etiqueta: %u;Etikettentyp: %u;38
+LABEL_TAG_TYPE;Tag type: %u;Type de tag: %u;Tipo de tag: %u;Tipo di tag: %u;Tipo de tag: %u;Tag-Typ: %u;38
 LABEL_CHECK;Check the barcode.;Vérifiez le code-barres.;Compruebe el código de barras.;Controlla il codice a barre.;Verifique o código de barras.;Barcode prüfen.;38
-LABEL_DETECTED;Label detected;Étiquette détectée;Etiqueta detectada;Etichetta rilevata;Etiqueta detetada;Etikett erkannt;38
+LABEL_DETECTED;Tag detected;Tag détecté;Tag detectado;Tag rilevato;Tag detetado;Tag erkannt;38
 LABEL_DISPLAY;Display: %ux%u px;Écran: %ux%u px;Pantalla: %ux%u px;Display: %ux%u px;Ecrã: %ux%u px;Display: %ux%u px;38
 LABEL_SEGMENT;Segment display;Écran à segments;Pantalla de segmentos;Display a segmenti;Ecrã de segmentos;Segmentanzeige;38
 LABEL_COLORS;Colors: %s;Couleurs: %s;Colores: %s;Colori: %s;Cores: %s;Farben: %s;38
@@ -68,10 +68,10 @@ COLOR_MONO;black/white;noir/blanc;negro/blanco;nero/bianco;preto/branco;schwarz/
 COLOR_RED;black/white/red;noir/blanc/rouge;negro/blanco/rojo;nero/bianco/rosso;preto/branco/vermelho;schwarz/weiß/rot;38
 COLOR_YELLOW;black/white/yellow;noir/blanc/jaune;negro/blanco/amarillo;nero/bianco/giallo;preto/branco/amarelo;schwarz/weiß/gelb;38
 SEND_TITLE;Send image;Envoyer une image;Enviar imagen;Invia immagine;Enviar imagem;Bild senden;38
-SEND_NEED_1;Enter a label;Saisissez d'abord un;Introduzca primero un;Inserisci prima un;Introduza primeiro um;Geben Sie zuerst einen;38
-SEND_NEED_2;barcode first.;code-barres d'étiquette.;código de barras de etiqueta.;codice a barre etichetta.;código de barras de etiqueta.;Etiketten-Barcode ein.;38
-SEND_UNSUPPORTED;Unsupported label:;Étiquette non prise en charge:;Etiqueta no compatible:;Etichetta non supportata:;Etiqueta não suportada:;Etikett nicht unterstützt:;38
-SEND_UNKNOWN;Unknown label type;Type d'étiquette inconnu;Tipo de etiqueta desconocido;Tipo di etichetta sconosciuto;Tipo de etiqueta desconhecido;Unbekannter Etikettentyp;38
+SEND_NEED_1;Enter a tag;Saisissez d'abord un;Introduzca primero un;Inserisci prima un;Introduza primeiro um;Geben Sie zuerst einen;38
+SEND_NEED_2;barcode first.;code-barres de tag.;código de barras de tag.;codice a barre del tag.;código de barras de tag.;Tag-Barcode ein.;38
+SEND_UNSUPPORTED;Unsupported tag:;Tag non pris en charge:;Tag no compatible:;Tag non supportato:;Tag não suportado:;Tag nicht unterstützt:;38
+SEND_UNKNOWN;Unknown tag type;Type de tag inconnu;Tipo de tag desconocido;Tipo di tag sconosciuto;Tipo de tag desconhecido;Unbekannter Tag-Typ;38
 SEND_SMARTAG;SmartTag Color 2.6 is not supported;SmartTag Color 2.6 non géré;SmartTag Color 2.6 no compatible;SmartTag Color 2.6 non supportato;SmartTag Color 2.6 não suportado;SmartTag Color 2.6 nicht unterstützt;38
 SEND_SEGMENT;Segment display: images not supported;Tag à segments: pas d'image;Segmentos: sin soporte de imagen;Display a segmenti: niente immagini;Ecrã de segmentos: sem imagens;Segmentanzeige: keine Bilder;38
 SD_TITLE;SD card;Carte SD;Tarjeta SD;Scheda SD;Cartão SD;SD-Karte;38
@@ -82,7 +82,7 @@ NOBMP_TITLE;No BMP files;Aucun BMP;Sin archivos BMP;Nessun file BMP;Sem ficheiro
 NOBMP_COPY;Copy BMP images to:;Copiez vos images BMP dans:;Copie imágenes BMP en:;Copia le immagini BMP in:;Copie imagens BMP para:;BMP-Bilder kopieren nach:;38
 NOBMP_RETRY;then try again.;puis réessayez.;y vuelva a intentarlo.;poi riprova.;e tente novamente.;und erneut versuchen.;38
 PICK_BMP;Select a BMP image;Choisir une image BMP;Elegir imagen BMP;Scegli un'immagine BMP;Escolher imagem BMP;BMP-Bild wählen;38
-PAGE_TITLE;Label page;Page de l'étiquette;Página de la etiqueta;Pagina etichetta;Página da etiqueta;Etikettenseite;38
+PAGE_TITLE;Tag page;Page du tag;Página del tag;Pagina del tag;Página do tag;Tag-Seite;38
 CONFIRM_SEND;Confirm transmission;Confirmer l'envoi;Confirmar envío;Conferma invio;Confirmar envio;Senden bestätigen;38
 CONFIRM_TO;To: %s (page %u);Vers: %s (page %u);A: %s (página %u);A: %s (pagina %u);Para: %s (pág. %u);An: %s (Seite %u);38
 CLICK_SEND;Click = SEND;Clic = ENVOYER;Clic = ENVIAR;Clic = INVIA;Clique = ENVIAR;Klick = SENDEN;38
@@ -93,7 +93,7 @@ TX_DONE_1;Image sent.;Image envoyée.;Imagen enviada.;Immagine inviata.;Imagem e
 TX_DONE_2;The e-paper display will refresh;L'écran e-ink se rafraîchit;La pantalla e-ink se actualizará;Il display e-ink si aggiornerà;O ecrã e-ink vai atualizar;Das E-Ink-Display wird;38
 TX_DONE_3;in a few seconds.;dans quelques secondes.;en unos segundos.;tra pochi secondi.;dentro de alguns segundos.;in wenigen Sekunden aktualisiert.;38
 TX_RUNNING;Sending;Envoi en cours;Enviando;Invio in corso;A enviar;Wird gesendet;38
-TX_WAKE;Waking label...;Réveil de l'étiquette...;Despertando etiqueta...;Risveglio etichetta...;A acordar etiqueta...;Etikett wird geweckt...;38
+TX_WAKE;Waking tag...;Réveil du tag...;Despertando tag...;Risveglio tag...;A acordar tag...;Tag wird geweckt...;38
 TX_PARAMS;Sending parameters...;Envoi des paramètres...;Enviando parámetros...;Invio parametri...;A enviar parâmetros...;Parameter werden gesendet...;38
 TX_IMAGE;Sending image...;Envoi de l'image...;Enviando imagen...;Invio immagine...;A enviar imagem...;Bild wird gesendet...;38
 TX_REFRESH;Refreshing...;Rafraîchissement...;Actualizando...;Aggiornamento...;A atualizar...;Aktualisierung...;38

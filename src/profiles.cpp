@@ -38,7 +38,7 @@ void profilesLoad() {
         memcpy(item.barcode, barcode, sizeof(item.barcode));
         char name[kProfileNameLen + 1] = {0};
         p.getString(nameKey, name, sizeof(name));
-        if(name[0] == '\0') snprintf(name, sizeof(name), "LABEL %u", (unsigned)(i + 1));
+        if(name[0] == '\0') snprintf(name, sizeof(name), "TAG %u", (unsigned)(i + 1));
         profileCopyName(item.name, name);
 
         g_list.items[g_list.count++] = item;

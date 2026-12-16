@@ -298,7 +298,7 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
     ProfileList list;
     for(int i = 0; i < kMaxProfiles; i++) {
         if(!hasBarcode[i]) continue;
-        if(!hasName[i]) snprintf(found[i].name, sizeof(found[i].name), "LABEL %c", (char)('1' + i));
+        if(!hasName[i]) snprintf(found[i].name, sizeof(found[i].name), "TAG %c", (char)('1' + i));
         if(activeProfile == i + 1) list.active = list.count;
         list.items[list.count++] = found[i];
     }

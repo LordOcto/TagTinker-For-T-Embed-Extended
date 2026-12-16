@@ -4,7 +4,7 @@
 void screenWarning();
 void screenAbout();
 void screenCreateContent();
-void screenLabelManagement();
+void screenTagManagement();
 void screenSend();
 void screenSettings();
 
