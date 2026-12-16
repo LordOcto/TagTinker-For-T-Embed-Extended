@@ -32,7 +32,7 @@ void profilesLoad() {
 
         char barcode[kBarcodeLen + 1] = {0};
         p.getString(bcKey, barcode, sizeof(barcode));
-        if(!tagtinker_is_barcode_valid(barcode)) break; /* profil absent ou corrompu : fin de liste */
+        if(!tagtinker_is_barcode_valid(barcode)) break; /* missing or corrupted profile: end of list */
 
         LabelProfile item = {};
         memcpy(item.barcode, barcode, sizeof(item.barcode));
@@ -45,7 +45,7 @@ void profilesLoad() {
     }
 
     if(g_list.count == 0) {
-        /* Migration de l'ancienne cle unique "bc". */
+        /* Migration of the old single key "bc". */
         char legacy[kBarcodeLen + 1] = {0};
         p.getString("bc", legacy, sizeof(legacy));
         if(tagtinker_is_barcode_valid(legacy)) {
@@ -78,7 +78,7 @@ void profilesSave() {
             p.remove(nameKey);
         }
     }
-    /* Cle historique conservee pour la compatibilite avec les anciennes versions. */
+    /* Historical key kept for compatibility with older versions. */
     if(g_list.count) p.putString("bc", g_list.activeBarcode());
     else p.remove("bc");
     configMirror();
@@ -90,7 +90,7 @@ const CurrentLabel& currentLabel() {
 
 void labelRefresh() {
     g_label = CurrentLabel();
-    if(g_list.count == 0) return; /* aucun profil enregistre : aucune etiquette active */
+    if(g_list.count == 0) return; /* no profile saved: no active tag */
     const char* barcode = g_list.activeBarcode();
     if(!tagtinker_is_barcode_valid(barcode)) return;
     if(!tagtinker_barcode_to_plid(barcode, g_label.plid)) return;

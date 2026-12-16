@@ -1,4 +1,4 @@
-/* Taches de fond appelees a chaque interrogation des entrees : LED animees, batterie. */
+/* Background tasks called at every input poll: animated LEDs, battery. */
 #pragma once
 
 void servicesTick();

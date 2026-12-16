@@ -40,7 +40,7 @@ bool fileListScan(FileList& list, const char* dirPath, NameFilter accept) {
     if(!list.names) return false;
 
     File dir = SD.open(dirPath);
-    if(!dir || !dir.isDirectory()) return true; /* dossier absent : liste vide */
+    if(!dir || !dir.isDirectory()) return true; /* folder missing: empty list */
     File e = dir.openNextFile();
     while(e && list.count < kMaxBmpFiles) {
         if(!e.isDirectory()) {

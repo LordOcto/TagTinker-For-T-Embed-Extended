@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# Compile en C++11, comme la chaine Arduino-ESP32 2.0.x de PlatformIO.
-# Verifie que tous les fichiers du firmware compilent (syntaxe + avertissements) avec des
-# maquettes des bibliotheques Arduino. Ne produit aucun binaire et ne remplace pas
-# `pio run` : il attrape les erreurs courantes sans avoir besoin de la chaine ESP32.
+# Compiles in C++11, like PlatformIO's Arduino-ESP32 2.0.x toolchain.
+# Checks that every firmware file compiles (syntax + warnings) against stubs of the
+# Arduino libraries. Produces no binary and does not replace `pio run`: it catches common
+# errors without needing the ESP32 toolchain.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 fail=0
-# En vrai, SD.h / FS.h / Wire.h tirent <unistd.h>, <pthread.h>, <sys/stat.h>... dans CHAQUE fichier.
-# On les pre-inclut pour detecter les collisions de noms (ex. une fonction nommee sync(), read(),
-# write(), link()...) qu'une simple maquette de bibliotheque ne verrait pas.
+# In reality SD.h / FS.h / Wire.h pull <unistd.h>, <pthread.h>, <sys/stat.h>... into EVERY file.
+# We pre-include them to catch name collisions (e.g. a function named sync(), read(),
+# write(), link()...) that a plain library stub would not see.
 SYSTEM_INCLUDES="-include unistd.h -include pthread.h -include sys/stat.h -include time.h -include math.h"
 for f in src/*.cpp; do
   g++ -std=gnu++11 -fsyntax-only -Wall -Wextra -Wno-unused-parameter $SYSTEM_INCLUDES \
       -Itools/stubs -Ilib/PNGdec/src -Isrc -DTAGTINKER_VERSION='"check"' "$f" || fail=1
 done
 gcc -std=gnu11 -fsyntax-only -Wall -Wextra -Isrc src/tagtinker_proto.c || fail=1
-# PNGdec embarque (lib/PNGdec) : ses fichiers C et C++ doivent aussi passer la verification.
+# Embedded PNGdec (lib/PNGdec): its C and C++ files must pass the check as well.
 for f in lib/PNGdec/src/*.c; do
   gcc -std=gnu11 -fsyntax-only -w $SYSTEM_INCLUDES -Ilib/PNGdec/src "$f" || fail=1
 done

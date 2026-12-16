@@ -1,5 +1,5 @@
 /*
- * Profils d'etiquettes : liste en memoire + persistance NVS + etiquette courante decodee.
+ * Tag profiles: in-memory list + NVS persistence + decoded current tag.
  */
 #pragma once
 
@@ -7,29 +7,29 @@
 #include "profile_list.h"
 #include "tagtinker_proto.h"
 
-/* Liste unique des profils (chargee par profilesLoad()). */
+/* Single list of profiles (loaded by profilesLoad()). */
 ProfileList& profiles();
 
-/* Charge depuis la NVS (avec migration de l'ancien code-barres unique "bc"). */
+/* Loads from NVS (with migration of the old single barcode "bc"). */
 void profilesLoad();
 
-/* Ecrit la liste, le profil actif et la cle historique "bc" dans la NVS. */
+/* Writes the list, the active profile and the historical "bc" key to NVS. */
 void profilesSave();
 
-/* Etiquette decodee a partir du profil actif. */
+/* Tag decoded from the active profile. */
 struct CurrentLabel {
-    bool valid = false;               /* un profil existe et son code-barres est decodable */
-    TagTinkerTagProfile profile = {}; /* modele, taille, couleurs */
+    bool valid = false;               /* a profile exists and its barcode can be decoded */
+    TagTinkerTagProfile profile = {}; /* model, size, colors */
     uint8_t plid[4] = {0, 0, 0, 0};
 };
 
 const CurrentLabel& currentLabel();
 
-/* A rappeler apres tout changement de profil actif. */
+/* Call again after any change of the active profile. */
 void labelRefresh();
 
-/* true si on sait envoyer une image a ce modele ; sinon why = texte d'explication. */
+/* true if an image can be sent to this model; otherwise why = explanation text. */
 bool labelSendable(const TagTinkerTagProfile& profile, StrId* why);
 
-/* Texte "noir/blanc/..." correspondant a la couleur de l'etiquette. */
+/* "black/white/..." text matching the tag color. */
 StrId labelColorText(TagTinkerTagColor color);

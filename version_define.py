@@ -1,4 +1,4 @@
-# Injecte la version (custom_version de platformio.ini) dans le code : TAGTINKER_VERSION.
+# Injects the version (custom_version from platformio.ini) into the code: TAGTINKER_VERSION.
 Import("env")
 
 version = env.GetProjectOption("custom_version")

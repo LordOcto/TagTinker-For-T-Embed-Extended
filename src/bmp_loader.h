@@ -1,4 +1,4 @@
-/* Lecture d'un BMP sur la carte SD vers des plans de pixels compacts (1 bit par pixel). */
+/* Reads a BMP from the SD card into compact pixel planes (1 bit per pixel). */
 #pragma once
 
 #include <SD.h>
@@ -6,13 +6,13 @@
 
 #include "bmp_format.h"
 
-/* Lit et valide l'en-tete. f doit etre ouvert en lecture. */
+/* Reads and validates the header. f must be open for reading. */
 BmpStatus bmpOpen(File& f, BmpInfo* info);
 
 /*
- * Lit un plan complet, redimensionne au plus proche voisin vers w x h, et ecrit
- * w*h bits dans bits (taille planes::byteCount(w*h), deja mis a zero).
- * planeOffRows : decalage en lignes (0 = premier plan, info.height = second plan).
+ * Reads one complete plane, resizes it with nearest neighbour to w x h, and writes
+ * w*h bits into bits (size planes::byteCount(w*h), already zeroed).
+ * planeOffRows: offset in rows (0 = first plane, info.height = second plane).
  */
 bool bmpLoadPlane(File& f, const BmpInfo& info, uint16_t w, uint16_t h, uint16_t planeOffRows,
                   uint8_t* bits);

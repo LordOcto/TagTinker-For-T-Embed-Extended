@@ -1,8 +1,8 @@
 /*
- * Clavier de saisie du nom de profil :
- *   - molette seule : touche suivante / precedente (passe a la ligne voisine en bout de ligne)
- *   - touche Back (GPIO6) maintenue + molette : changement de ligne, colonne conservee
- *   - clic : valide la touche ; appui long : annule
+ * Profile name entry keyboard:
+ *   - wheel alone: next / previous key (moves to the neighbouring row at the end of a row)
+ *   - Back key (GPIO6) held + wheel: row change, column kept
+ *   - click: confirms the key; long press: cancels
  */
 #include "keyboard.h"
 
@@ -37,17 +37,17 @@ void drawKeyboard(const KbRow* rows, KbPos sel, const char* buf) {
             const bool active = (r == sel.row && i == sel.idx);
             const uint16_t bg = active ? COL_SEL : COL_BG;
             tft.fillRoundRect(x, y, w, keyH, 2, bg);
-            /* texte toujours blanc ; lettres en 8x16, commandes (SPC, DEL, OK) en 6x12 */
+            /* text always white; letters in 8x16, commands (SPC, DEL, OK) in 6x12 */
             const PixelFont& kf = (k.kind == KB_CHAR) ? kFont8x16 : kFont6x12;
             drawText(kf, k.label, x + w / 2, y + (keyH - kf.height) / 2, COL_FG, bg, 1, Align::Center);
-            if(!active) tft.drawRoundRect(x, y, w, keyH, 2, COL_DIM); /* liseré dessiné après le texte : jamais mordu par la cellule du glyphe */
+            if(!active) tft.drawRoundRect(x, y, w, keyH, 2, COL_DIM); /* border drawn after the text: never clipped by the glyph cell */
             col += k.span;
         }
     }
     drawFooter(tr(STR_FOOT_KEYBOARD));
 }
 
-/* Retire les espaces de tete et de queue. */
+/* Strips leading and trailing spaces. */
 void trim(char* buf) {
     size_t len = strlen(buf);
     while(len > 0 && buf[len - 1] == ' ') buf[--len] = '\0';
@@ -111,12 +111,12 @@ bool editBarcode(char* target) {
     char buf[kBarcodeLen + 1];
     strncpy(buf, target, kBarcodeLen);
     buf[kBarcodeLen] = '\0';
-    /* Garantit un format valide pour l'edition. */
+    /* Guarantees a valid format for editing. */
     if(buf[0] < 'A' || buf[0] > 'Z') buf[0] = 'A';
     for(int i = 1; i < kBarcodeLen; i++)
         if(buf[i] < '0' || buf[i] > '9') buf[i] = '0';
 
-    int cur = 0; /* 0..16 = caracteres, 17 = bouton OK */
+    int cur = 0; /* 0..16 = characters, 17 = OK button */
     for(;;) {
         clearScreen(tr(STR_BARCODE_TITLE));
         for(int i = 0; i < kBarcodeLen; i++) {
@@ -124,7 +124,7 @@ bool editBarcode(char* target) {
             const char s[2] = {buf[i], 0};
             const uint16_t bg = (i == cur) ? COL_SEL : COL_BG;
             if(i == cur) tft.fillRect(x - 1, 44, 18, 36, COL_SEL);
-            drawText(kFont8x16, s, x, 46, COL_FG, bg, 2); /* chiffres 16x32 */
+            drawText(kFont8x16, s, x, 46, COL_FG, bg, 2); /* digits 16x32 */
         }
         const bool okSel = (cur == kBarcodeLen);
         if(okSel) tft.fillRect(100, 100, 120, 26, COL_OK);

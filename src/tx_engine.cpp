@@ -40,7 +40,7 @@ void report(TxProgressFn fn, StrId stage, size_t cur, size_t total) {
     if(fn) fn(stage, cur, total);
 }
 
-/* Sequence identique a TagTinker : ping -> parametres -> donnees -> rafraichissement. */
+/* Same sequence as TagTinker: ping -> parameters -> data -> refresh. */
 bool sequence(const PreparedImage& img, uint8_t page, const uint8_t plid[4], TxProgressFn progress) {
     uint8_t frame[TAGTINKER_MAX_FRAME_SIZE];
     const size_t frames = img.payload.byte_count / TAGTINKER_IMAGE_DATA_BYTES_PER_FRAME;
@@ -111,7 +111,7 @@ StrId txPrepare(const char* fileName, PreparedImage* out) {
     const bool accent = label.profile.color == TagTinkerTagColorRed ||
                         label.profile.color == TagTinkerTagColorYellow;
 
-    /* Plans a 1 bit par pixel. Le second plan n'est alloue que si le BMP en contient un. */
+    /* 1-bit-per-pixel planes. The second plane is allocated only if the BMP holds one. */
     const size_t planeBytes = planes::byteCount(count);
     uint8_t* p1 = (uint8_t*)calloc(planeBytes, 1);
     const bool needP2 = accent && info.bpp == 2;
@@ -134,7 +134,7 @@ StrId txPrepare(const char* fileName, PreparedImage* out) {
 
     planes::Image image;
     image.primary = p1;
-    image.secondary = p2;      /* NULL : second plan "transparent" (rempli de 1) */
+    image.secondary = p2;      /* NULL: "transparent" second plane (filled with 1) */
     image.secondaryFill = 1;
     image.count = count;
     image.twoPlanes = accent;
@@ -146,7 +146,7 @@ StrId txPrepare(const char* fileName, PreparedImage* out) {
     free(p2);
     if(!ok) return STR_ERR_ENCODE;
 
-    /* Le champ "nombre d'octets" de la trame de parametres fait 16 bits. */
+    /* The "byte count" field of the parameter frame is 16 bits wide. */
     if(payload.byte_count == 0 || payload.byte_count > 65535U) {
         tagtinker_free_image_payload(&payload);
         return STR_ERR_TOO_BIG;

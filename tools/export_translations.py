@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Exporte src/strings.def vers docs/translations.csv pour relecture dans un tableur.
+"""Exports src/strings.def to docs/translations.csv for review in a spreadsheet.
 
-Colonnes : id, en, fr, es, it, pt, de, longueur max (hors format), limite d'affichage.
-Usage : python3 tools/export_translations.py
+Columns: id, en, fr, es, it, pt, de, max length (without format), display limit.
+Usage: python3 tools/export_translations.py
 """
 import csv
 import re
@@ -15,7 +15,7 @@ fields = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
 with open(ROOT / "docs" / "translations.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f, delimiter=";")
-    w.writerow(["id", "English", "Français", "Español", "Italiano", "Português", "Deutsch", "limite (caractères)"])
+    w.writerow(["id", "English", "Français", "Español", "Italiano", "Português", "Deutsch", "limit (characters)"])
     for line in src.splitlines():
         m = row.match(line)
         if not m:
@@ -24,4 +24,4 @@ with open(ROOT / "docs" / "translations.csv", "w", encoding="utf-8-sig", newline
         ident = m.group(1)
         limit = 52 if ident.startswith("FOOT_") else 38
         w.writerow([ident] + values + [limit])
-print("docs/translations.csv écrit")
+print("docs/translations.csv written")

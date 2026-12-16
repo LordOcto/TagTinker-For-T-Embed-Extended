@@ -1,6 +1,6 @@
 /*
- * Liste des profils d'etiquettes (logique pure, testable sur PC).
- * La persistance NVS est dans profiles_store.cpp.
+ * Tag profile list (pure logic, testable on PC).
+ * NVS persistence is in profiles.cpp.
  */
 #pragma once
 
@@ -15,7 +15,7 @@ struct LabelProfile {
     char barcode[kBarcodeLen + 1];
 };
 
-/* Code-barres utilise tant qu'aucun profil n'existe. */
+/* Barcode used while no profile exists. */
 extern const char kDefaultBarcode[kBarcodeLen + 1];
 
 struct ProfileList {
@@ -23,18 +23,18 @@ struct ProfileList {
     uint8_t count = 0;
     uint8_t active = 0;
 
-    /* Code-barres du profil actif, ou celui par defaut si la liste est vide. */
+    /* Barcode of the active profile, or the default one if the list is empty. */
     const char* activeBarcode() const;
 
-    /* Ajoute et active le profil. Retourne false si la liste est pleine. */
+    /* Adds and activates the profile. Returns false if the list is full. */
     bool add(const LabelProfile& item);
 
-    /* Active le profil idx (ignore si hors limites). */
+    /* Activates profile idx (ignored if out of range). */
     void select(uint8_t idx);
 
-    /* Supprime le profil idx. Le profil actif reste coherent apres suppression. */
+    /* Removes profile idx. The active profile stays consistent after the removal. */
     void remove(uint8_t idx);
 };
 
-/* Copie bornee avec terminateur garanti. */
+/* Bounded copy with a guaranteed terminator. */
 void profileCopyName(char* dst, const char* src);

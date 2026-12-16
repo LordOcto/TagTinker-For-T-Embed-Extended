@@ -10,11 +10,11 @@ namespace {
 
 constexpr uint32_t kPollIntervalMs = 5000;
 
-/* Registres de commande standard du BQ27220 (16 bits, little-endian). */
+/* Standard BQ27220 command registers (16 bits, little-endian). */
 constexpr uint8_t kGaugeVoltage = 0x08; /* mV */
-constexpr uint8_t kGaugeCurrent = 0x0C; /* mA signe, negatif = decharge */
-constexpr uint8_t kGaugeSoc = 0x2C;     /* etat de charge, % */
-/* Registre d'etat du systeme du BQ25896. */
+constexpr uint8_t kGaugeCurrent = 0x0C; /* signed mA, negative = discharging */
+constexpr uint8_t kGaugeSoc = 0x2C;     /* state of charge, % */
+/* BQ25896 system status register. */
 constexpr uint8_t kChargerStatus = 0x0B;
 
 bool g_gauge = false;
@@ -74,11 +74,11 @@ bool batteryUpdate() {
         if(okV && batteryVoltagePlausible(mv)) {
             next.millivolts = mv;
             next.hasLevel = true;
-            /* % de la jauge s'il est coherent, sinon estimation par la tension. */
+            /* Gauge percentage when plausible, otherwise an estimate from the voltage. */
             next.percent = (okS && soc <= 100U) ? (uint8_t)soc : batteryPercentFromMv(mv);
         }
         if(!g_charger && readU16(BOARD_I2C_ADDR_BQ27220, kGaugeCurrent, &curRaw)) {
-            next.charging = ((int16_t)curRaw) > 30; /* sans chargeur lisible : courant entrant */
+            next.charging = ((int16_t)curRaw) > 30; /* no readable charger: incoming current */
         }
     }
 

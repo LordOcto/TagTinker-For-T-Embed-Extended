@@ -1,10 +1,10 @@
-/* Editeurs de saisie : nom de profil (clavier AZERTY/QWERTY) et code-barres (1 lettre + 16 chiffres). */
+/* Entry editors: profile name (AZERTY/QWERTY keyboard) and barcode (1 letter + 16 digits). */
 #pragma once
 
 #include "profile_list.h"
 
-/* Edite target (kProfileNameLen caracteres + terminateur). Retourne false si annule (appui long). */
+/* Edits target (kProfileNameLen characters + terminator). Returns false if cancelled (long press). */
 bool editProfileName(char* target);
 
-/* Edite un code-barres de kBarcodeLen caracteres. Retourne false si annule. */
+/* Edits a barcode of kBarcodeLen characters. Returns false if cancelled. */
 bool editBarcode(char* target);

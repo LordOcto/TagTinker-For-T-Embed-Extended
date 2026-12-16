@@ -37,7 +37,7 @@ int runList(const char* title, LabelFn label, int count, int start, const char* 
             drawText(kFont8x16, buf, 8, y + 2, COL_FG, bg, 1, Align::Left, SCR_W - 16);
         }
         if(count > VISIBLE) {
-            /* Compteur dans l'en-tete, a gauche de la pastille batterie, s'il reste de la place. */
+            /* Counter in the header, left of the battery badge, if there is room. */
             char pos[16];
             snprintf(pos, sizeof(pos), "%d/%d", sel + 1, count);
             const int counterW = fontTextWidth(kFont6x12, pos);

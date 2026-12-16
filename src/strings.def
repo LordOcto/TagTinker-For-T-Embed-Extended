@@ -1,27 +1,28 @@
 /*
- * Table unique des textes de l'interface :
- *     X(IDENTIFIANT, "English", "Français", "Español", "Italiano", "Português", "Deutsch")
+ * Single table of the interface texts:
+ *     X(IDENTIFIER, "English", "Français", "Español", "Italiano", "Português", "Deutsch")
  *
- * - Une ligne = un texte, toutes les langues côte à côte : impossible d'en oublier une
- *   (le compilateur refuse une table incomplète).
- * - Ordre des colonnes = enum Lang (i18n.h). Ajouter une langue = une colonne ici + i18n.h/.cpp.
- * - Fichier encodé en UTF-8. Seul le jeu Latin-1 est affichable (polices Spleen) : pas de
- *   oe ligaturé, d'apostrophe typographique ni d'euro (un test PC refuse tout caractère absent).
- * - Largeurs à l'écran (polices à chasse fixe), vérifiées par les tests PC :
- *       pieds de page STR_FOOT_*  : 52 caractères (police 6x12)
- *       titres                    : 31 caractères (police 8x16, hors pastille batterie)
- *       autres textes             : 38 caractères (police 8x16), formats %u / %s comptés
- * - Les groupes marqués "contigus" sont indexés par arithmétique (couleurs, effets LED) :
- *   ne pas réordonner, ne pas insérer au milieu.
- * - Mêmes spécificateurs printf (%u, %s...) dans toutes les langues (testé).
+ * - One line = one text, all languages side by side: impossible to forget one
+ *   (the compiler rejects an incomplete table).
+ * - Column order = Lang enum (i18n.h). Adding a language = one column here + i18n.h/.cpp.
+ * - UTF-8 encoded file. Only the Latin-1 set can be displayed (Spleen fonts): no
+ *   oe ligature, typographic apostrophe or euro sign (a PC test rejects any missing character).
+ * - Width on screen (monospaced fonts), checked by the PC tests:
+ *       footers STR_FOOT_*  : 52 characters (6x12 font)
+ *       titles              : 31 characters (8x16 font, without the battery badge)
+ *       other texts         : 38 characters (8x16 font), %u / %s formats counted
+ * - Groups marked "contiguous" are indexed by arithmetic (colors, LED effects):
+ *   do not reorder, do not insert in the middle.
+ * - Same printf specifiers (%u, %s...) in every language (tested).
+ * - Use the word "Tag" for the electronic labels in every language (tested).
  *
- * Fichier inclus plusieurs fois avec des définitions différentes de X : pas de garde.
+ * File included several times with different definitions of X: no include guard.
  */
 
 X(NONE, "", "", "", "", "", "")
 X(BACK, "Back", "Retour", "Volver", "Indietro", "Voltar", "Zurück")
 
-/* ---- Pieds de page (police 6x12, 52 colonnes maximum) ---- */
+/* ---- Footers (6x12 font, 52 columns maximum) ---- */
 X(FOOT_LIST, "Turn: select  Click: confirm  Hold: back", "Tourner: choisir  Clic: valider  Appui long: retour", "Girar: elegir  Clic: aceptar  Mantener: volver", "Ruota: scegli  Clic: conferma  Tieni: indietro", "Rodar: escolher  Clique: aceitar  Manter: voltar", "Drehen: wählen  Klick: OK  Halten: zurück")
 X(FOOT_CONTINUE, "Click: continue", "Clic: continuer", "Clic: continuar", "Clic: continua", "Clique: continuar", "Klick: weiter")
 X(FOOT_OPEN_CHANGE, "Click: open / change   Hold: back", "Clic: ouvrir / changer   Appui long: retour", "Clic: abrir / cambiar   Mantener: volver", "Clic: apri / cambia   Tieni: indietro", "Clique: abrir / alterar   Manter: voltar", "Klick: öffnen / ändern   Halten: zurück")
@@ -44,7 +45,7 @@ X(FOOT_PRESS_STOP, "Press the button to stop", "Appuyez sur le bouton pour arrê
 X(FOOT_PNG, "Turn: prev/next  Click: reload  Hold: back", "Tourner: préc/suiv  Clic: recharger  Long: retour", "Girar: ant/sig  Clic: recargar  Mantener: volver", "Ruota: prec/succ  Clic: ricarica  Tieni: indietro", "Rodar: ant/seg  Clique: recarregar  Manter: voltar", "Drehen: Bild  Klick: neu laden  Halten: zurück")
 X(FOOT_FONT, "Click: next page  Hold: back", "Clic: page suivante  Appui long: retour", "Clic: página siguiente  Mantener: volver", "Clic: pagina successiva  Tieni: indietro", "Clique: página seguinte  Manter: voltar", "Klick: nächste Seite  Halten: zurück")
 
-/* ---- Menu principal, avertissement, à propos ---- */
+/* ---- Main menu, warning, about ---- */
 X(MENU_LABELS, "Tag management", "Gestion des tags", "Gestión de tags", "Gestione tag", "Gestão de tags", "Tags verwalten")
 X(MENU_SEND, "Send a BMP image", "Envoyer une image BMP", "Enviar una imagen BMP", "Invia un'immagine BMP", "Enviar uma imagem BMP", "BMP-Bild senden")
 X(MENU_CREATE, "Create content", "Créer un contenu", "Crear contenido", "Crea contenuto", "Criar conteúdo", "Inhalt erstellen")
@@ -61,7 +62,7 @@ X(ABOUT_2, "Based on: i12bp8/TagTinker", "Base: i12bp8/TagTinker", "Basado en: i
 X(ABOUT_3, "Protocol: research by furrtek", "Protocole: recherches de furrtek", "Protocolo: investigación de furrtek", "Protocollo: ricerche di furrtek", "Protocolo: pesquisa de furrtek", "Protokoll: Forschung von furrtek")
 X(ABOUT_4, "Use: your own tags", "Usage: vos propres tags", "Uso: sus propios tags", "Uso: solo tag propri", "Uso: os seus tags", "Nutzung: eigene Tags")
 
-/* ---- Gestion des profils ---- */
+/* ---- Profile management ---- */
 X(LM_SELECT, "Select profile", "Choisir un profil", "Elegir perfil", "Scegli profilo", "Escolher perfil", "Profil wählen")
 X(LM_ADD, "Add profile", "Ajouter un profil", "Añadir perfil", "Aggiungi profilo", "Adicionar perfil", "Profil hinzufügen")
 X(LM_RENAME, "Rename profile", "Renommer le profil", "Renombrar perfil", "Rinomina profilo", "Renomear perfil", "Profil umbenennen")
@@ -77,7 +78,7 @@ X(NAME_TITLE, "Profile name", "Nom du profil", "Nombre del perfil", "Nome del pr
 X(NAME_LABEL, "Name", "Nom", "Nombre", "Nome", "Nome", "Name")
 X(NAME_EMPTY, "The name cannot be empty.", "Le nom ne peut pas être vide.", "El nombre no puede estar vacío.", "Il nome non può essere vuoto.", "O nome não pode estar vazio.", "Der Name darf nicht leer sein.")
 
-/* ---- Code-barres et étiquette détectée ---- */
+/* ---- Barcode and detected tag ---- */
 X(BARCODE_TITLE, "Tag barcode", "Code-barres du tag", "Código de barras del tag", "Codice a barre del tag", "Código de barras do tag", "Tag-Barcode")
 X(BARCODE_CONFIRM, "CONFIRM", "VALIDER", "ACEPTAR", "CONFERMA", "CONFIRMAR", "BESTÄTIGEN")
 X(BARCODE, "Barcode", "Code-barres", "Código de barras", "Codice a barre", "Código de barras", "Barcode")
@@ -95,7 +96,7 @@ X(COLOR_MONO, "black/white", "noir/blanc", "negro/blanco", "nero/bianco", "preto
 X(COLOR_RED, "black/white/red", "noir/blanc/rouge", "negro/blanco/rojo", "nero/bianco/rosso", "preto/branco/vermelho", "schwarz/weiß/rot")
 X(COLOR_YELLOW, "black/white/yellow", "noir/blanc/jaune", "negro/blanco/amarillo", "nero/bianco/giallo", "preto/branco/amarelo", "schwarz/weiß/gelb")
 
-/* ---- Envoi d'une image ---- */
+/* ---- Sending an image ---- */
 X(SEND_TITLE, "Send image", "Envoyer une image", "Enviar imagen", "Invia immagine", "Enviar imagem", "Bild senden")
 X(SEND_NEED_1, "Enter a tag", "Saisissez d'abord un", "Introduzca primero un", "Inserisci prima un", "Introduza primeiro um", "Geben Sie zuerst einen")
 X(SEND_NEED_2, "barcode first.", "code-barres de tag.", "código de barras de tag.", "codice a barre del tag.", "código de barras de tag.", "Tag-Barcode ein.")
@@ -128,7 +129,7 @@ X(TX_IMAGE, "Sending image...", "Envoi de l'image...", "Enviando imagen...", "In
 X(TX_REFRESH, "Refreshing...", "Rafraîchissement...", "Actualizando...", "Aggiornamento...", "A atualizar...", "Aktualisierung...")
 X(TX_FRAMES, "%u / %u frames", "%u / %u trames", "%u / %u tramas", "%u / %u frame", "%u / %u tramas", "%u / %u Frames")
 
-/* ---- Erreurs d'envoi ---- */
+/* ---- Send errors ---- */
 X(ERR_OPEN, "Unable to open file", "Ouverture du fichier impossible", "No se pudo abrir el archivo", "Impossibile aprire il file", "Não foi possível abrir o ficheiro", "Datei konnte nicht geöffnet werden")
 X(ERR_BMP_INVALID, "Invalid BMP (1 or 2 bits required)", "BMP invalide (1 ou 2 bits)", "BMP no válido (1 o 2 bits)", "BMP non valido (1 o 2 bit)", "BMP inválido (1 ou 2 bits)", "Ungültiges BMP (1 oder 2 Bit)")
 X(ERR_BMP_COMPRESSED, "Compressed BMP not supported", "BMP compressé non géré", "BMP comprimido no compatible", "BMP compresso non supportato", "BMP comprimido não suportado", "Komprimiertes BMP nicht unterstützt")
@@ -142,7 +143,7 @@ X(ERR_IR_INIT, "IR initialization (RMT) failed.", "Init IR (RMT) échouée.", "E
 X(ERR_CANCELLED, "Transmission cancelled", "Envoi annulé", "Envío cancelado", "Invio annullato", "Envio cancelado", "Senden abgebrochen")
 X(ERR_IR_FAILED, "IR transmission failed", "Échec de l'envoi IR", "Falló el envío por IR", "Invio IR non riuscito", "Falha no envio por IR", "IR-Übertragung fehlgeschlagen")
 
-/* ---- Réglages ---- */
+/* ---- Settings ---- */
 X(SET_LANGUAGE, "Language", "Langue", "Idioma", "Lingua", "Idioma", "Sprache")
 X(SET_SCREEN, "Screen brightness", "Luminosité écran", "Brillo de pantalla", "Luminosità schermo", "Brilho do ecrã", "Bildschirmhelligkeit")
 X(SET_LED, "LED options", "Options LED", "Opciones de LED", "Opzioni LED", "Opções de LED", "LED-Optionen")
@@ -174,7 +175,7 @@ X(DEV_MODE_ON, "Activated.", "Activé.", "Activado.", "Attivato.", "Ativado.", "
 X(DEV_MODE_OFF, "Deactivated.", "Désactivé.", "Desactivado.", "Disattivato.", "Desativado.", "Deaktiviert.")
 X(DEV_MODE_HINT, "Tools: Settings > Advanced", "Outils: Réglages > Avancé", "Herramientas: Ajustes > Avanzado", "Strumenti: Impostazioni > Avanzate", "Ferramentas: Definições > Avançado", "Tools: Einstellungen > Erweitert")
 
-/* ---- Aperçu PNG (maquettes d'interface) ---- */
+/* ---- PNG preview (interface mockups) ---- */
 X(PNG_TITLE, "PNG mockups", "Maquettes PNG", "Maquetas PNG", "Mockup PNG", "Maquetas PNG", "PNG-Entwürfe")
 X(PNG_NONE_1, "No PNG files", "Aucun fichier PNG", "Sin archivos PNG", "Nessun file PNG", "Sem ficheiros PNG", "Keine PNG-Dateien")
 X(PNG_NONE_2, "Copy 320x170 PNG files to:", "Copiez vos PNG 320x170 dans:", "Copie PNG de 320x170 en:", "Copia i PNG 320x170 in:", "Copie PNG 320x170 para:", "PNG (320x170) kopieren nach:")
@@ -184,7 +185,7 @@ X(ERR_PNG_INTERLACED, "Interlaced PNG not supported", "PNG entrelacé non géré
 X(ERR_PNG_DEPTH, "16-bit PNG not supported", "PNG 16 bits non géré", "PNG de 16 bits no compatible", "PNG a 16 bit non supportato", "PNG de 16 bits não suportado", "16-Bit-PNG nicht unterstützt")
 X(ERR_PNG_INVALID, "Not a valid PNG file", "Fichier PNG non valide", "Archivo PNG no válido", "File PNG non valido", "Ficheiro PNG inválido", "Keine gültige PNG-Datei")
 
-/* ---- Options LED ---- */
+/* ---- LED options ---- */
 X(LED_COLOR, "Color", "Couleur", "Color", "Colore", "Cor", "Farbe")
 X(LED_COLOR_TITLE, "LED color", "Couleur LED", "Color del LED", "Colore LED", "Cor do LED", "LED-Farbe")
 X(LED_BRIGHTNESS, "LED brightness", "Luminosité LED", "Brillo del LED", "Luminosità LED", "Brilho do LED", "LED-Helligkeit")
@@ -197,7 +198,7 @@ X(LED_RED, "Red level", "Réglage du Rouge", "Nivel de rojo", "Livello rosso", "
 X(LED_GREEN, "Green level", "Réglage du Vert", "Nivel de verde", "Livello verde", "Nível de verde", "Grünanteil")
 X(LED_BLUE, "Blue level", "Réglage du Bleu", "Nivel de azul", "Livello blu", "Nível de azul", "Blauanteil")
 
-/* ---- contigus : 9 couleurs prédéfinies puis "personnalisée" ---- */
+/* ---- contiguous: 9 preset colors then "custom" ---- */
 X(LED_COLOR_RED, "Red", "Rouge", "Rojo", "Rosso", "Vermelho", "Rot")
 X(LED_COLOR_GREEN, "Green", "Vert", "Verde", "Verde", "Verde", "Grün")
 X(LED_COLOR_BLUE, "Blue", "Bleu", "Azul", "Blu", "Azul", "Blau")
@@ -209,7 +210,7 @@ X(LED_COLOR_ORANGE, "Orange", "Orange", "Naranja", "Arancione", "Laranja", "Oran
 X(LED_COLOR_PURPLE, "Purple", "Violet", "Violeta", "Viola", "Roxo", "Violett")
 X(LED_COLOR_CUSTOM, "Custom", "Personnalisée", "Personalizado", "Personalizzato", "Personalizada", "Eigene")
 
-/* ---- contigus : 6 effets ---- */
+/* ---- contiguous: 6 effects ---- */
 X(LED_FX_STATIC, "Static", "Fixe", "Fijo", "Fisso", "Fixo", "Statisch")
 X(LED_FX_RAINBOW, "Animated rainbow", "Rainbow animé", "Arcoíris animado", "Arcobaleno animato", "Arco-íris animado", "Regenbogen animiert")
 X(LED_FX_PULSE, "Pulse", "Pulsation", "Pulso", "Pulsazione", "Pulsação", "Puls")
@@ -217,7 +218,7 @@ X(LED_FX_COMET, "Comet", "Comète", "Cometa", "Cometa", "Cometa", "Komet")
 X(LED_FX_SCANNER, "Scanner", "Scanner", "Escáner", "Scanner", "Scanner", "Scanner")
 X(LED_FX_BREATHING, "Breathing", "Respiration", "Respiración", "Respirazione", "Respiração", "Atmen")
 
-/* ---- Animation LED pendant l'envoi ---- */
+/* ---- LED animation during a send ---- */
 X(ON, "On", "Activé", "Activado", "Attivo", "Ativado", "An")
 X(OFF, "Off", "Désactivé", "Desactivado", "Disattivo", "Desativado", "Aus")
 X(LED_LOADING, "LED loading", "Chargement LED", "Carga de LED", "Caricamento LED", "Carregamento LED", "LED-Ladeanzeige")

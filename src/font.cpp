@@ -2,7 +2,7 @@
 
 namespace {
 
-/* Indice du glyphe dans la table, ou -1. */
+/* Index of the glyph in the table, or -1. */
 int glyphIndex(uint32_t cp) {
     if(cp >= 32 && cp <= 126) return (int)(cp - 32);
     if(cp >= 160 && cp <= 255) return (int)(95 + (cp - 160));
@@ -32,16 +32,16 @@ uint32_t utf8Next(const char** s) {
     if((c & 0xE0) == 0xC0) { extra = 1; cp = c & 0x1F; minimum = 0x80; }
     else if((c & 0xF0) == 0xE0) { extra = 2; cp = c & 0x0F; minimum = 0x800; }
     else if((c & 0xF8) == 0xF0) { extra = 3; cp = c & 0x07; minimum = 0x10000; }
-    else { *s += 1; return 0xFFFD; } /* octet de continuation isole ou invalide */
+    else { *s += 1; return 0xFFFD; } /* stray or invalid continuation byte */
 
     int used = 1;
     for(int i = 0; i < extra; i++) {
-        if((p[1 + i] & 0xC0) != 0x80) { *s += used; return 0xFFFD; } /* sequence tronquee */
+        if((p[1 + i] & 0xC0) != 0x80) { *s += used; return 0xFFFD; } /* truncated sequence */
         cp = (cp << 6) | (p[1 + i] & 0x3F);
         used++;
     }
     *s += used;
-    if(cp < minimum || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) return 0xFFFD; /* codage non minimal */
+    if(cp < minimum || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) return 0xFFFD; /* overlong (non-minimal) encoding */
     return cp;
 }
 

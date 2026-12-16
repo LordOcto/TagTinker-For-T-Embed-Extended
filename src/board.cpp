@@ -5,7 +5,7 @@
 #include "board_pins.h"
 
 void boardInit() {
-    /* Alimentation des peripheriques + bus SPI partage : CS au repos. */
+    /* Peripheral power + shared SPI bus: chip selects idle. */
     pinMode(BOARD_PWR_EN, OUTPUT);
     digitalWrite(BOARD_PWR_EN, HIGH);
     pinMode(BOARD_SD_CS, OUTPUT);
@@ -17,7 +17,7 @@ void boardInit() {
     pinMode(DISPLAY_BL, OUTPUT);
     digitalWrite(DISPLAY_BL, HIGH);
 
-    /* La broche IR reste au repos tant qu'on n'emet pas. */
+    /* The IR pin stays idle as long as nothing is transmitted. */
     pinMode(BOARD_IR_TX, OUTPUT);
     digitalWrite(BOARD_IR_TX, LOW);
 }

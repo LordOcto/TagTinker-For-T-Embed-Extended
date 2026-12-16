@@ -1,8 +1,8 @@
 /*
- * Disposition du clavier de saisie des noms (donnees + deplacements, sans dependance Arduino).
+ * Layout of the name entry keyboard (data + movement, no Arduino dependency).
  *
- * 6 lignes : chiffres / 3 lignes de lettres (AZERTY ou QWERTY strict) / 2 lignes de
- * caracteres speciaux. Chaque touche occupe 1 ou plusieurs colonnes sur 10.
+ * 6 rows: digits / 3 rows of letters (strict AZERTY or QWERTY) / 2 rows of
+ * special characters. Each key spans 1 or more columns out of 10.
  */
 #pragma once
 
@@ -12,7 +12,7 @@ enum KbKind : uint8_t { KB_CHAR, KB_SPACE, KB_DEL, KB_OK };
 
 struct KbKey {
     const char* label;
-    uint8_t span; /* nombre de colonnes occupees */
+    uint8_t span; /* number of columns occupied */
     uint8_t kind; /* KbKind */
 };
 
@@ -28,19 +28,19 @@ struct KbPos {
 
 constexpr int kKbRows = 6;
 constexpr int kKbCols = 10;
-constexpr int kKbFirstLetterRow = 1; /* curseur initial */
+constexpr int kKbFirstLetterRow = 1; /* initial cursor */
 
-/* layout : 0 = AZERTY, 1 = QWERTY. Retourne un tableau de kKbRows lignes. */
+/* layout: 0 = AZERTY, 1 = QWERTY. Returns an array of kKbRows rows. */
 const KbRow* kbLayout(int layout);
 
-/* Colonne de depart de la touche idx dans la ligne. */
+/* Starting column of key idx in the row. */
 int kbStartCol(const KbRow& row, int idx);
 
-/* Touche de la ligne couvrant la colonne donnee (la derniere si la ligne est plus courte). */
+/* Key of the row covering the given column (the last one if the row is shorter). */
 int kbKeyAtCol(const KbRow& row, int col);
 
-/* Molette seule : touche suivante (dir=+1) ou precedente (-1), avec passage a la ligne voisine. */
+/* Wheel alone: next key (dir=+1) or previous (-1), moving to the neighbouring row at the end of a row. */
 KbPos kbStepLinear(const KbRow* rows, KbPos pos, int dir);
 
-/* Back + molette : ligne suivante/precedente en gardant la colonne. */
+/* Back + wheel: next/previous row, keeping the column. */
 KbPos kbStepRow(const KbRow* rows, KbPos pos, int dir);

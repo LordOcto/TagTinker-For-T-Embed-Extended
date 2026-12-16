@@ -4,7 +4,7 @@
 
 namespace {
 
-/* Une table par langue : les textes restent en flash (const), aucun usage du tas. */
+/* One table per language: the texts stay in flash (const), no heap use. */
 const char* const kTextEn[] = {
 #define X(id, en, fr, es, it, pt, de) en,
 #include "strings.def"
@@ -47,7 +47,7 @@ static_assert(sizeof(kTextIt) / sizeof(kTextIt[0]) == STR_COUNT, "table IT incom
 static_assert(sizeof(kTextPt) / sizeof(kTextPt[0]) == STR_COUNT, "table PT incomplete");
 static_assert(sizeof(kTextDe) / sizeof(kTextDe[0]) == STR_COUNT, "table DE incomplete");
 
-/* Anglais par defaut au premier demarrage. */
+/* English by default at the first boot. */
 Lang g_lang = Lang::EN;
 
 }  // namespace

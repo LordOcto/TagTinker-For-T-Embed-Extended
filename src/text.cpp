@@ -6,7 +6,7 @@
 
 namespace {
 
-/* Tampon d'un glyphe agrandi : 8x16 a l'echelle 2 = 16x32 = 512 pixels (1 Ko, une seule copie). */
+/* Buffer of one magnified glyph: 8x16 at scale 2 = 16x32 = 512 pixels (1 KB, a single copy). */
 constexpr int kBufPixels = 512;
 uint16_t g_glyphBuf[kBufPixels];
 
@@ -15,8 +15,8 @@ inline uint16_t swapBytes(uint16_t c) {
 }
 
 /*
- * Glyphe via un tampon + pushImage : un seul transfert par glyphe (rapide).
- * TFT_eSPI envoie les mots 16 bits octet de poids fort d'abord : on pre-permute les couleurs.
+ * Glyph through a buffer + pushImage: one transfer per glyph (fast).
+ * TFT_eSPI sends 16-bit words high byte first: the colors are pre-swapped.
  */
 void drawGlyphBuffered(const PixelFont& f, const uint8_t* glyph, int x, int y, uint16_t fg, uint16_t bg,
                        int scale) {
@@ -30,7 +30,7 @@ void drawGlyphBuffered(const PixelFont& f, const uint8_t* glyph, int x, int y, u
             const uint16_t c = ((bits >> (7 - col)) & 1) ? fgs : bgs;
             for(int sx = 0; sx < scale; sx++) *out++ = c;
         }
-        for(int sy = 1; sy < scale; sy++) { /* recopie la ligne agrandie */
+        for(int sy = 1; sy < scale; sy++) { /* copies the magnified line */
             memcpy(out, first, (size_t)w * sizeof(uint16_t));
             out += w;
         }
@@ -38,7 +38,7 @@ void drawGlyphBuffered(const PixelFont& f, const uint8_t* glyph, int x, int y, u
     tft.pushImage(x, y, w, h, g_glyphBuf);
 }
 
-/* Grands agrandissements : fond puis rectangles pleins (plus lent, reserve aux gros chiffres). */
+/* Large magnifications: background then filled rectangles (slower, reserved for big digits). */
 void drawGlyphRects(const PixelFont& f, const uint8_t* glyph, int x, int y, uint16_t fg, uint16_t bg,
                     int scale) {
     tft.fillRect(x, y, f.width * scale, f.height * scale, bg);

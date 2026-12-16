@@ -1,6 +1,6 @@
 /*
- * Tests hote (PC) des modules sans dependance materielle.
- * Lancer : tools/host_tests/run.sh
+ * Host (PC) tests of the modules without hardware dependency.
+ * Run: tools/host_tests/run.sh
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -32,7 +32,7 @@ static int g_checks = 0, g_failed = 0;
         }                                                                        \
     } while(0)
 
-/* ---------------- protocole ---------------- */
+/* ---------------- protocol ---------------- */
 
 static void test_barcode() {
     CHECK(tagtinker_is_barcode_valid("A0000000000000000"));
@@ -46,7 +46,7 @@ static void test_barcode() {
     CHECK(!tagtinker_is_barcode_valid(NULL));
 }
 
-/* Ancien chemin (1 octet par pixel) et nouveau (1 bit par pixel) doivent donner la meme charge utile. */
+/* The old path (1 byte per pixel) and the new one (1 bit per pixel) must give the same payload. */
 static void test_bitplanes_equivalent() {
     srand(1234);
     const TagTinkerCompressionMode modes[3] = {TagTinkerCompressionAuto, TagTinkerCompressionRaw,
@@ -65,7 +65,7 @@ static void test_bitplanes_equivalent() {
                         uint8_t v1 = pattern == 0 ? (uint8_t)(rand() & 1) : pattern == 1 ? (uint8_t)((i / 37) & 1) : 0;
                         uint8_t v2 = (uint8_t)((i / 11 + pattern) & 1);
                         b1[i] = v1;
-                        b2[i] = hasP2 ? v2 : 1; /* ancien code : second plan "transparent" rempli de 1 */
+                        b2[i] = hasP2 ? v2 : 1; /* old code: "transparent" second plane filled with 1 */
                         planes::set(bits1, i, v1);
                         if(hasP2) planes::set(bits2, i, v2);
                     }
@@ -90,7 +90,7 @@ static void test_bitplanes_equivalent() {
             }
         }
     }
-    /* 296x128 : 37 888 octets -> 4 736 octets par plan. */
+    /* 296x128: 37,888 bytes -> 4,736 bytes per plane. */
     CHECK(planes::byteCount(296 * 128) == 4736);
 }
 
@@ -109,7 +109,7 @@ static int count_specs(const char* s, char* sig) {
     return n;
 }
 
-/* Longueur d'affichage d'un texte : caracteres UTF-8, %u compte 3, %s compte 21 (le plus long nom de couleur). */
+/* Display length of a text: UTF-8 characters, %u counts 3, %s counts 21 (longest color name). */
 static size_t displayLength(const char* s) {
     size_t n = 0;
     while(*s) {
@@ -124,7 +124,7 @@ static size_t displayLength(const char* s) {
     return n;
 }
 
-/* Textes affiches comme titres (police 8x16, hors pastille batterie : 31 caracteres). */
+/* Texts displayed as titles (8x16 font, without the battery badge: 31 characters). */
 static const StrId kTitleIds[] = {
     STR_MENU_LABELS, STR_MENU_SETTINGS, STR_MENU_ABOUT, STR_MENU_CREATE, STR_WARN_TITLE, STR_LM_SELECT, STR_LM_ADD,
     STR_LM_RENAME, STR_LM_DELETE, STR_TITLE_RENAME, STR_TITLE_DELETE, STR_DELETE_CONFIRM_TITLE, STR_NAME_TITLE,
@@ -140,7 +140,7 @@ static void test_i18n() {
     static_assert(STR_LED_FX_BREATHING == STR_LED_FX_STATIC + 5, "effets contigus");
     static_assert((int)Lang::COUNT == 6, "6 langues attendues");
 
-    /* Indices enregistres en NVS : ne jamais changer. */
+    /* Indices stored in NVS: never change them. */
     CHECK((int)Lang::EN == 0 && (int)Lang::FR == 1 && (int)Lang::ES == 2 && (int)Lang::IT == 3 &&
           (int)Lang::PT == 4 && (int)Lang::DE == 5);
 
@@ -156,14 +156,14 @@ static void test_i18n() {
             CHECK(s != NULL);
             if(id != STR_NONE) CHECK(strlen(s) > 0);
 
-            /* memes specificateurs printf dans toutes les langues */
+            /* same printf specifiers in every language */
             char sigEn[16], sigL[16];
             count_specs(en, sigEn);
             count_specs(s, sigL);
             if(strcmp(sigEn, sigL) != 0) printf("  specificateurs differents lang=%d id=%d '%s' / '%s'\n", l, id, en, s);
             CHECK(strcmp(sigEn, sigL) == 0);
 
-            /* chaque caractere existe dans la police (sinon '?' a l'ecran) */
+            /* every character exists in the font (otherwise '?' on screen) */
             const char* p = s;
             for(uint32_t cp; (cp = utf8Next(&p)) != 0;) {
                 if(cp == '%') continue;
@@ -184,11 +184,11 @@ static void test_i18n() {
                 }
             }
 
-            /* largeur a l'ecran */
+            /* width on screen */
             const size_t len = displayLength(s);
-            size_t limit = 38; /* police 8x16 : 304 px */
-            if(id >= STR_FOOT_LIST && id <= STR_FOOT_FONT) limit = 52; /* police 6x12 : 312 px */
-            else if(isTitle[id]) limit = 31;                           /* titre sans la pastille batterie */
+            size_t limit = 38; /* 8x16 font: 304 px */
+            if(id >= STR_FOOT_LIST && id <= STR_FOOT_FONT) limit = 52; /* 6x12 font: 312 px */
+            else if(isTitle[id]) limit = 31;                           /* title without the battery badge */
             if(len > limit) printf("  trop long (%zu > %zu) lang=%d id=%d '%s'\n", len, limit, l, id, s);
             CHECK(len <= limit);
         }
@@ -199,13 +199,13 @@ static void test_i18n() {
     CHECK(strcmp(tr(STR_BACK), "Retour") == 0);
     i18nSetLanguage(Lang::DE);
     CHECK(strcmp(tr(STR_BACK), "Zurück") == 0);
-    CHECK(strcmp(tr((StrId)(STR_COUNT + 5)), "") == 0); /* identifiant invalide : jamais NULL */
+    CHECK(strcmp(tr((StrId)(STR_COUNT + 5)), "") == 0); /* invalid identifier: never NULL */
     i18nSetLanguage((Lang)9);
     CHECK(i18nLanguage() == Lang::EN);
     CHECK(strcmp(i18nLanguageName(Lang::EN), "English") == 0);
     CHECK(strcmp(i18nLanguageName(Lang::PT), "Português") == 0);
 
-    /* codes de langue du fichier de config */
+    /* language codes of the config file */
     Lang l = Lang::EN;
     CHECK(i18nLanguageFromCode("fr", &l) && l == Lang::FR);
     CHECK(i18nLanguageFromCode("EN", &l) && l == Lang::EN);
@@ -216,7 +216,7 @@ static void test_i18n() {
         Lang back = Lang::EN;
         CHECK(i18nLanguageFromCode(i18nLanguageCode((Lang)i), &back) && (int)back == i);
     }
-    /* chaque langue a un nom, affichable dans la police */
+    /* every language has a name, displayable in the font */
     for(int i = 0; i < (int)Lang::COUNT; i++) {
         const char* name = i18nLanguageName((Lang)i);
         CHECK(strlen(name) > 0);
@@ -225,10 +225,10 @@ static void test_i18n() {
     }
 }
 
-/* ---------------- police pixel ---------------- */
+/* ---------------- pixel font ---------------- */
 
 static void test_font() {
-    /* couverture : Latin-1 imprimable seulement */
+    /* coverage: printable Latin-1 only */
     for(uint32_t cp = 32; cp <= 126; cp++) CHECK(fontHasGlyph(cp));
     for(uint32_t cp = 160; cp <= 255; cp++) CHECK(fontHasGlyph(cp));
     for(uint32_t cp = 127; cp <= 159; cp++) CHECK(!fontHasGlyph(cp));
@@ -245,9 +245,9 @@ static void test_font() {
             bool any = false;
             for(int r = 0; r < f->height; r++) {
                 if(g[r]) any = true;
-                CHECK((g[r] & lowMask) == 0); /* aucun pixel au-dela de la cellule */
+                CHECK((g[r] & lowMask) == 0); /* no pixel beyond the cell */
             }
-            /* garde contre les glyphes vides (placeholder) : seuls l'espace et l'espace insecable sont blancs */
+            /* guard against empty (placeholder) glyphs: only the space and the non-breaking space are blank */
             if(cp != 32 && cp != 160) {
                 if(!any) printf("  glyphe vide U+%04X (%dx%d)\n", cp, f->width, f->height);
                 CHECK(any);
@@ -255,13 +255,13 @@ static void test_font() {
                 CHECK(!any);
             }
         }
-        /* glyphe de remplacement pour un caractere absent = '?' */
+        /* replacement glyph for a missing character = '?' */
         CHECK(fontGlyph(*f, 0x153) == fontGlyph(*f, '?'));
         CHECK(fontGlyph(*f, 'A') != fontGlyph(*f, 'B'));
         CHECK(fontGlyph(*f, 0xE9) != fontGlyph(*f, 'e')); /* e accent != e */
     }
 
-    /* UTF-8 : aller-retour de tout le Latin-1 + quelques caracteres hors plage */
+    /* UTF-8: round trip of all Latin-1 + a few characters out of range */
     const uint32_t extras[] = {0x153, 0x2019, 0x20AC, 0x4E2D, 0x1F600};
     for(uint32_t cp = 1; cp <= 255; cp++) {
         if(cp >= 0x80 && cp < 0xA0) continue;
@@ -274,7 +274,7 @@ static void test_font() {
         const char* p = buf;
         CHECK(utf8Next(&p) == cp && (size_t)(p - buf) == n);
     }
-    /* sequences invalides : U+FFFD, et on avance toujours (pas de boucle infinie) */
+    /* invalid sequences: U+FFFD, and we always advance (no infinite loop) */
     const char* bad[] = {"\xC3", "\xFF", "\x80", "\xC0\x80", "\xED\xA0\x80", "\xE2\x82", "\xF8\x88\x80\x80\x80", "\xC3("};
     for(const char* b : bad) {
         const char* p = b;
@@ -297,7 +297,7 @@ static void test_font() {
     CHECK(utf8BytesForChars("é€abc", 2) == 5);
 }
 
-/* ---------------- PNG et noms de fichiers ---------------- */
+/* ---------------- PNG and file names ---------------- */
 
 static void mkpng(uint8_t* d, uint32_t w, uint32_t h, uint8_t depth, uint8_t ctype, uint8_t interlace) {
     static const uint8_t sig[8] = {0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
@@ -328,13 +328,13 @@ static void test_png_and_files() {
     mkpng(d, 320, 170, 8, 2, 0); d[1] = 'X';
     CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Invalid);           /* signature */
     mkpng(d, 320, 170, 8, 2, 0); d[15] = 'X';
-    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Invalid);           /* IHDR absent */
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Invalid);           /* IHDR missing */
     mkpng(d, 320, 170, 8, 2, 0); d[26] = 3;
-    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Invalid);           /* methode inconnue */
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Invalid);           /* unknown method */
     mkpng(d, 320, 170, 8, 2, 0); d[28] = 7;
-    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Invalid);           /* entrelacement inconnu */
+    CHECK(pngParseHeader(d, sizeof(d), &info) == PngStatus::Invalid);           /* unknown interlace */
     mkpng(d, 320, 170, 8, 2, 0);
-    CHECK(pngParseHeader(d, kPngHeaderBytes - 1, &info) == PngStatus::Invalid); /* tronque */
+    CHECK(pngParseHeader(d, kPngHeaderBytes - 1, &info) == PngStatus::Invalid); /* truncated */
     CHECK(pngParseHeader(NULL, 100, &info) == PngStatus::Invalid);
     uint8_t zeros[64] = {0};
     CHECK(pngParseHeader(zeros, sizeof(zeros), &info) == PngStatus::Invalid);
@@ -355,10 +355,10 @@ static void test_png_and_files() {
     char one[1][16] = {"z.png"};
     sortFileNames(&one[0][0], 16, 1);
     CHECK(strcmp(one[0], "z.png") == 0);
-    sortFileNames(&one[0][0], 16, 0); /* liste vide : sans effet */
+    sortFileNames(&one[0][0], 16, 0); /* empty list: no effect */
 }
 
-/* ---------------- reglages ---------------- */
+/* ---------------- settings ---------------- */
 
 static void test_settings() {
     Settings s;
@@ -374,7 +374,7 @@ static void test_settings() {
     settingsSanitize(ok);
     CHECK(ok.ledColor == kLedColorCustom && ok.ledEffect == LED_FX_SCANNER && ok.ledBrightness == 0);
 
-    /* animation de chargement LED : vert par defaut, valeurs corrompues rattrapees */
+    /* LED loading animation: green by default, corrupted values recovered */
     Settings d;
     CHECK(d.ledLoadEnabled == 1 && d.ledLoadColor == 1 && d.ledLoadR == 0 && d.ledLoadG == 255 && d.ledLoadB == 0);
     Settings bad;
@@ -382,12 +382,12 @@ static void test_settings() {
     settingsSanitize(bad);
     CHECK(bad.ledLoadEnabled == 1 && bad.ledLoadColor == 1);
 
-    CHECK(settingsMigrateLedColor(10) == kLedColorCustom); /* perso */
-    CHECK(settingsMigrateLedColor(9) == 0);                /* rainbow fixe supprime */
+    CHECK(settingsMigrateLedColor(10) == kLedColorCustom); /* custom */
+    CHECK(settingsMigrateLedColor(9) == 0);                /* fixed rainbow removed */
     for(uint8_t i = 0; i < 9; i++) CHECK(settingsMigrateLedColor(i) == i);
 }
 
-/* ---------------- profils ---------------- */
+/* ---------------- profiles ---------------- */
 
 static LabelProfile mk(const char* name, const char* bc) {
     LabelProfile p = {};
@@ -405,7 +405,7 @@ static void test_profiles() {
         CHECK(l.add(mk("P", bc)));
         CHECK(l.active == i);
     }
-    CHECK(!l.add(mk("X", "A0000000000000009"))); /* pleine */
+    CHECK(!l.add(mk("X", "A0000000000000009"))); /* full */
     CHECK(l.count == kMaxProfiles);
 
     l.select(1);
@@ -413,21 +413,21 @@ static void test_profiles() {
     l.select(99);
     CHECK(l.active == 1);
 
-    /* supprimer avant l'actif : l'actif suit son profil */
+    /* delete before the active one: the active profile follows its entry */
     char before[18]; strcpy(before, l.activeBarcode());
     l.remove(0);
     CHECK(l.count == 4 && l.active == 0 && strcmp(l.activeBarcode(), before) == 0);
 
-    /* supprimer apres l'actif : rien ne bouge */
+    /* delete after the active one: nothing moves */
     l.remove(3);
     CHECK(l.count == 3 && l.active == 0 && strcmp(l.activeBarcode(), before) == 0);
 
-    /* supprimer l'actif en derniere position : le precedent devient actif */
+    /* delete the active one in last position: the previous one becomes active */
     l.select(2);
     l.remove(2);
     CHECK(l.count == 2 && l.active == 1);
 
-    /* supprimer l'actif au milieu : le suivant prend sa place */
+    /* delete the active one in the middle: the next one takes its place */
     l.select(0);
     char next[18]; strcpy(next, l.items[1].barcode);
     l.remove(0);
@@ -435,7 +435,7 @@ static void test_profiles() {
 
     l.remove(0);
     CHECK(l.count == 0 && l.active == 0 && strcmp(l.activeBarcode(), kDefaultBarcode) == 0);
-    l.remove(0); /* sans effet */
+    l.remove(0); /* no effect */
     CHECK(l.count == 0);
 
     char name[16];
@@ -470,13 +470,13 @@ static void test_bmp() {
     CHECK(info.width == 296 && info.height == 128 && !info.topDown && info.rowStride == 40 && info.bpp == 1);
     const uint32_t full = 62 + 128 * 40;
     CHECK(bmpParseHeader(h, 54, full, &info) == BmpStatus::Ok);
-    CHECK(bmpParseHeader(h, 54, full - 1, &info) == BmpStatus::Ok); /* padding final omis : tolere */
+    CHECK(bmpParseHeader(h, 54, full - 1, &info) == BmpStatus::Ok); /* final padding omitted: tolerated */
     CHECK(bmpParseHeader(h, 54, full - 20, &info) == BmpStatus::Truncated);
 
-    mkbmp(h, 296, -128, 1, 0, 62); /* hauteur negative = de haut en bas */
+    mkbmp(h, 296, -128, 1, 0, 62); /* negative height = top to bottom */
     CHECK(bmpParseHeader(h, 54, 0, &info) == BmpStatus::Ok && info.topDown && info.height == 128);
 
-    mkbmp(h, 152, 152, 2, 0, 62); /* deux plans empiles : 2 x la hauteur dans le fichier */
+    mkbmp(h, 152, 152, 2, 0, 62); /* two stacked planes: 2 x the height in the file */
     CHECK(bmpParseHeader(h, 54, 62 + 304 * 20, &info) == BmpStatus::Ok && info.bpp == 2);
     CHECK(bmpParseHeader(h, 54, 62 + 152 * 20, &info) == BmpStatus::Truncated);
 
@@ -490,10 +490,10 @@ static void test_bmp() {
     CHECK(bmpParseHeader(h, 54, 0, &info) == BmpStatus::Ok);
     mkbmp(h, 0, 10, 1, 0, 62);
     CHECK(bmpParseHeader(h, 54, 0, &info) == BmpStatus::Invalid);
-    mkbmp(h, 10, 10, 1, 0, 20); /* donnees avant la fin de l'en-tete */
+    mkbmp(h, 10, 10, 1, 0, 20); /* data before the end of the header */
     CHECK(bmpParseHeader(h, 54, 0, &info) == BmpStatus::Invalid);
     mkbmp(h, 10, 10, 1, 0, 62);
-    put32(h, 14, 12); /* ancien en-tete OS/2 */
+    put32(h, 14, 12); /* old OS/2 header */
     CHECK(bmpParseHeader(h, 54, 0, &info) == BmpStatus::Unsupported);
     mkbmp(h, 10, 10, 1, 0, 62);
     h[0] = 'X';
@@ -501,7 +501,7 @@ static void test_bmp() {
     CHECK(bmpParseHeader(h, 20, 0, &info) == BmpStatus::Invalid);
     CHECK(bmpParseHeader(NULL, 54, 0, &info) == BmpStatus::Invalid);
 
-    const uint8_t row[2] = {0x80, 0x01}; /* pixel 0 = bit a 1, pixel 15 = bit a 1 */
+    const uint8_t row[2] = {0x80, 0x01}; /* pixel 0 = set bit, pixel 15 = set bit */
     CHECK(bmpPixel(row, 0) == 0 && bmpPixel(row, 1) == 1 && bmpPixel(row, 15) == 0 && bmpPixel(row, 14) == 1);
     CHECK(bmpMapCoord(0, 100, 50) == 0 && bmpMapCoord(99, 100, 50) == 49 && bmpMapCoord(5, 0, 50) == 0);
     CHECK(bmpMapCoord(10, 10, 10) == 9);
@@ -510,7 +510,7 @@ static void test_bmp() {
     CHECK(!bmpHasExtension("a.png") && !bmpHasExtension(".bmp") && !bmpHasExtension("bmp"));
 }
 
-/* ---------------- clavier ---------------- */
+/* ---------------- keyboard ---------------- */
 
 static void test_keyboard() {
     for(int layout = 0; layout < 2; layout++) {
@@ -522,14 +522,14 @@ static void test_keyboard() {
             const int widthPx = 1 + cols * 30 + (cols - 1) * 2;
             CHECK(widthPx <= 320);
         }
-        /* Depuis chaque touche, un mouvement vertical aboutit a une touche valide, dans les deux sens. */
+        /* From every key, a vertical move lands on a valid key, in both directions. */
         for(int r = 0; r < kKbRows; r++)
             for(int i = 0; i < rows[r].count; i++)
                 for(int d = -1; d <= 1; d += 2) {
                     KbPos p = kbStepRow(rows, KbPos{r, i}, d);
                     CHECK(p.row >= 0 && p.row < kKbRows && p.idx >= 0 && p.idx < rows[p.row].count);
                 }
-        /* Parcours lineaire : kKbRows lignes completes ramenent au point de depart. */
+        /* Linear walk: kKbRows complete rows bring us back to the starting point. */
         int total = 0;
         for(int r = 0; r < kKbRows; r++) total += rows[r].count;
         KbPos p = {1, 0};
@@ -539,7 +539,7 @@ static void test_keyboard() {
         CHECK(p.row == 1 && p.idx == 0);
     }
 
-    /* Lignes de lettres strictes */
+    /* Strict rows of letters */
     auto rowStr = [](const KbRow& row, char* out) {
         int n = 0;
         for(int i = 0; i < row.count; i++)
@@ -557,15 +557,15 @@ static void test_keyboard() {
     rowStr(qw[3], s); CHECK(strcmp(s, "ZXCVBNM") == 0);
     rowStr(az[0], s); CHECK(strcmp(s, "1234567890") == 0);
 
-    /* Les trois commandes existent sur la ligne du bas des lettres. */
+    /* The three commands exist on the bottom row of letters. */
     int cmds = 0;
     for(int i = 0; i < az[3].count; i++) if(az[3].keys[i].kind != KB_CHAR) cmds++;
     CHECK(cmds == 3);
 
-    /* Back+molette garde la colonne : "S" (col 1, ligne 2) -> descend sur "X" (col 1, ligne 3). */
+    /* Back+wheel keeps the column: "S" (col 1, row 2) -> moves down to "X" (col 1, row 3). */
     KbPos pos = kbStepRow(az, KbPos{2, 1}, 1);
     CHECK(pos.row == 3 && az[3].keys[pos.idx].label[0] == 'X');
-    /* Colonne 9 de la ligne 3 AZERTY = OK. */
+    /* Column 9 of AZERTY row 3 = OK. */
     pos = kbStepRow(az, KbPos{2, 9}, 1);
     CHECK(az[pos.row].keys[pos.idx].kind == KB_OK);
 }
@@ -580,12 +580,12 @@ static void test_led() {
         CHECK(sc.head >= 0 && sc.head < 8);
         CHECK(sc.dir == (step % 14 < 8 ? -1 : 1));
     }
-    /* Pas de saut au rebouclage d'un compteur 32 bits. */
+    /* No jump when a 32-bit counter wraps around. */
     ledmath::Scan a = ledmath::scanner(8, 0xFFFFFFFFu);
     CHECK(a.head >= 0 && a.head < 8);
     CHECK(ledmath::scanner(1, 5).head == 0);
 
-    /* barre de chargement : 0 LED au debut, 8 a la fin, croissante, bornee */
+    /* loading bar: 0 LEDs at the start, 8 at the end, increasing, bounded */
     CHECK(ledmath::barLit(0, 100, 8) == 0 && ledmath::barLit(100, 100, 8) == 8 && ledmath::barLit(50, 100, 8) == 4);
     CHECK(ledmath::barLit(500, 100, 8) == 8 && ledmath::barLit(5, 0, 8) == 0);
     int prevLit = 0;
@@ -594,7 +594,7 @@ static void test_led() {
         CHECK(v >= prevLit && v <= 8);
         prevLit = v;
     }
-    /* clignotement : eteint d'abord ; pulsations : allume d'abord ; 3 pulsations en 900 ms */
+    /* blink: off first; pulses: on first; 3 pulses in 900 ms */
     CHECK(!ledmath::blinkOn(0, 150) && !ledmath::blinkOn(149, 150) && ledmath::blinkOn(150, 150) && !ledmath::blinkOn(300, 150));
     int rising = 0; bool prevOn = false;
     for(uint32_t ms = 0; ms < 900; ms++) {
@@ -606,7 +606,7 @@ static void test_led() {
     CHECK(ledmath::stepIntervalMs(1) == 237 && ledmath::stepIntervalMs(10) == 30);
 }
 
-/* ---------------- batterie ---------------- */
+/* ---------------- battery ---------------- */
 
 static void test_battery() {
     CHECK(batteryPercentFromMv(3000) == 0 && batteryPercentFromMv(3300) == 0);
@@ -620,30 +620,30 @@ static void test_battery() {
     }
     CHECK(batteryVoltagePlausible(3700) && !batteryVoltagePlausible(0) && !batteryVoltagePlausible(65535));
 
-    /* REG0B : bits 7:5 VBUS_STAT, 4:3 CHRG_STAT, 2 PG_STAT */
+    /* REG0B: bits 7:5 VBUS_STAT, 4:3 CHRG_STAT, 2 PG_STAT */
     ChargerStatus st = batteryDecodeCharger(0x00);
     CHECK(!st.powerGood && !st.charging && !st.done);
-    st = batteryDecodeCharger((2 << 5) | (2 << 3) | (1 << 2)); /* adaptateur, charge rapide, alim ok */
+    st = batteryDecodeCharger((2 << 5) | (2 << 3) | (1 << 2)); /* adapter, fast charge, power good */
     CHECK(st.powerGood && st.charging && !st.done);
     st = batteryDecodeCharger((1 << 3) | (1 << 2));            /* pre-charge */
     CHECK(st.charging);
-    st = batteryDecodeCharger((3 << 3) | (1 << 2));            /* charge terminee */
+    st = batteryDecodeCharger((3 << 3) | (1 << 2));            /* charge done */
     CHECK(st.done && !st.charging && st.powerGood);
 }
 
-/* ---------------- fichier de configuration ---------------- */
+/* ---------------- configuration file ---------------- */
 
 static void test_config() {
     char buf[kConfigSerializeBuffer];
 
-    /* Aller-retour complet : tout ce qui est ecrit est relu a l'identique. */
+    /* Full round trip: everything written is read back identically. */
     Settings s;
     s.brightness = 60; s.rotation = 1; s.encInvert = 1; s.dataRepeats = 7; s.compression = CMP_RLE;
     s.keyboardLayout = 1; s.ledColor = kLedColorCustom; s.ledBrightness = 0; s.ledEffect = LED_FX_SCANNER;
     s.ledSpeed = 9; s.ledR = 10; s.ledG = 20; s.ledB = 30;
     s.ledLoadEnabled = 0; s.ledLoadColor = 5; s.ledLoadR = 1; s.ledLoadG = 2; s.ledLoadB = 3;
     ProfileList pl;
-    pl.add(mk("SHOP=A #1", "A0000000000000001"));  /* '=' et '#' dans le nom : autorises par le clavier */
+    pl.add(mk("SHOP=A #1", "A0000000000000001"));  /* '=' and '#' in the name: allowed by the keyboard */
     pl.add(mk("Z;:.", "B1234567890123456"));
     pl.select(0);
     size_t n = configSerialize(s, Lang::FR, pl, "9.9.9", buf, sizeof(buf));
@@ -654,13 +654,13 @@ static void test_config() {
     Settings s2; Lang lang2 = Lang::EN; ProfileList pl2;
     ConfigResult r = configParse(buf, n, &s2, &lang2, &pl2);
     CHECK(r.recognized && r.ignored == 0 && r.profiles == 2 && r.profilesReplaced);
-    CHECK(r.formatVersion == kConfigFormatVersion && r.missing == 0); /* fichier complet */
+    CHECK(r.formatVersion == kConfigFormatVersion && r.missing == 0); /* complete file */
     CHECK(lang2 == Lang::FR);
     CHECK(memcmp(&s, &s2, sizeof(Settings)) == 0);
     CHECK(pl2.count == 2 && pl2.active == 0);
     CHECK(strcmp(pl2.items[0].name, "SHOP=A #1") == 0 && strcmp(pl2.items[1].barcode, "B1234567890123456") == 0);
 
-    /* Les nouvelles langues passent par leur code */
+    /* The new languages go through their code */
     {
         Settings sx; Lang lx = Lang::EN; ProfileList px;
         const char* langs[] = {"language=es\n", "language=IT\n", "language=pt\n", "language=de\n"};
@@ -674,46 +674,46 @@ static void test_config() {
         CHECK(n2 > 0 && strstr(out2, "language=de") != NULL);
     }
 
-    /* Cle absente : le reglage actuel est conserve. */
+    /* Missing key: the current setting is kept. */
     const char* partial = "# commentaire\nled_speed=3\n";
     Settings keep; keep.ledColor = 4; keep.brightness = 33; Lang lk = Lang::FR; ProfileList plk;
     plk.add(mk("KEEP", "A0000000000000000"));
     r = configParse(partial, strlen(partial), &keep, &lk, &plk);
     CHECK(r.recognized && r.applied == 1 && r.ignored == 0 && keep.ledSpeed == 3);
-    CHECK(r.missing == 18 && r.formatVersion == 0); /* 19 cles de reglage connues, 1 presente */
+    CHECK(r.missing == 18 && r.formatVersion == 0); /* 19 known setting keys, 1 present */
     CHECK(keep.ledColor == 4 && keep.brightness == 33 && lk == Lang::FR);
     CHECK(!r.profilesReplaced && plk.count == 1 && strcmp(plk.items[0].name, "KEEP") == 0);
 
-    /* Valeurs invalides, cles inconnues, lignes mal formees : ignorees et comptees. */
+    /* Invalid values, unknown keys, malformed lines: ignored and counted. */
     const char* messy =
         "config_version=1\r\n"
-        "led_speed=99\r\n"           /* hors plage */
-        "led_effect=disco\r\n"       /* nom inconnu */
-        "led_color=GREEN\r\n"        /* insensible a la casse */
-        "data_repeats=abc\r\n"       /* pas un nombre */
-        "language=xx\r\n"            /* langue inconnue */
-        "future_option=1\r\n"        /* cle d'une version plus recente */
+        "led_speed=99\r\n"           /* out of range */
+        "led_effect=disco\r\n"       /* unknown name */
+        "led_color=GREEN\r\n"        /* case-insensitive */
+        "data_repeats=abc\r\n"       /* not a number */
+        "language=xx\r\n"            /* unknown language */
+        "future_option=1\r\n"        /* key from a newer version */
         "no equals sign\r\n"
-        "  brightness_x =  5\r\n"    /* cle inconnue avec espaces */
+        "  brightness_x =  5\r\n"    /* unknown key with spaces */
         "screen_brightness =  80  \r\n";
     Settings m; Lang lm = Lang::EN; ProfileList plm;
     r = configParse(messy, strlen(messy), &m, &lm, &plm);
     CHECK(r.recognized && r.applied == 2 && r.ignored == 7 && r.formatVersion == 1 && r.missing == 13);
     CHECK(m.ledColor == 1 && m.brightness == 80 && m.ledSpeed == 5 && m.dataRepeats == 2 && lm == Lang::EN);
 
-    /* Profils : code-barres invalide ignore, trous compactes, profil actif suit son profil. */
+    /* Profiles: invalid barcode ignored, gaps compacted, the active profile follows its entry. */
     const char* profs =
         "profile.active=3\n"
         "profile.1.name=ONE\nprofile.1.barcode=A0000000000000001\n"
         "profile.2.name=BAD\nprofile.2.barcode=NOTABARCODE\n"
-        "profile.3.barcode=C0000000000000003\n"           /* nom absent : LABEL 3 */
-        "profile.9.name=OUT\n";                           /* numero hors plage */
+        "profile.3.barcode=C0000000000000003\n"           /* name missing: TAG 3 */
+        "profile.9.name=OUT\n";                           /* number out of range */
     Settings sp; Lang lp = Lang::EN; ProfileList plp;
     r = configParse(profs, strlen(profs), &sp, &lp, &plp);
     CHECK(r.recognized && r.profiles == 2 && r.profilesReplaced && r.ignored == 2);
     CHECK(plp.count == 2 && strcmp(plp.items[1].name, "TAG 3") == 0 && plp.active == 1);
 
-    /* Fichier sans aucune cle connue : non reconnu. */
+    /* File without any known key: not recognised. */
     const char* other = "hello world\nfoo=bar\n";
     Settings so; Lang lo = Lang::EN; ProfileList plo;
     r = configParse(other, strlen(other), &so, &lo, &plo);
@@ -721,7 +721,7 @@ static void test_config() {
     r = configParse("", 0, &so, &lo, &plo);
     CHECK(!r.recognized && r.applied == 0);
 
-    /* Lignes tres longues, fin sans retour a la ligne, octets quelconques : jamais de plantage. */
+    /* Very long lines, end without a newline, arbitrary bytes: never a crash. */
     char longLine[400]; memset(longLine, 'x', sizeof(longLine) - 1); longLine[sizeof(longLine) - 1] = 0;
     char big[900]; snprintf(big, sizeof(big), "led_speed=4\n%s\n# %s\nled_brightness=10", longLine, longLine);
     Settings sl; Lang ll = Lang::EN; ProfileList pll;
@@ -737,12 +737,12 @@ static void test_config() {
         CHECK(sj.ledSpeed >= 1 && sj.ledSpeed <= 10 && sj.rotation != 2 && plj.count <= kMaxProfiles);
     }
 
-    /* Tampon trop petit : echec propre (0), pas de debordement. */
+    /* Buffer too small: clean failure (0), no overflow. */
     char tiny[64];
     CHECK(configSerialize(s, Lang::EN, pl, "1", tiny, sizeof(tiny)) == 0);
     CHECK(configSerialize(s, Lang::EN, pl, "1", NULL, 10) == 0);
 
-    /* Sans profil : pas de section profils ; 5 profils tiennent dans le tampon. */
+    /* Without profiles: no profile section; 5 profiles fit in the buffer. */
     ProfileList none;
     n = configSerialize(Settings(), Lang::EN, none, "1", buf, sizeof(buf));
     CHECK(n > 0 && strstr(buf, "profile.") == NULL);
@@ -753,48 +753,48 @@ static void test_config() {
 }
 
 static void test_sync_plan() {
-    /* CRC-32 : vecteur de reference + sensibilite a une modification */
+    /* CRC-32: reference vector + sensitivity to a modification */
     CHECK(configCrc32((const uint8_t*)"123456789", 9) == 0xCBF43926u);
     CHECK(configCrc32((const uint8_t*)"", 0) == 0u);
     CHECK(configCrc32((const uint8_t*)"123456788", 9) != 0xCBF43926u);
 
     ConfigResult ok; ok.recognized = true; ok.formatVersion = kConfigFormatVersion; ok.missing = 0;
 
-    /* 1. Rien n'a change : on ne touche a rien */
+    /* 1. Nothing changed: touch nothing */
     SyncPlan p = configPlanSync(ok, 111, 111);
     CHECK(!p.unreadable && !p.lockFile && !p.apply && !p.rewrite && !p.rememberCrc);
 
-    /* 2. Modifie depuis un PC : appliquer et memoriser */
+    /* 2. Modified from a PC: apply and remember */
     p = configPlanSync(ok, 222, 111);
     CHECK(p.apply && !p.rewrite && p.rememberCrc && !p.lockFile);
 
-    /* 3. Premier demarrage avec un fichier pre-existant (aucun CRC memorise) : appliquer */
+    /* 3. First boot with a pre-existing file (no CRC stored): apply */
     p = configPlanSync(ok, 222, 0);
     CHECK(p.apply && p.rememberCrc);
 
-    /* 4. Nouvelle version avec de nouvelles cles, fichier inchange : reecrire sans appliquer */
+    /* 4. New version with new keys, file unchanged: rewrite without applying */
     ConfigResult old = ok; old.missing = 3;
     p = configPlanSync(old, 111, 111);
     CHECK(!p.apply && p.rewrite && !p.rememberCrc);
 
-    /* 5. Ancien fichier modifie par l'utilisateur ET incomplet : appliquer puis reecrire */
+    /* 5. Old file modified by the user AND incomplete: apply then rewrite */
     p = configPlanSync(old, 222, 111);
     CHECK(p.apply && p.rewrite && !p.rememberCrc);
 
-    /* 6. Fichier d'une version plus recente : verrouille, jamais reecrit, meme s'il manque des cles */
+    /* 6. File from a newer version: locked, never rewritten, even if keys are missing */
     ConfigResult newer = ok; newer.formatVersion = kConfigFormatVersion + 1; newer.missing = 5;
     p = configPlanSync(newer, 222, 111);
     CHECK(p.lockFile && p.apply && !p.rewrite && p.rememberCrc);
     p = configPlanSync(newer, 111, 111);
     CHECK(p.lockFile && !p.apply && !p.rewrite);
 
-    /* 7. Fichier non reconnu : on n'y touche pas du tout */
+    /* 7. Unrecognised file: do not touch it at all */
     ConfigResult junk;
     p = configPlanSync(junk, 222, 111);
     CHECK(p.unreadable && !p.apply && !p.rewrite && !p.rememberCrc && !p.lockFile);
 
-    /* Bout en bout : un fichier ecrit par "l'ancienne version" (sans les cles d'animation LED)
-     * est complete en gardant les valeurs de l'utilisateur. */
+    /* End to end: a file written by "the old version" (without the LED animation keys)
+     * is completed while keeping the user's values. */
     const char* oldFile = "config_version=1\nlanguage=fr\nled_color=purple\nled_speed=8\n";
     Settings s; Lang l = Lang::EN; ProfileList pl;
     ConfigResult r = configParse(oldFile, strlen(oldFile), &s, &l, &pl);

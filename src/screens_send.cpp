@@ -1,4 +1,4 @@
-/* Envoi d'une image BMP vers l'etiquette courante. */
+/* Sending a BMP image to the current tag. */
 #include <stdio.h>
 
 #include "display.h"
@@ -38,7 +38,7 @@ uint8_t pickPage() {
         clearScreen(tr(STR_PAGE_TITLE));
         char s[4];
         snprintf(s, sizeof(s), "%u", page);
-        drawText(kFont8x16, s, 160, 48, COL_FG, COL_BG, 4, Align::Center); /* chiffre 32x64 */
+        drawText(kFont8x16, s, 160, 48, COL_FG, COL_BG, 4, Align::Center); /* digit 32x64 */
         drawFooter(tr(STR_FOOT_PAGE));
         const Ev e = waitEvent();
         if(e == EV_CW) page = (page + 1) & 7;
@@ -48,14 +48,14 @@ uint8_t pickPage() {
     }
 }
 
-/* Contexte du rappel de liste (le type LabelFn n'a pas de parametre utilisateur). */
+/* Context of the list callback (the LabelFn type has no user parameter). */
 const FileList* g_listForLabels = nullptr;
 
 void fileLabel(int idx, char* out, size_t n) {
     snprintf(out, n, "%s", g_listForLabels->names[idx]);
 }
 
-/* Confirmation avant envoi. Retourne true si l'utilisateur confirme. */
+/* Confirmation before sending. Returns true if the user confirms. */
 bool confirmSend(const char* fileName, uint8_t page) {
     const TagTinkerTagProfile& p = currentLabel().profile;
     char l2[56];
@@ -72,14 +72,14 @@ bool confirmSend(const char* fileName, uint8_t page) {
     }
 }
 
-/* Progression a l'ecran + animation LED (clignotement -> barre -> pulsations). */
+/* Progress on screen + LED animation (blink -> bar -> pulses). */
 void onProgress(StrId stage, size_t cur, size_t total) {
     drawProgress(stage, cur, total);
     if(stage == STR_TX_WAKE || stage == STR_TX_PARAMS) ledsActivityBlink();
     else ledsActivityBar(cur, total);
 }
 
-/* Prepare puis emet. Retourne STR_NONE ou le message d'erreur. */
+/* Prepares then transmits. Returns STR_NONE or the error message. */
 StrId sendFile(const char* fileName, uint8_t page) {
     PreparedImage image;
     StrId err = txPrepare(fileName, &image);
@@ -93,7 +93,7 @@ StrId sendFile(const char* fileName, uint8_t page) {
     ledsActivityStart();
     err = txTransmit(image, page, onProgress);
     txSetTickHook(nullptr);
-    if(err == STR_NONE) ledsActivityFinish(); /* 3 pulsations, animees pendant le message final */
+    if(err == STR_NONE) ledsActivityFinish(); /* 3 pulses, animated during the final message */
     else ledsActivityStop();
 
     txRelease(&image);
@@ -138,7 +138,7 @@ void screenSend() {
         const uint8_t page = pickPage();
         char name[kBmpNameLen];
         snprintf(name, sizeof(name), "%s", files.names[pick]);
-        fileListFree(files); /* libere la liste avant l'allocation des plans d'image */
+        fileListFree(files); /* frees the list before the image planes are allocated */
         if(page != kPageCancelled && confirmSend(name, page)) {
             const StrId err = sendFile(name, page);
             if(err != STR_NONE) showMessage(tr(STR_TX_TITLE), COL_ERR, tr(err));

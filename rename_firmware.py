@@ -1,4 +1,4 @@
-# Apres compilation : copie firmware.bin vers TagTinker-T-Embed-V<version>.bin.
+# After the build: copies firmware.bin to TagTinker-T-Embed-V<version>.bin.
 Import("env")
 from pathlib import Path
 

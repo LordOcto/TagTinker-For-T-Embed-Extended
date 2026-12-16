@@ -17,13 +17,13 @@ const CRGB kPresets[kLedColorPresets] = {CRGB::Red,    CRGB::Green,  CRGB::Blue,
 
 CRGB g_leds[N];
 bool g_ready = false;
-bool g_lit = true; /* vrai = au moins une LED a ete allumee depuis le dernier effacement */
+bool g_lit = true; /* true = at least one LED was lit since the last clear */
 uint32_t g_lastUpdate = 0;
 
-/* Animation d'envoi */
+/* Send animation */
 enum class Phase : uint8_t { Blink, Bar, Pulses };
-constexpr uint32_t kBlinkHalfMs = 150; /* clignotement : 150 ms eteint / 150 ms allume */
-constexpr uint32_t kPulseHalfMs = 150; /* 3 pulsations = 3 x (150 ms allume + 150 ms eteint) */
+constexpr uint32_t kBlinkHalfMs = 150; /* blink: 150 ms off / 150 ms on */
+constexpr uint32_t kPulseHalfMs = 150; /* 3 pulses = 3 x (150 ms on + 150 ms off) */
 constexpr uint32_t kPulsesTotalMs = 6 * kPulseHalfMs;
 bool g_active = false;
 Phase g_phase = Phase::Blink;
@@ -57,11 +57,11 @@ void applyBrightness() {
 }
 
 /*
- * FastLED 3.10 (pilote RMT4) lance l'affichage en arriere-plan : show() rend la main avant la
- * fin du transfert. L'emetteur IR ecrit dans des blocs memoire RMT qui chevauchent ceux de
- * FastLED : une rafale IR lancee pendant un transfert LED corrompt les pixels (quelques LED,
- * couleurs aleatoires). Pendant l'animation d'envoi on attend donc la fin du transfert, en
- * borne (20 ms) pour ne jamais bloquer l'envoi.
+ * FastLED 3.10 (RMT4 driver) starts the display in the background: show() returns before the
+ * end of the transfer. The IR transmitter writes into RMT memory blocks that overlap those of
+ * FastLED: an IR burst started during an LED transfer corrupts the pixels (a few LEDs, random
+ * colors). During the send animation we therefore wait for the transfer to finish, with an
+ * upper bound (20 ms) so the send is never blocked.
  */
 void showAndWait() {
     FastLED.show();
@@ -73,7 +73,7 @@ void showSolid(const CRGB& c) {
     showAndWait();
 }
 
-/* Pulsations de fin : retourne true tant qu'elles durent. */
+/* End pulses: returns true while they last. */
 bool pulsesStep() {
     const uint32_t t = millis() - g_phaseStart;
     if(t >= kPulsesTotalMs) {
@@ -83,7 +83,7 @@ bool pulsesStep() {
     const bool on = ledmath::pulseOn(t, kPulseHalfMs);
     if(on != g_shownOn || g_litCount != -2) {
         g_shownOn = on;
-        g_litCount = -2; /* marqueur : etat pulsation deja affiche */
+        g_litCount = -2; /* marker: pulse state already displayed */
         applyBrightness();
         showSolid(on ? loadingColor() : CRGB(CRGB::Black));
     }
@@ -107,12 +107,12 @@ void ledsUpdate(bool force) {
     if(!g_ready) return;
 
     if(g_active) {
-        /* Pendant l'envoi seul l'animation dessine ; les pulsations de fin vivent ici. */
+        /* During a send only the animation draws; the end pulses live here. */
         if(g_phase != Phase::Pulses || pulsesStep()) return;
-        force = true; /* les pulsations viennent de se terminer : on redessine l'effet normal */
+        force = true; /* the pulses just ended: redraw the normal effect */
     }
     if(g_previewLoading) {
-        if(!force) return; /* l'image reste affichee : on ne redessine que sur changement */
+        if(!force) return; /* the image stays displayed: redraw only on change */
         if(settings().ledBrightness == 0) {
             if(g_lit || force) { FastLED.clear(); FastLED.show(); g_lit = false; }
             return;
@@ -130,7 +130,7 @@ void ledsUpdate(bool force) {
     if(!force && (now - g_lastUpdate) < minGap) return;
     g_lastUpdate = now;
 
-    if(s.ledBrightness == 0) { /* 0 % = LED eteintes */
+    if(s.ledBrightness == 0) { /* 0 % = LEDs off */
         if(force || g_lit) {
             FastLED.clear();
             FastLED.show();
@@ -162,7 +162,7 @@ void ledsUpdate(bool force) {
         break;
     }
     case LED_FX_SCANNER: {
-        /* Un point fait l'aller-retour sur la barre, avec une traine derriere lui. */
+        /* A dot goes back and forth along the bar, with a trail behind it. */
         fill_solid(g_leds, N, CRGB::Black);
         const ledmath::Scan sc = ledmath::scanner(N, now / interval);
         g_leds[sc.head] = color;
@@ -188,14 +188,14 @@ void ledsUpdate(bool force) {
     g_lit = true;
 }
 
-/* ---- Apercu ---- */
+/* ---- Preview ---- */
 
 void ledsPreviewLoading(bool on) {
     g_previewLoading = on;
     ledsUpdate(true);
 }
 
-/* ---- Animation d'envoi ---- */
+/* ---- Send animation ---- */
 
 void ledsActivityStart() {
     if(!loadingAvailable()) return;
@@ -205,13 +205,13 @@ void ledsActivityStart() {
     g_shownOn = false;
     g_litCount = -1;
     applyBrightness();
-    FastLED.clear(); /* toutes les LED eteintes */
+    FastLED.clear(); /* all LEDs off */
     showAndWait();
 }
 
 void ledsActivityTick() {
     if(!g_active || g_phase != Phase::Blink) return;
-    /* Eteint d'abord, puis allume : on ne redessine que sur changement d'etat. */
+    /* Turn off first, then on: redraw only when the state changes. */
     const bool on = ledmath::blinkOn(millis() - g_phaseStart, kBlinkHalfMs);
     if(on == g_shownOn) return;
     g_shownOn = on;
@@ -232,7 +232,7 @@ void ledsActivityBar(size_t current, size_t total) {
     if(!g_active || g_phase == Phase::Pulses) return;
     g_phase = Phase::Bar;
     const int clamped = ledmath::barLit(current, total, N);
-    if(clamped == g_litCount) return; /* rien n'a change : pas de redessin */
+    if(clamped == g_litCount) return; /* nothing changed: no redraw */
     g_litCount = clamped;
     const CRGB c = loadingColor();
     for(uint8_t i = 0; i < N; i++) g_leds[i] = (i < clamped) ? c : CRGB(CRGB::Black);
@@ -245,7 +245,7 @@ void ledsActivityFinish() {
     g_phaseStart = millis();
     g_shownOn = false;
     g_litCount = -1;
-    pulsesStep(); /* premier affichage immediat ; la suite est animee par ledsUpdate() */
+    pulsesStep(); /* first display immediately; the rest is animated by ledsUpdate() */
 }
 
 void ledsActivityStop() {

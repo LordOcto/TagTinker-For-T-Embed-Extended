@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Genere docs/mockups/*.png : gabarit et exemple a 320x170 (resolution de l'ecran du T-Embed).
+"""Generates docs/mockups/*.png: template and example at 320x170 (T-Embed screen resolution).
 
-Les rendus utilisent les memes polices (Spleen 8x16 / 6x12) et les memes couleurs que le firmware.
-Copier les PNG dans /tagtinker/mockups/ sur la carte SD, puis : Reglages > Avance > Apercu PNG.
-Prerequis : pip install pillow
+The renders use the same fonts (Spleen 8x16 / 6x12) and the same colors as the firmware.
+Copy the PNGs to /tagtinker/mockups/ on the SD card, then: Settings > Advanced > PNG preview (Dev Mode only).
+Requirement: pip install pillow
 """
 import re
 from pathlib import Path
@@ -123,10 +123,10 @@ def template():
 
 if __name__ == "__main__":
     template().save(OUT / "template_320x170.png")
-    screen("TagTinker - T-Embed CC1101 V 1.6.0",
-           ["Gestion des étiquettes", "Envoyer une image BMP", "Créer un contenu", "Réglages", "À propos"],
+    screen("TagTinker - T-Embed CC1101 V 1.6.1",
+           ["Gestion des tags", "Envoyer une image BMP", "Créer un contenu", "Réglages", "À propos"],
            1, "Tourner: choisir  Clic: valider  Appui long: retour", small_title=True).save(OUT / "exemple_menu_principal.png")
     screen("Réglages", ["Langue: Français", "Luminosité écran: 100%", "Options LED", "Réglages transmission",
                         "Avancé", "Retour"], 2, "Clic: ouvrir / changer   Appui long: retour",
            charging=True, percent=64).save(OUT / "exemple_reglages_charge.png")
-    print("PNG écrits dans", OUT.relative_to(ROOT))
+    print("PNGs written to", OUT.relative_to(ROOT))

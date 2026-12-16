@@ -1,5 +1,5 @@
-/* Initialisation des broches de la carte T-Embed CC1101. */
+/* Pin initialisation of the T-Embed CC1101 board. */
 #pragma once
 
-/* Alimentation des peripheriques, chip-select au repos, retroeclairage, LED IR eteinte. */
+/* Peripheral power, idle chip selects, backlight, IR LED off. */
 void boardInit();

@@ -1,9 +1,8 @@
-/* Gestion des profils d'etiquettes : choisir, ajouter, renommer, supprimer. */
+/* Tag profile management: select, add, rename, delete. Also hosts the hidden barcode actions. */
 #include <stdio.h>
 #include <string.h>
 
 #include "dev_mode.h"
-
 #include "display.h"
 #include "i18n.h"
 #include "input.h"
@@ -57,14 +56,14 @@ void showCurrentLabelInfo() {
     else showMessage(tr(STR_LABEL_DETECTED), COL_OK, l1, l2, l3, tr(STR_LABEL_READY));
 }
 
-/* Liste des profils + ligne "Retour". */
+/* Profile list plus a trailing "Back" row. */
 void profileListLabel(int idx, char* out, size_t n) {
     const ProfileList& list = profiles();
     if(idx < list.count) snprintf(out, n, "%c %s", idx == list.active ? '*' : ' ', list.items[idx].name);
     else snprintf(out, n, "%s", tr(STR_BACK));
 }
 
-/* Choisit un profil ; retourne -1 si annule ou "Retour". */
+/* Picks a profile; returns -1 when cancelled or "Back" is chosen. */
 int pickProfile(StrId title, StrId footer) {
     const ProfileList& list = profiles();
     const int sel = runList(tr(title), profileListLabel, list.count + 1, list.active, tr(footer));

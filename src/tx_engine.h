@@ -1,6 +1,6 @@
 /*
- * Moteur d'envoi : prepare l'image (BMP -> plans -> charge utile) puis l'emet en IR.
- * Aucun affichage ici : la progression est rapportee par un rappel.
+ * Send engine: prepares the image (BMP -> planes -> payload) then transmits it over IR.
+ * Nothing is displayed here: progress is reported through a callback.
  */
 #pragma once
 
@@ -16,27 +16,27 @@ struct PreparedImage {
     uint16_t height = 0;
 };
 
-/* Libelle d'etape + avancement (trames envoyees / total). */
+/* Step label + progress (frames sent / total). */
 typedef void (*TxProgressFn)(StrId stage, size_t current, size_t total);
 
 /*
- * Lit le BMP du dossier de depot et l'encode pour l'etiquette courante.
- * Retourne STR_NONE si tout va bien, sinon l'identifiant du message d'erreur.
+ * Reads the BMP from the drop folder and encodes it for the current tag.
+ * Returns STR_NONE on success, otherwise the identifier of the error message.
  */
 StrId txPrepare(const char* fileName, PreparedImage* out);
 void txRelease(PreparedImage* image);
 
-/* Emet l'image (reveil, parametres, donnees, rafraichissement). Retourne STR_NONE ou un message d'erreur. */
+/* Transmits the image (wake-up, parameters, data, refresh). Returns STR_NONE or an error message. */
 StrId txTransmit(const PreparedImage& image, uint8_t page, TxProgressFn progress);
 
-/* Rappel d'arret pour ir_transmit : vrai si le bouton central est enfonce. */
+/* Stop callback for ir_transmit: true while the centre button is pressed. */
 bool txStopRequested();
 
 /*
- * Rappel appele avant chaque rafale IR (entre deux rafales, jamais pendant). Sert a l'animation
- * LED. Doit etre tres rapide. NULL pour le retirer.
+ * Callback called before each IR burst (between bursts, never during one). Used by the LED
+ * animation. Must be very fast. NULL removes it.
  */
 void txSetTickHook(void (*hook)());
 
-/* Remet a zero l'indicateur d'annulation (avant une emission hors txTransmit, ex. test LED IR). */
+/* Resets the cancel flag (before a transmission outside txTransmit, e.g. the IR LED test). */
 void txResetCancel();

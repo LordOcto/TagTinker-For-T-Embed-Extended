@@ -1,10 +1,9 @@
-/* Reglages : langue, ecran, LED, transmission, avance. */
+/* Settings: language, screen, LEDs, transmission, advanced. */
 #include <Arduino.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "dev_mode.h"
-
 #include "display.h"
 #include "i18n.h"
 #include "input.h"
@@ -18,14 +17,14 @@
 
 namespace {
 
-/* ---- Utilitaires ---- */
+/* ---- Helpers ---- */
 
 void onScreenBrightnessChange() { displayApplyBrightness(); }
 void onLedChange() { ledsUpdate(true); }
 
 constexpr const char* kPercent = "%";
 
-/* ---- Options LED ---- */
+/* ---- LED options ---- */
 
 StrId colorNameId(uint8_t idx) { return (StrId)(STR_LED_COLOR_RED + idx); }
 StrId effectNameId(uint8_t idx) { return (StrId)(STR_LED_FX_STATIC + idx); }
@@ -33,7 +32,7 @@ StrId effectNameId(uint8_t idx) { return (StrId)(STR_LED_FX_STATIC + idx); }
 static_assert(STR_LED_COLOR_CUSTOM == STR_LED_COLOR_RED + kLedColorCustom, "couleurs LED non contigues");
 static_assert(STR_LED_FX_BREATHING == STR_LED_FX_STATIC + LED_FX_COUNT - 1, "effets LED non contigus");
 
-/* Reglage d'un canal R/V/B par pas de 5, apercu en direct via apply(). */
+/* Adjusts one R/G/B channel in steps of 5, live preview through apply(). */
 void adjustChannel(StrId label, uint8_t* value, uint16_t barColor, void (*apply)()) {
     AdjustSpec spec = {};
     spec.title = tr(label);
@@ -48,17 +47,17 @@ void adjustChannel(StrId label, uint8_t* value, uint16_t barColor, void (*apply)
     runAdjust(spec);
 }
 
-/* Cible d'un selecteur de couleur : la couleur principale ou celle de l'animation d'envoi. */
+/* Target of a color picker: the main color or the send animation color. */
 struct ColorTarget {
     uint8_t* index;
     uint8_t* r;
     uint8_t* g;
     uint8_t* b;
-    void (*apply)(); /* montre la couleur sur les LED */
+    void (*apply)(); /* shows the color on the LEDs */
 };
 
-const ColorTarget* g_colorTarget = nullptr; /* contexte des rappels de liste (pas de parametre utilisateur) */
-uint8_t g_committed = 0;                    /* valeur enregistree : repere "> " de la liste */
+const ColorTarget* g_colorTarget = nullptr; /* context of the list callbacks (no user parameter) */
+uint8_t g_committed = 0;                    /* saved value: "> " marker of the list */
 
 void customLabel(int idx, char* out, size_t n) {
     const ColorTarget& t = *g_colorTarget;
@@ -69,7 +68,7 @@ void customLabel(int idx, char* out, size_t n) {
     }
 }
 
-/* Sous-menu "Personnalisee" : R, V, B par pas de 5. */
+/* "Custom" submenu: R, G, B in steps of 5. */
 void screenCustomColor(const ColorTarget& t) {
     const ColorTarget* saved = g_colorTarget;
     g_colorTarget = &t;
@@ -93,7 +92,7 @@ void colorPickPreview(int idx) {
     g_colorTarget->apply();
 }
 
-/* Liste de couleurs avec apercu en direct sur les LED. Appui long : annule et restaure. */
+/* Color list with live preview on the LEDs. Long press: cancels and restores. */
 void pickColor(const ColorTarget& t) {
     const uint8_t original = *t.index;
     g_colorTarget = &t;
@@ -122,7 +121,7 @@ void pickMainColor() {
     pickColor(t);
 }
 
-/* ---- Options effet : Profil (apercu en direct) + Vitesse ---- */
+/* ---- Effect options: Profile (live preview) + Speed ---- */
 
 void effectPickLabel(int idx, char* out, size_t n) {
     snprintf(out, n, "%s%s", idx == (int)g_committed ? "> " : "  ", tr(effectNameId((uint8_t)idx)));
@@ -173,7 +172,7 @@ void screenLedEffectOptions() {
     }
 }
 
-/* ---- Chargement LED : animation pendant l'envoi ---- */
+/* ---- LED loading: animation during a send ---- */
 
 enum { LOAD_ANIM, LOAD_COLOR, LOAD_TEST, LOAD_BACK, LOAD_COUNT };
 
@@ -187,20 +186,20 @@ void loadingLabel(int idx, char* out, size_t n) {
     }
 }
 
-/* Deroule l'animation complete (reveil, barre, pulsations) sans rien envoyer. */
+/* Plays the complete animation (wake-up, bar, pulses) without sending anything. */
 void previewLoadingAnimation() {
     ledsActivityStart();
-    if(!ledsActivityBusy()) return; /* animation desactivee ou luminosite a 0 % */
+    if(!ledsActivityBusy()) return; /* animation disabled or brightness at 0 % */
     const uint32_t t0 = millis();
-    while(millis() - t0 < 1200U) { /* reveil : clignotement */
+    while(millis() - t0 < 1200U) { /* wake-up: blink */
         ledsActivityBlink();
         delay(10);
     }
-    for(int i = 0; i <= 8; i++) { /* envoi : la barre se remplit */
+    for(int i = 0; i <= 8; i++) { /* send: the bar fills up */
         ledsActivityBar((size_t)i, 8);
         delay(250);
     }
-    ledsActivityFinish(); /* fin : 3 pulsations */
+    ledsActivityFinish(); /* end: 3 pulses */
     while(ledsActivityBusy()) {
         ledsUpdate();
         delay(10);
@@ -219,14 +218,14 @@ void screenLedLoading() {
         } else if(sel == LOAD_COLOR) {
             const ColorTarget t = {&s.ledLoadColor, &s.ledLoadR, &s.ledLoadG, &s.ledLoadB, applyLoadingColor};
             pickColor(t);
-            ledsPreviewLoading(false); /* fin de l'apercu : retour a l'effet normal */
+            ledsPreviewLoading(false); /* end of the preview: back to the normal effect */
         } else if(sel == LOAD_TEST) {
             previewLoadingAnimation();
         }
     }
 }
 
-/* ---- Menu Options LED ---- */
+/* ---- LED options menu ---- */
 
 enum { LED_MENU_COLOR, LED_MENU_BRIGHTNESS, LED_MENU_EFFECT, LED_MENU_LOADING, LED_MENU_BACK, LED_MENU_COUNT };
 
@@ -269,7 +268,7 @@ void screenLedOptions() {
     }
 }
 
-/* ---- Langue, luminosite ecran ---- */
+/* ---- Language, screen brightness ---- */
 
 void languageLabel(int idx, char* out, size_t n) {
     snprintf(out, n, "%s%s", idx == (int)i18nLanguage() ? "> " : "  ", i18nLanguageName((Lang)idx));
@@ -314,7 +313,7 @@ void irLedTest() {
         return;
     }
     uint8_t pattern[24];
-    memset(pattern, 0x1B, sizeof(pattern)); /* 0x1B = symboles 3,2,1,0 */
+    memset(pattern, 0x1B, sizeof(pattern)); /* 0x1B = symbols 3,2,1,0 */
     const uint32_t t0 = millis();
     while(!encoderButtonDown() && (millis() - t0) < 6000U) {
         if(!ir_transmit(pattern, sizeof(pattern), 20, 1, txStopRequested)) break;
@@ -419,7 +418,7 @@ void screenAdvanced() {
     }
 }
 
-/* ---- Menu Reglages ---- */
+/* ---- Settings menu ---- */
 
 enum { SET_LANGUAGE, SET_SCREEN, SET_LED, SET_TX, SET_ADVANCED, SET_BACK, SET_COUNT };
 

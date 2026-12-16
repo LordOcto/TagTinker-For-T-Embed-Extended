@@ -1,4 +1,4 @@
-/* Menu principal, avertissement, a propos. */
+/* Main menu, warning, about. */
 #include <stdio.h>
 
 #include "app_config.h"
@@ -39,7 +39,7 @@ void runMainMenu() {
     case MAIN_CREATE: screenCreateContent(); break;
     case MAIN_SETTINGS: screenSettings(); break;
     case MAIN_ABOUT: screenAbout(); break;
-    default: break; /* appui long au menu principal : rien */
+    default: break; /* long press in the main menu: nothing */
     }
     if(sel < 0) sel = 0;
 }

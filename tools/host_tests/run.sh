@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Compile et execute les tests hote (g++/gcc + sanitizers). Aucun materiel requis.
+# Compiles and runs the host tests (g++/gcc + sanitizers). No hardware required.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-# La table de glyphes doit correspondre aux polices BDF sources.
+# The glyph table must match the source BDF fonts.
 python3 tools/gen_font.py --check
 OUT="${TMPDIR:-/tmp}/tagtinker_host_tests"
 mkdir -p "$OUT"

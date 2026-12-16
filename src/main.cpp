@@ -1,17 +1,17 @@
 /*
- * TagTinker pour LilyGo T-Embed CC1101 (ESP32-S3)
+ * TagTinker for LilyGo T-Embed CC1101 (ESP32-S3)
  *
- * Portage de TagTinker (i12bp8, GPL-3.0) : https://github.com/i12bp8/TagTinker
- * Base : recherches de furrtek sur les etiquettes ESL infrarouges.
+ * Port of TagTinker (i12bp8, GPL-3.0): https://github.com/i12bp8/TagTinker
+ * Basis: furrtek's research on infrared ESL tags.
  *
- * USAGE : etiquettes que vous possedez legalement. Ne pas modifier des
- * etiquettes de magasin ni interferer avec l'infrastructure d'un tiers.
+ * USAGE: tags that you legally own. Do not modify store tags and do not
+ * interfere with a third party's infrastructure.
  *
- * Fonctions portees : gestion de profils d'etiquettes, detection du modele,
- * envoi d'une image BMP (mono ou couleur accent rouge/jaune) depuis la carte SD.
- * Non portes : tags a segments, SmartTag Color 2.6, broadcast, NFC, Wi-Fi.
+ * Ported features: tag profile management, model detection,
+ * sending a BMP image (mono or red/yellow accent color) from the SD card.
+ * Not ported: segment tags, SmartTag Color 2.6, broadcast, NFC, Wi-Fi.
  *
- * Organisation du code : voir docs/ARCHITECTURE.md.
+ * Code organisation: see docs/ARCHITECTURE.md.
  *
  * SPDX-License-Identifier: GPL-3.0-only
  */
@@ -38,10 +38,10 @@ void setup() {
     batteryInit();
     ledsInit();
     displayInit();
-    configSyncAtBoot(); /* fichier /tagtinkerconfig.conf : creation, modifications, mise a jour */
+    configSyncAtBoot(); /* /tagtinkerconfig.conf file: creation, edits, update */
 
     inputSetIdleHook(servicesTick);
-    batteryUpdate(); /* premiere mesure avant le premier dessin */
+    batteryUpdate(); /* first measurement before the first draw */
 
     screenWarning();
 }

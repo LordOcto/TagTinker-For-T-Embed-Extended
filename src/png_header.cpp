@@ -12,7 +12,7 @@ PngStatus pngParseHeader(const uint8_t* d, size_t len, PngInfo* info) {
     static const uint8_t kSignature[8] = {0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
     if(!d || !info || len < kPngHeaderBytes) return PngStatus::Invalid;
     if(memcmp(d, kSignature, 8) != 0) return PngStatus::Invalid;
-    if(be32(d + 8) != 13 || memcmp(d + 12, "IHDR", 4) != 0) return PngStatus::Invalid; /* IHDR = 1er chunk */
+    if(be32(d + 8) != 13 || memcmp(d + 12, "IHDR", 4) != 0) return PngStatus::Invalid; /* IHDR = 1st chunk */
 
     info->width = be32(d + 16);
     info->height = be32(d + 20);
@@ -21,7 +21,7 @@ PngStatus pngParseHeader(const uint8_t* d, size_t len, PngInfo* info) {
     info->interlaced = d[28] != 0;
 
     if(info->width == 0 || info->height == 0) return PngStatus::Invalid;
-    if(d[26] != 0 || d[27] != 0 || d[28] > 1) return PngStatus::Invalid; /* methodes de compression/filtre/entrelacement connues */
+    if(d[26] != 0 || d[27] != 0 || d[28] > 1) return PngStatus::Invalid; /* known compression/filter/interlace methods */
     if(info->interlaced) return PngStatus::Interlaced;
     if(info->bitDepth > 8) return PngStatus::Depth16;
     if(info->width > (uint32_t)kPngMaxWidth || info->height > (uint32_t)kPngMaxHeight) return PngStatus::TooBig;

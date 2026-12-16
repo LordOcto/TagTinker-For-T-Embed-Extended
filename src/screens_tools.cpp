@@ -1,4 +1,4 @@
-/* Outils de developpement (menu Avance) : apercu de maquettes PNG, page de test des polices. */
+/* Developer tools (Settings > Advanced, Dev Mode only): PNG mockup preview, font test page. */
 #include <stdio.h>
 #include <string.h>
 
@@ -16,7 +16,7 @@
 
 namespace {
 
-/* ---- Apercu PNG ---- */
+/* ---- PNG preview ---- */
 
 const FileList* g_pngList = nullptr;
 
@@ -26,7 +26,7 @@ void pngLabel(int idx, char* out, size_t n) {
     snprintf(out, n, "%s", g_pngList->names[idx]);
 }
 
-/* Efface l'ecran et affiche une maquette ; retourne STR_NONE ou l'erreur. */
+/* Clears the screen and displays a mockup; returns STR_NONE or the error. */
 StrId showMockup(const char* name) {
     char path[96];
     snprintf(path, sizeof(path), "%s/%s", MOCKUP_DIR, name);
@@ -34,11 +34,11 @@ StrId showMockup(const char* name) {
     return pngShowFile(path);
 }
 
-/* ---- Test des polices ---- */
+/* ---- Font test ---- */
 
 constexpr int kFontPages = 2;
 
-/* Dessine tous les glyphes de la police, cols par ligne, a partir de y. Retourne le y suivant. */
+/* Draws all the glyphs of the font, cols per line, starting at y. Returns the next y. */
 int drawCharset(const PixelFont& font, int y, int cols) {
     char line[64 * 4 + 1];
     size_t len = 0;
@@ -108,8 +108,8 @@ void screenPngPreview() {
         return;
     }
 
-    /* Visionneuse : molette = image suivante / precedente, clic = recharger, appui long = quitter.
-     * Aucun texte n'est ajoute sur l'image, la pastille batterie est masquee : c'est la maquette brute. */
+    /* Viewer: wheel = next / previous image, click = reload, long press = quit.
+     * No text is added over the image and the battery badge is hidden: it is the raw mockup. */
     displayShowBadge(false);
     bool done = false;
     while(!done) {
@@ -124,7 +124,7 @@ void screenPngPreview() {
             if(e == EV_LONG) { done = true; break; }
             if(e == EV_CW) { idx = (idx + 1) % files.count; break; }
             if(e == EV_CCW) { idx = (idx + files.count - 1) % files.count; break; }
-            if(e == EV_CLICK) break; /* recharge le fichier (utile si on vient de le remplacer sur la SD) */
+            if(e == EV_CLICK) break; /* reloads the file (useful right after replacing it on the SD card) */
         }
     }
     displayShowBadge(true);

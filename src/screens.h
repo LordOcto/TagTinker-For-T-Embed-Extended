@@ -1,4 +1,4 @@
-/* Ecrans de l'application. Chaque fonction est une boucle qui rend la main quand l'utilisateur quitte. */
+/* Application screens. Each function is a loop that returns when the user leaves. */
 #pragma once
 
 void screenWarning();
@@ -8,9 +8,9 @@ void screenTagManagement();
 void screenSend();
 void screenSettings();
 
-/* Outils (menu Avance) */
+/* Developer tools (Settings > Advanced, visible in Dev Mode only) */
 void screenPngPreview();
 void screenFontTest();
 
-/* Menu principal : une iteration (appelee en boucle par loop()). */
+/* Main menu: one iteration (called repeatedly by loop()). */
 void runMainMenu();

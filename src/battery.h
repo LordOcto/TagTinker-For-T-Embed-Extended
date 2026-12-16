@@ -1,26 +1,26 @@
 /*
- * Batterie : jauge BQ27220 (tension, %) et chargeur BQ25896 (etat de charge) lus en I2C.
- * Lecture seule : aucune ecriture dans les registres des circuits.
- * Si les circuits ne repondent pas, hasLevel reste a false et rien n'est affiche.
+ * Battery: BQ27220 gauge (voltage, %) and BQ25896 charger (charge state) read over I2C.
+ * Read-only: nothing is ever written to the chip registers.
+ * If the chips do not answer, hasLevel stays false and nothing is displayed.
  */
 #pragma once
 
 #include <stdint.h>
 
 struct BatteryInfo {
-    bool hasLevel = false;  /* un niveau fiable est disponible */
+    bool hasLevel = false;  /* a reliable level is available */
     uint8_t percent = 0;    /* 0..100 */
     uint16_t millivolts = 0;
     bool charging = false;
-    bool powerGood = false; /* alimentation externe (USB) presente */
+    bool powerGood = false; /* external power (USB) present */
 };
 
-/* Detecte les circuits sur le bus I2C. A appeler une fois au demarrage. */
+/* Detects the chips on the I2C bus. Call once at startup. */
 void batteryInit();
 
 /*
- * Met a jour les mesures au plus toutes les 5 s. Retourne true si ce qui est affiche
- * (pourcentage, charge, disponibilite) a change depuis le dernier appel.
+ * Refreshes the measurements at most every 5 s. Returns true if what is displayed
+ * (percentage, charging, availability) changed since the last call.
  */
 bool batteryUpdate();
 

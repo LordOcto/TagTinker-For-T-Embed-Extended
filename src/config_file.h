@@ -1,10 +1,10 @@
 /*
- * Format du fichier de configuration tagtinkerconfig.conf (logique pure, testable sur PC).
+ * Format of the tagtinkerconfig.conf configuration file (pure logic, testable on PC).
  *
- * Texte lisible, une ligne "cle=valeur", commentaires avec '#'. Les cles sont des noms stables
- * (pas des numeros d'index) : le fichier reste valable d'une version a l'autre, meme si l'ordre
- * des couleurs ou des effets change. Les cles inconnues et les valeurs invalides sont ignorees
- * (et comptees) ; une cle absente laisse le reglage actuel inchange.
+ * Readable text, one "key=value" line per setting, comments start with '#'. Keys are stable
+ * names (not index numbers): the file stays valid from one version to the next, even if the
+ * order of colors or effects changes. Unknown keys and invalid values are ignored (and
+ * counted); a missing key leaves the current setting unchanged.
  */
 #pragma once
 
@@ -16,47 +16,47 @@
 #include "settings.h"
 
 constexpr int kConfigFormatVersion = 1;
-constexpr size_t kConfigMaxBytes = 4096;       /* taille maximale acceptee a la lecture */
-constexpr size_t kConfigSerializeBuffer = 2048; /* tampon suffisant pour l'ecriture */
+constexpr size_t kConfigMaxBytes = 4096;       /* maximum size accepted when reading */
+constexpr size_t kConfigSerializeBuffer = 2048; /* buffer large enough for writing */
 
 struct ConfigResult {
-    bool recognized = false;       /* au moins une cle connue : c'est bien un fichier TagTinker */
-    int formatVersion = 0;         /* valeur de config_version dans le fichier (0 si absente) */
-    uint16_t applied = 0;          /* reglages appliques */
-    uint16_t missing = 0;          /* cles de reglage connues ABSENTES du fichier (fichier d'une version plus ancienne) */
-    uint16_t ignored = 0;          /* lignes inconnues, mal formees ou valeurs invalides */
-    uint8_t profiles = 0;          /* profils valides lus */
-    bool profilesReplaced = false; /* la liste de profils a ete remplacee */
+    bool recognized = false;       /* at least one known key: this really is a TagTinker file */
+    int formatVersion = 0;         /* value of config_version in the file (0 if absent) */
+    uint16_t applied = 0;          /* settings applied */
+    uint16_t missing = 0;          /* known setting keys MISSING from the file (file written by an older version) */
+    uint16_t ignored = 0;          /* unknown or malformed lines, or invalid values */
+    uint8_t profiles = 0;          /* valid profiles read */
+    bool profilesReplaced = false; /* the profile list was replaced */
 };
 
 /*
- * Ecrit la configuration dans out (terminee par NUL). Retourne la longueur ecrite,
- * ou 0 si cap est trop petit.
+ * Writes the configuration into out (NUL-terminated). Returns the written length,
+ * or 0 if cap is too small.
  */
 size_t configSerialize(const Settings& settings, Lang language, const ProfileList& profiles,
                        const char* firmwareVersion, char* out, size_t cap);
 
 /*
- * Analyse text (len octets, pas besoin de NUL) et applique ce qui est valide sur
- * settings / language / profiles, qui doivent contenir les valeurs ACTUELLES.
- * La liste de profils n'est remplacee que si le fichier contient au moins un profil valide.
+ * Parses text (len bytes, no NUL needed) and applies what is valid to
+ * settings / language / profiles, which must hold the CURRENT values.
+ * The profile list is replaced only if the file holds at least one valid profile.
  */
 ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang* language,
                          ProfileList* profiles);
 
 /*
- * Decision de synchronisation au demarrage (pure, testable) a partir de l'analyse du fichier
- * present sur la SD, de son CRC et du dernier CRC connu (ecrit ou lu par nous).
+ * Startup synchronisation decision (pure, testable) from the analysis of the file found on
+ * the SD card, its CRC and the last known CRC (written or read by us).
  */
 struct SyncPlan {
-    bool unreadable = false;  /* pas un fichier TagTinker : ne rien faire, ne pas toucher au fichier */
-    bool lockFile = false;    /* ecrit par une version plus recente : ne jamais l'ecraser */
-    bool apply = false;       /* modifie depuis la derniere synchro : appliquer ses valeurs */
-    bool rewrite = false;     /* des cles connues manquent : reecrire un fichier complet */
-    bool rememberCrc = false; /* memoriser le CRC lu (pas de reecriture qui le ferait) */
+    bool unreadable = false;  /* not a TagTinker file: do nothing, do not touch the file */
+    bool lockFile = false;    /* written by a newer version: never overwrite it */
+    bool apply = false;       /* modified since the last sync: apply its values */
+    bool rewrite = false;     /* known keys are missing: rewrite a complete file */
+    bool rememberCrc = false; /* remember the CRC that was read (no rewrite, which would change it) */
 };
 
 SyncPlan configPlanSync(const ConfigResult& result, uint32_t fileCrc, uint32_t storedCrc);
 
-/* CRC-32 (IEEE 802.3) : detecte qu'un fichier a ete modifie depuis la derniere synchronisation. */
+/* CRC-32 (IEEE 802.3): detects that a file was modified since the last synchronisation. */
 uint32_t configCrc32(const uint8_t* data, size_t len);

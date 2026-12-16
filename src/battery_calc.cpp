@@ -2,7 +2,7 @@
 
 namespace {
 struct Point { uint16_t mv; uint8_t pct; };
-/* Courbe de decharge typique d'un Li-ion 1S, au repos. */
+/* Typical discharge curve of a 1S Li-ion cell at rest. */
 const Point kCurve[] = {{3300, 0},  {3500, 5},  {3600, 15}, {3700, 35}, {3800, 55},
                         {3900, 70}, {4000, 82}, {4100, 92}, {4200, 100}};
 constexpr int kCurveLen = sizeof(kCurve) / sizeof(kCurve[0]);
@@ -26,7 +26,7 @@ bool batteryVoltagePlausible(uint16_t mv) {
 }
 
 ChargerStatus batteryDecodeCharger(uint8_t reg0b) {
-    const uint8_t chrgStat = (reg0b >> 3) & 0x03U; /* 0 arret, 1 pre-charge, 2 rapide, 3 terminee */
+    const uint8_t chrgStat = (reg0b >> 3) & 0x03U; /* 0 off, 1 pre-charge, 2 fast, 3 done */
     ChargerStatus s;
     s.powerGood = ((reg0b >> 2) & 1U) != 0U;
     s.charging = (chrgStat == 1U || chrgStat == 2U);

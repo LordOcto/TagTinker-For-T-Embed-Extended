@@ -8,7 +8,7 @@
 
 namespace {
 
-/* ---- Tables partagees par l'ecriture et la lecture : une seule source de verite ---- */
+/* ---- Tables shared by writing and reading: a single source of truth ---- */
 
 struct NumKey {
     const char* key;
@@ -55,7 +55,7 @@ const NameKey kNameKeys[] = {
 
 constexpr size_t kLineMax = 96;
 
-/* ---- Utilitaires de texte ---- */
+/* ---- Text utilities ---- */
 
 bool equalsIgnoreCase(const char* a, const char* b) {
     for(;; a++, b++) {
@@ -75,7 +75,7 @@ void trimInPlace(char* s) {
     if(first) memmove(s, s + first, strlen(s + first) + 1);
 }
 
-/* Entier decimal strict (chiffres seulement). */
+/* Strict decimal integer (digits only). */
 bool parseUint(const char* s, long* out) {
     if(*s == '\0') return false;
     long v = 0;
@@ -98,7 +98,7 @@ bool findName(const char* const* names, uint8_t count, const char* value, uint8_
     return false;
 }
 
-/* "profile.<n>.name" / "profile.<n>.barcode" : retourne 1..kMaxProfiles ou 0. */
+/* "profile.<n>.name" / "profile.<n>.barcode": returns 1..kMaxProfiles or 0. */
 int profileKey(const char* key, bool* isName) {
     if(strncmp(key, "profile.", 8) != 0) return 0;
     const char* p = key + 8;
@@ -109,7 +109,7 @@ int profileKey(const char* key, bool* isName) {
     return 0;
 }
 
-/* Ecriture bornee : memorise le debordement au lieu de tronquer silencieusement. */
+/* Bounded writer: records the overflow instead of silently truncating. */
 struct Out {
     char* buf;
     size_t cap;
@@ -168,14 +168,14 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
     LabelProfile found[kMaxProfiles] = {};
     bool hasName[kMaxProfiles] = {false};
     bool hasBarcode[kMaxProfiles] = {false};
-    long activeProfile = 0; /* 1..kMaxProfiles, 0 = non precise */
+    long activeProfile = 0; /* 1..kMaxProfiles, 0 = not specified */
     bool seenNum[sizeof(kNumKeys) / sizeof(kNumKeys[0])] = {false};
     bool seenName[sizeof(kNameKeys) / sizeof(kNameKeys[0])] = {false};
     bool seenLanguage = false;
 
     size_t pos = 0;
     while(pos < len) {
-        /* Extrait la ligne [pos, end) */
+        /* Extracts the line [pos, end) */
         size_t end = pos;
         while(end < len && text[end] != '\n') end++;
         const size_t lineLen = end - pos;
@@ -188,7 +188,7 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
         pos = end + 1;
 
         if(tooLong) {
-            if(text[end - lineLen] != '#') r.ignored++; /* ligne trop longue (hors commentaire) */
+            if(text[end - lineLen] != '#') r.ignored++; /* line too long (outside a comment) */
             continue;
         }
 
@@ -203,7 +203,7 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
         trimInPlace(key);
         trimInPlace(value);
 
-        /* ---- cles d'information ---- */
+        /* ---- information keys ---- */
         if(strcmp(key, "config_version") == 0) {
             long v;
             if(parseUint(value, &v)) r.formatVersion = (int)v;
@@ -215,7 +215,7 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
             continue;
         }
 
-        /* ---- langue ---- */
+        /* ---- language ---- */
         if(strcmp(key, "language") == 0) {
             seenLanguage = true;
             Lang l;
@@ -224,7 +224,7 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
             continue;
         }
 
-        /* ---- profils ---- */
+        /* ---- profiles ---- */
         if(strcmp(key, "profile.active") == 0) {
             long v;
             if(parseUint(value, &v) && v >= 1 && v <= kMaxProfiles) { activeProfile = v; r.recognized = true; }
@@ -249,7 +249,7 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
             continue;
         }
 
-        /* ---- reglages numeriques ---- */
+        /* ---- numeric settings ---- */
         bool done = false;
         for(size_t ki = 0; ki < sizeof(kNumKeys) / sizeof(kNumKeys[0]); ki++) {
             const NumKey& k = kNumKeys[ki];
@@ -268,7 +268,7 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
         }
         if(done) continue;
 
-        /* ---- reglages nommes ---- */
+        /* ---- named settings ---- */
         for(size_t ki = 0; ki < sizeof(kNameKeys) / sizeof(kNameKeys[0]); ki++) {
             const NameKey& k = kNameKeys[ki];
             if(strcmp(key, k.key) != 0) continue;
@@ -284,17 +284,17 @@ ConfigResult configParse(const char* text, size_t len, Settings* settings, Lang*
             done = true;
             break;
         }
-        if(!done) r.ignored++; /* cle inconnue : probablement d'une version plus recente */
+        if(!done) r.ignored++; /* unknown key: probably from a newer version */
     }
 
     settingsSanitize(*settings);
 
-    /* Cles de reglage connues mais absentes : le fichier vient d'une version plus ancienne. */
+    /* Known setting keys that are absent: the file comes from an older version. */
     for(size_t ki = 0; ki < sizeof(seenNum) / sizeof(seenNum[0]); ki++) if(!seenNum[ki]) r.missing++;
     for(size_t ki = 0; ki < sizeof(seenName) / sizeof(seenName[0]); ki++) if(!seenName[ki]) r.missing++;
     if(!seenLanguage) r.missing++;
 
-    /* Profils : on ne remplace la liste que si au moins un profil est complet et valide. */
+    /* Profiles: the list is replaced only if at least one profile is complete and valid. */
     ProfileList list;
     for(int i = 0; i < kMaxProfiles; i++) {
         if(!hasBarcode[i]) continue;
@@ -328,6 +328,6 @@ SyncPlan configPlanSync(const ConfigResult& r, uint32_t fileCrc, uint32_t stored
     p.lockFile = r.formatVersion > kConfigFormatVersion;
     p.apply = (fileCrc != storedCrc);
     p.rewrite = !p.lockFile && r.missing > 0;
-    p.rememberCrc = p.apply && !p.rewrite; /* une reecriture memorise deja le nouveau CRC */
+    p.rememberCrc = p.apply && !p.rewrite; /* a rewrite already stores the new CRC */
     return p;
 }

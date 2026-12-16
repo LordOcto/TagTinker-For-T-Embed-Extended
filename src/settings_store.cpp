@@ -38,7 +38,7 @@ void settingsLoad() {
     settingsSanitize(s);
 
     const uint8_t lang = p.getUChar("lang", (uint8_t)Lang::EN);
-    i18nSetLanguage(lang < (uint8_t)Lang::COUNT ? (Lang)lang : Lang::EN); /* valeur inconnue -> anglais */
+    i18nSetLanguage(lang < (uint8_t)Lang::COUNT ? (Lang)lang : Lang::EN); /* unknown value -> English */
 }
 
 void settingsSave() {
@@ -63,5 +63,5 @@ void settingsSave() {
     p.putUChar("ldg", s.ledLoadG);
     p.putUChar("ldb", s.ledLoadB);
     p.putUChar("lang", (uint8_t)i18nLanguage());
-    configMirror(); /* le fichier de config sur la SD reflete toujours l'etat reel */
+    configMirror(); /* the config file on the SD card always reflects the real state */
 }

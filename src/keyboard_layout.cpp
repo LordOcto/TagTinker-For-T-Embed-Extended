@@ -5,17 +5,17 @@ namespace {
 #define KC(c) {c, 1, KB_CHAR}
 
 const KbKey kNum[] = {KC("1"), KC("2"), KC("3"), KC("4"), KC("5"), KC("6"), KC("7"), KC("8"), KC("9"), KC("0")};
-/* AZERTY : azertyuiop / qsdfghjklm / wxcvbn */
+/* AZERTY: azertyuiop / qsdfghjklm / wxcvbn */
 const KbKey kAz1[] = {KC("A"), KC("Z"), KC("E"), KC("R"), KC("T"), KC("Y"), KC("U"), KC("I"), KC("O"), KC("P")};
 const KbKey kAz2[] = {KC("Q"), KC("S"), KC("D"), KC("F"), KC("G"), KC("H"), KC("J"), KC("K"), KC("L"), KC("M")};
 const KbKey kAz3[] = {KC("W"), KC("X"), KC("C"), KC("V"), KC("B"), KC("N"),
                       {"SPC", 2, KB_SPACE}, {"DEL", 1, KB_DEL}, {"OK", 1, KB_OK}};
-/* QWERTY : qwertyuiop / asdfghjkl / zxcvbnm */
+/* QWERTY: qwertyuiop / asdfghjkl / zxcvbnm */
 const KbKey kQw1[] = {KC("Q"), KC("W"), KC("E"), KC("R"), KC("T"), KC("Y"), KC("U"), KC("I"), KC("O"), KC("P")};
 const KbKey kQw2[] = {KC("A"), KC("S"), KC("D"), KC("F"), KC("G"), KC("H"), KC("J"), KC("K"), KC("L")};
 const KbKey kQw3[] = {KC("Z"), KC("X"), KC("C"), KC("V"), KC("B"), KC("N"), KC("M"),
                       {"SPC", 1, KB_SPACE}, {"DEL", 1, KB_DEL}, {"OK", 1, KB_OK}};
-/* Caracteres speciaux courants */
+/* Common special characters */
 const KbKey kSp1[] = {KC("-"), KC("_"), KC("."), KC(","), KC(":"), KC(";"), KC("!"), KC("?"), KC("@"), KC("#")};
 const KbKey kSp2[] = {KC("&"), KC("+"), KC("/"), KC("("), KC(")"), KC("'"), KC("*"), KC("="), KC("%"), KC("$")};
 

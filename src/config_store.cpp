@@ -15,12 +15,12 @@
 
 namespace {
 
-bool g_syncing = false; /* pendant la synchro : les enregistrements ne reecrivent pas le fichier */
-bool g_locked = false;  /* fichier d'une version plus recente : ne jamais l'ecraser */
+bool g_syncing = false; /* during the sync: saves do not rewrite the file */
+bool g_locked = false;  /* file from a newer version: never overwrite it */
 
-const char* const kCrcKey = "cfgcrc"; /* CRC du fichier tel que nous l'avons ecrit ou lu */
+const char* const kCrcKey = "cfgcrc"; /* CRC of the file as we last wrote or read it */
 
-/* Ecrit l'etat actuel dans le fichier et memorise son CRC. */
+/* Writes the current state to the file and remembers its CRC. */
 bool writeFile() {
     char* buf = (char*)malloc(kConfigSerializeBuffer);
     if(!buf) return false;
@@ -28,7 +28,7 @@ bool writeFile() {
                                        kConfigSerializeBuffer);
     bool ok = false;
     if(len > 0) {
-        File f = SD.open(CONFIG_PATH, FILE_WRITE); /* "w" : remplace le fichier existant */
+        File f = SD.open(CONFIG_PATH, FILE_WRITE); /* "w": replaces the existing file */
         if(f) {
             ok = (f.write((const uint8_t*)buf, len) == len);
             f.close();
@@ -39,7 +39,7 @@ bool writeFile() {
     return ok;
 }
 
-/* Applique les valeurs lues du fichier a l'etat courant et a l'ecran / aux LED. */
+/* Applies the values read from the file to the current state and to the screen / LEDs. */
 void applyFromFile(const Settings& s, Lang lang, const ProfileList& list, bool replaceProfiles) {
     settings() = s;
     i18nSetLanguage(lang);
@@ -84,7 +84,7 @@ ConfigSync runBootSync() {
     free(buf);
 
     const SyncPlan plan = configPlanSync(r, crc, nvs().getUInt(kCrcKey, 0));
-    if(plan.unreadable) return ConfigSync::Unreadable; /* pas notre fichier : on n'y touche pas */
+    if(plan.unreadable) return ConfigSync::Unreadable; /* not our file: leave it alone */
     g_locked = plan.lockFile;
 
     if(plan.apply) applyFromFile(s, lang, list, r.profilesReplaced);

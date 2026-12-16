@@ -1,20 +1,20 @@
-/* Entrees : molette (encodeur), bouton central et touche laterale "Back". */
+/* Inputs: rotary wheel (encoder), centre button and side "Back" key. */
 #pragma once
 
 #include <stdint.h>
 
 enum Ev : uint8_t { EV_NONE, EV_CW, EV_CCW, EV_CLICK, EV_LONG };
 
-/* Configure les broches et lit l'etat de repos de la touche Back (ne pas la tenir au demarrage). */
+/* Configures the pins and reads the idle state of the Back key (do not hold it at boot). */
 void inputInit();
 
-/* Fonction appelee a chaque interrogation (animations LED, batterie...). */
+/* Function called at every poll (LED animations, battery...). */
 void inputSetIdleHook(void (*hook)());
 
 Ev pollEvent();
 Ev waitEvent();
 
 bool encoderButtonDown();
-/* Touche laterale GPIO6 maintenue. Fonctionne que le bouton tire la broche vers le haut ou le bas. */
+/* Side key GPIO6 held. Works whether the button pulls the pin high or low. */
 bool backKeyHeld();
 void waitButtonRelease();

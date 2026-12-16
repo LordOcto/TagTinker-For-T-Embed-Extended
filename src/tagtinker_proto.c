@@ -324,7 +324,7 @@ void tagtinker_free_image_payload(TagTinkerImagePayload* payload) {
 }
 
 bool tagtinker_is_barcode_valid(const char* barcode) {
-    /* Format attendu : 1 lettre majuscule + 16 chiffres (17 caracteres). */
+    /* Expected format: 1 capital letter + 16 digits (17 characters). */
     if(!barcode || strlen(barcode) != 17) return false;
     if(barcode[0] < 'A' || barcode[0] > 'Z') return false;
     for(int i = 1; i < 17; i++)

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Tests sur PC : rapides, sans chaine ESP32. Un echec ici bloque la compilation du firmware.
+  # PC tests: fast, no ESP32 toolchain. A failure here blocks the firmware build.
   checks:
     runs-on: ubuntu-latest
     steps:
@@ -50,7 +50,7 @@ jobs:
           mkdir -p release
           B=.pio/build/t-embed-cc1101
           V=${{ steps.ver.outputs.v }}
-          # .bin "application" : celui a mettre sur la carte SD pour le Launcher
+          # "application" .bin: the one to put on the SD card for the Launcher
           cp "$B/TagTinker-T-Embed-V$V.bin" "release/TagTinker-T-Embed-V$V.bin"
           ls -l release
 

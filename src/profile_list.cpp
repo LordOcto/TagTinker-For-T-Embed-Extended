@@ -35,8 +35,8 @@ void ProfileList::remove(uint8_t idx) {
     if(count == 0) {
         active = 0;
     } else if(idx < active) {
-        --active;                       /* le profil actif a glisse d'un cran */
+        --active;                       /* the active profile moved down by one slot */
     } else if(deletedActive && active >= count) {
-        active = count - 1;             /* le suivant prend la place, sinon le dernier */
+        active = count - 1;             /* the next one takes its place, otherwise the last one */
     }
 }

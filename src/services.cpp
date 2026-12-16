@@ -6,5 +6,5 @@
 
 void servicesTick() {
     ledsUpdate();
-    if(batteryUpdate()) drawBatteryBadge(); /* ne redessine que si l'affichage change */
+    if(batteryUpdate()) drawBatteryBadge(); /* redraws only if the display changes */
 }

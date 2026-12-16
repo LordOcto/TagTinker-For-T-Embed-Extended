@@ -12,7 +12,7 @@ namespace {
 File g_file;
 PNG* g_png = nullptr;
 int g_xoff = 0, g_yoff = 0;
-/* Largeur max + 8 : le code SIMD de l'ESP32-S3 convertit les pixels par groupes de 8. */
+/* Max width + 8: the ESP32-S3 SIMD code converts pixels in groups of 8. */
 uint16_t g_line[kPngMaxWidth + 8];
 
 void* cbOpen(const char* name, int32_t* size) {
@@ -37,11 +37,11 @@ int32_t cbSeek(PNGFILE*, int32_t pos) {
     return pos;
 }
 
-/* Une ligne decodee -> ecran. BIG_ENDIAN : ordre des octets attendu par pushImage() de TFT_eSPI. */
+/* One decoded line -> screen. BIG_ENDIAN: byte order expected by TFT_eSPI's pushImage(). */
 int cbDraw(PNGDRAW* d) {
     g_png->getLineAsRGB565(d, g_line, PNG_RGB565_BIG_ENDIAN, 0x00000000);
     tft.pushImage(g_xoff, g_yoff + d->y, d->iWidth, 1, g_line);
-    return 1; /* continuer */
+    return 1; /* continue */
 }
 
 StrId headerError(PngStatus st) {
@@ -56,7 +56,7 @@ StrId headerError(PngStatus st) {
 }  // namespace
 
 StrId pngShowFile(const char* path) {
-    /* 1. Verification de l'en-tete : messages precis avant de decoder. */
+    /* 1. Header check: precise messages before decoding. */
     File f = SD.open(path, FILE_READ);
     if(!f) return STR_ERR_OPEN;
     uint8_t head[kPngHeaderBytes];
@@ -66,7 +66,7 @@ StrId pngShowFile(const char* path) {
     const PngStatus st = pngParseHeader(head, got, &info);
     if(st != PngStatus::Ok) return headerError(st);
 
-    /* 2. Le decodeur pese environ 50 Ko : alloue seulement le temps de l'affichage. */
+    /* 2. The decoder weighs about 50 KB: allocated only while the image is displayed. */
     g_png = new(std::nothrow) PNG;
     if(!g_png) return STR_ERR_MEMORY;
 

@@ -1,19 +1,19 @@
-/* Calculs batterie sans acces materiel (testables sur PC). */
+/* Battery computations without hardware access (testable on PC). */
 #pragma once
 
 #include <stdint.h>
 
-/* Estimation grossiere du niveau d'un accu Li-ion 1S a partir de sa tension (mV), 0..100. */
+/* Rough 1S Li-ion level estimate from its voltage (mV), 0..100. */
 uint8_t batteryPercentFromMv(uint16_t millivolts);
 
-/* Tension plausible pour un accu Li-ion 1S (filtre les lectures erronees du bus I2C). */
+/* Plausible voltage for a 1S Li-ion cell (filters wrong I2C bus readings). */
 bool batteryVoltagePlausible(uint16_t millivolts);
 
 struct ChargerStatus {
-    bool powerGood;  /* une alimentation externe valide est presente */
-    bool charging;   /* pre-charge ou charge rapide */
-    bool done;       /* charge terminee */
+    bool powerGood;  /* a valid external power supply is present */
+    bool charging;   /* pre-charge or fast charge */
+    bool done;       /* charge done */
 };
 
-/* Decode le registre REG0B du BQ25896 (etat du systeme). */
+/* Decodes the BQ25896 REG0B register (system status). */
 ChargerStatus batteryDecodeCharger(uint8_t reg0b);

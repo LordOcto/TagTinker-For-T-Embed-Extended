@@ -1,7 +1,7 @@
-/* Acces partage a la memoire non volatile (espace de noms "tagtinker"). */
+/* Shared access to non-volatile memory (namespace "tagtinker"). */
 #pragma once
 
 #include <Preferences.h>
 
-/* Ouvre l'espace de noms au premier appel. */
+/* Opens the namespace on the first call. */
 Preferences& nvs();

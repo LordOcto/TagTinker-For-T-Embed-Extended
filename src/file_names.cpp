@@ -20,7 +20,7 @@ int compareNoCase(const char* a, const char* b) {
 
 bool fileHasExtension(const char* name, const char* ext) {
     const size_t n = strlen(name), e = strlen(ext);
-    if(n <= e + 1) return false; /* il faut au moins un caractere avant le point */
+    if(n <= e + 1) return false; /* at least one character is required before the dot */
     if(name[n - e - 1] != '.') return false;
     for(size_t i = 0; i < e; i++)
         if(lower(name[n - e + i]) != lower(ext[i])) return false;
@@ -28,7 +28,7 @@ bool fileHasExtension(const char* name, const char* ext) {
 }
 
 void sortFileNames(char* names, size_t nameLen, int count) {
-    /* Tri par insertion : au plus 64 noms, stable, sans allocation. */
+    /* Insertion sort: at most 64 names, stable, no allocation. */
     char tmp[96];
     if(nameLen > sizeof(tmp)) return;
     for(int i = 1; i < count; i++) {

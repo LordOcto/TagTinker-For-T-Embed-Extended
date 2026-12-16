@@ -10,13 +10,13 @@ BmpStatus bmpParseHeader(const uint8_t* h, size_t headerLen, uint32_t fileSize, 
     if(!h || !info || headerLen < kBmpHeaderBytes) return BmpStatus::Invalid;
     if(h[0] != 'B' || h[1] != 'M') return BmpStatus::Invalid;
 
-    /* Taille de l'en-tete d'information : 40 (INFOHEADER) ou plus (V4/V5). 12 = ancien format OS/2. */
+    /* Info header size: 40 (INFOHEADER) or more (V4/V5). 12 = old OS/2 format. */
     if(le32(&h[14]) < 40U) return BmpStatus::Unsupported;
 
     const uint16_t bpp = (uint16_t)(h[28] | (h[29] << 8));
     if(!(bpp == 1 || bpp == 2)) return BmpStatus::Unsupported;
 
-    /* 1 = BI_RLE8, 2 = BI_RLE4 : donnees compressees, illisibles ligne par ligne. */
+    /* 1 = BI_RLE8, 2 = BI_RLE4: compressed data, not readable row by row. */
     const uint32_t compression = le32(&h[30]);
     if(compression == 1U || compression == 2U) return BmpStatus::Compressed;
 
@@ -33,7 +33,7 @@ BmpStatus bmpParseHeader(const uint8_t* h, size_t headerLen, uint32_t fileSize, 
     if(stride > kBmpMaxRowBytes) return BmpStatus::TooWide;
 
     if(fileSize != 0U) {
-        /* Derniere ligne : le remplissage final est parfois omis, on n'exige que les pixels utiles. */
+        /* Last row: the final padding is sometimes omitted, only the useful pixels are required. */
         const uint64_t rows = (uint64_t)absH * (bpp == 2 ? 2U : 1U);
         const uint64_t needed = (uint64_t)dataOffset + (rows - 1U) * stride + ((rawW + 7U) / 8U);
         if(needed > fileSize) return BmpStatus::Truncated;
