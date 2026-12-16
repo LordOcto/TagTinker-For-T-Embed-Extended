@@ -37,6 +37,16 @@ void fileLabel(int idx, char* out, size_t n) {
     snprintf(out, n, "%s", g_listForLabels->names[idx]);
 }
 
+/* Row of the "Send to which Tag?" list: name, then the size of the display. */
+void tagPickLabel(int idx, char* out, size_t n) {
+    const ProfileList& list = profiles();
+    TagTinkerTagProfile p = {};
+    tagtinker_barcode_to_profile(list.items[idx].barcode, &p);
+    char size[16] = "";
+    if(p.known && p.width && p.height) snprintf(size, sizeof(size), "%ux%u", (unsigned)p.width, (unsigned)p.height);
+    snprintf(out, n, "%c %s  %s", idx == list.active ? '*' : ' ', list.items[idx].name, size);
+}
+
 /* Progress on screen + LED animation (blink -> bar -> pulses). */
 void onProgress(StrId stage, size_t cur, size_t total) {
     drawProgress(stage, cur, total);
@@ -120,6 +130,21 @@ bool sendCheckTag() {
     return true;
 }
 
+bool sendPickTag() {
+    ProfileList& list = profiles();
+    if(list.count > 1) {
+        const int sel = runList(tr(STR_SEND_PICK_TAG), tagPickLabel, list.count, list.active);
+        if(sel < 0) return false;
+        if(sel != list.active) {
+            /* The chosen Tag becomes the current one: it is also the one proposed next time. */
+            list.select((uint8_t)sel);
+            profilesSave();
+            labelRefresh();
+        }
+    }
+    return sendCheckTag(); /* also explains the problem when there is no Tag at all */
+}
+
 void sendImage(PreparedImage* image, uint8_t page) {
     sendShowResult(transmitImage(image, page));
 }
@@ -130,7 +155,10 @@ void sendShowResult(StrId err) {
 }
 
 void screenSend() {
-    if(!sendCheckTag()) return;
+    if(profiles().count == 0) {
+        sendCheckTag(); /* no Tag yet: explains what to do */
+        return;
+    }
     if(!sdInit()) {
         showMessage(tr(STR_SD_TITLE), COL_ERR, tr(STR_SD_NOT_FOUND), tr(STR_SD_USE_FAT32), tr(STR_SD_HINT));
         return;
@@ -152,7 +180,8 @@ void screenSend() {
     g_listForLabels = nullptr;
 
     if(pick >= 0) {
-        const uint8_t page = sendPickPage();
+        /* The Tag is chosen here, once the image is known (the file list is still in memory). */
+        const uint8_t page = sendPickTag() ? sendPickPage() : kPageCancelled;
         char name[kBmpNameLen];
         snprintf(name, sizeof(name), "%s", files.names[pick]);
         fileListFree(files); /* frees the list before the image planes are allocated */

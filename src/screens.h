@@ -14,11 +14,12 @@ void screenSettings();
 
 /*
  * Steps of the send flow shared with Create content (screens_send.cpp).
- * Typical order: sendCheckTag, sendPickPage, sendConfirm, sendImage.
+ * Typical order: sendPickTag, sendPickPage, sendConfirm, sendImage.
  */
 struct PreparedImage;
 constexpr uint8_t kPageCancelled = 0xFF;
 bool sendCheckTag();                              /* current Tag valid and supported, else a message */
+bool sendPickTag();                               /* choose the Tag to send to (skipped if only one), then check it */
 uint8_t sendPickPage();                           /* page 0-7, or kPageCancelled */
 bool sendConfirm(const char* what, uint8_t page); /* confirmation screen; what = text shown to the user */
 void sendImage(PreparedImage* image, uint8_t page); /* transmits, frees the image, shows the result */

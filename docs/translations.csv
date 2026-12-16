@@ -90,6 +90,7 @@ NOBMP_COPY;Copy BMP images to:;Copiez vos images BMP dans:;Copie imágenes BMP e
 NOBMP_RETRY;then try again.;puis réessayez.;y vuelva a intentarlo.;poi riprova.;e tente novamente.;und erneut versuchen.;38
 PICK_BMP;Select a BMP image;Choisir une image BMP;Elegir imagen BMP;Scegli un'immagine BMP;Escolher imagem BMP;BMP-Bild wählen;38
 PAGE_TITLE;Tag page;Page du tag;Página del tag;Pagina del tag;Página do tag;Tag-Seite;38
+SEND_PICK_TAG;Send to which Tag?;Envoyer vers quel Tag ?;¿A qué Tag enviar?;A quale Tag inviare?;Enviar para qual Tag?;An welchen Tag senden?;38
 CONFIRM_SEND;Confirm transmission;Confirmer l'envoi;Confirmar envío;Conferma invio;Confirmar envio;Senden bestätigen;38
 CONFIRM_TO;To: %s (page %u);Vers: %s (page %u);A: %s (página %u);A: %s (pagina %u);Para: %s (pág. %u);An: %s (Seite %u);38
 CLICK_SEND;Click = SEND;Clic = ENVOYER;Clic = ENVIAR;Clic = INVIA;Clique = ENVIAR;Klick = SENDEN;38
