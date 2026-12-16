@@ -35,7 +35,11 @@ def main():
     subprocess.check_call(["g++", "-std=gnu++17", "-O1", f"-I{ROOT}/src", f"-I{ROOT}/lib/qrcodegen/src",
                            str(ROOT / "tools/qr_check/qr_dump.cpp"), str(ROOT / "src/qr_code.cpp"), str(cc),
                            "-o", str(exe)])
-    detector = cv2.QRCodeDetector()
+    classic = cv2.QRCodeDetector()
+    # OpenCV's classic detector is erratic on perfectly clean synthetic images (a code that it misses
+    # with an 8 px border is found with another border), so several attempts are made and the
+    # newer Aruco-based detector is used when this OpenCV has it.
+    aruco = cv2.QRCodeDetectorAruco() if hasattr(cv2, "QRCodeDetectorAruco") else None
     bad = 0
     for w, h in TAGS:
         for text in TEXTS:
@@ -45,8 +49,13 @@ def main():
                 continue
             lines = res.stdout.split("\n")[2:2 + h]
             img = np.array([[0 if c == "1" else 255 for c in line] for line in lines], dtype=np.uint8)
-            img = cv2.copyMakeBorder(img, 8, 8, 8, 8, cv2.BORDER_CONSTANT, value=255)
-            decoded, _, _ = detector.detectAndDecode(img)
+            decoded = ""
+            for border in (8, 40):
+                framed = cv2.copyMakeBorder(img, border, border, border, border, cv2.BORDER_CONSTANT, value=255)
+                for detector in (aruco, classic):
+                    if detector is None or decoded == text:
+                        continue
+                    decoded = detector.detectAndDecode(framed)[0]
             ok = decoded == text
             bad += 0 if ok else 1
             print(f"{w}x{h}  {len(text):3d} chars  {res.stderr.strip():38s} {'OK' if ok else 'FAIL: ' + repr(decoded)}")
