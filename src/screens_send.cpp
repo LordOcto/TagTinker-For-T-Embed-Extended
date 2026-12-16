@@ -1,4 +1,4 @@
-/* Sending a BMP image to the current tag. */
+/* Sending a BMP image to the current Tag, and the send steps shared with Create content. */
 #include <stdio.h>
 
 #include "display.h"
@@ -15,8 +15,6 @@
 
 namespace {
 
-constexpr uint8_t kPageCancelled = 0xFF;
-
 void drawProgress(StrId stage, size_t cur, size_t total) {
     tft.fillRect(0, 30, SCR_W, 90, COL_BG);
     drawText(kFont8x16, tr(stage), 8, 34, COL_FG, COL_BG, 1, Align::Left, SCR_W - 16);
@@ -32,7 +30,51 @@ void drawProgress(StrId stage, size_t cur, size_t total) {
     drawText(kFont8x16, buf, 8, 96, COL_DIM, COL_BG, 1, Align::Left, SCR_W - 16);
 }
 
-uint8_t pickPage() {
+/* Context of the list callback (the LabelFn type has no user parameter). */
+const FileList* g_listForLabels = nullptr;
+
+void fileLabel(int idx, char* out, size_t n) {
+    snprintf(out, n, "%s", g_listForLabels->names[idx]);
+}
+
+/* Progress on screen + LED animation (blink -> bar -> pulses). */
+void onProgress(StrId stage, size_t cur, size_t total) {
+    drawProgress(stage, cur, total);
+    if(stage == STR_TX_WAKE || stage == STR_TX_PARAMS) ledsActivityBlink();
+    else ledsActivityBar(cur, total);
+}
+
+/* Transmits a prepared image with the progress screen and the LED animation, then frees it. */
+StrId transmitImage(PreparedImage* image, uint8_t page) {
+    clearScreen(tr(STR_TX_RUNNING));
+    drawFooter(tr(STR_FOOT_PRESS_CANCEL));
+    waitButtonRelease();
+
+    txSetTickHook(ledsActivityTick);
+    ledsActivityStart();
+    const StrId err = txTransmit(*image, page, onProgress);
+    txSetTickHook(nullptr);
+    if(err == STR_NONE) ledsActivityFinish(); /* 3 pulses, animated during the final message */
+    else ledsActivityStop();
+
+    txRelease(image);
+    waitButtonRelease();
+    return err;
+}
+
+/* Prepares then transmits. Returns STR_NONE or the error message. */
+StrId sendFile(const char* fileName, uint8_t page) {
+    PreparedImage image;
+    const StrId err = txPrepare(fileName, &image);
+    if(err != STR_NONE) return err;
+    return transmitImage(&image, page);
+}
+
+}  // namespace
+
+/* ---- Shared by Create content (screens_create.cpp) ---- */
+
+uint8_t sendPickPage() {
     uint8_t page = 0;
     for(;;) {
         clearScreen(tr(STR_PAGE_TITLE));
@@ -48,20 +90,12 @@ uint8_t pickPage() {
     }
 }
 
-/* Context of the list callback (the LabelFn type has no user parameter). */
-const FileList* g_listForLabels = nullptr;
-
-void fileLabel(int idx, char* out, size_t n) {
-    snprintf(out, n, "%s", g_listForLabels->names[idx]);
-}
-
-/* Confirmation before sending. Returns true if the user confirms. */
-bool confirmSend(const char* fileName, uint8_t page) {
+bool sendConfirm(const char* what, uint8_t page) {
     const TagTinkerTagProfile& p = currentLabel().profile;
     char l2[56];
     snprintf(l2, sizeof(l2), tr(STR_CONFIRM_TO), p.model_name ? p.model_name : "?", page);
     clearScreen(tr(STR_CONFIRM_SEND));
-    drawText(kFont8x16, fileName, 8, 40, COL_FG, COL_BG, 1, Align::Left, SCR_W - 16);
+    drawText(kFont8x16, what, 8, 40, COL_FG, COL_BG, 1, Align::Left, SCR_W - 16);
     drawText(kFont8x16, l2, 8, 64, COL_FG, COL_BG, 1, Align::Left, SCR_W - 16);
     drawText(kFont8x16, tr(STR_CLICK_SEND), 8, 96, COL_WARN, COL_BG, 1, Align::Left, SCR_W - 16);
     drawText(kFont8x16, tr(STR_HOLD_CANCEL), 8, 120, COL_DIM, COL_BG, 1, Align::Left, SCR_W - 16);
@@ -72,48 +106,31 @@ bool confirmSend(const char* fileName, uint8_t page) {
     }
 }
 
-/* Progress on screen + LED animation (blink -> bar -> pulses). */
-void onProgress(StrId stage, size_t cur, size_t total) {
-    drawProgress(stage, cur, total);
-    if(stage == STR_TX_WAKE || stage == STR_TX_PARAMS) ledsActivityBlink();
-    else ledsActivityBar(cur, total);
-}
-
-/* Prepares then transmits. Returns STR_NONE or the error message. */
-StrId sendFile(const char* fileName, uint8_t page) {
-    PreparedImage image;
-    StrId err = txPrepare(fileName, &image);
-    if(err != STR_NONE) return err;
-
-    clearScreen(tr(STR_TX_RUNNING));
-    drawFooter(tr(STR_FOOT_PRESS_CANCEL));
-    waitButtonRelease();
-
-    txSetTickHook(ledsActivityTick);
-    ledsActivityStart();
-    err = txTransmit(image, page, onProgress);
-    txSetTickHook(nullptr);
-    if(err == STR_NONE) ledsActivityFinish(); /* 3 pulses, animated during the final message */
-    else ledsActivityStop();
-
-    txRelease(&image);
-    waitButtonRelease();
-    return err;
-}
-
-}  // namespace
-
-void screenSend() {
+bool sendCheckTag() {
     const CurrentLabel& label = currentLabel();
     if(!label.valid) {
         showMessage(tr(STR_SEND_TITLE), COL_WARN, tr(STR_SEND_NEED_1), tr(STR_SEND_NEED_2));
-        return;
+        return false;
     }
     StrId why = STR_NONE;
     if(!labelSendable(label.profile, &why)) {
         showMessage(tr(STR_SEND_TITLE), COL_ERR, tr(STR_SEND_UNSUPPORTED), tr(why));
-        return;
+        return false;
     }
+    return true;
+}
+
+void sendImage(PreparedImage* image, uint8_t page) {
+    sendShowResult(transmitImage(image, page));
+}
+
+void sendShowResult(StrId err) {
+    if(err != STR_NONE) showMessage(tr(STR_TX_TITLE), COL_ERR, tr(err));
+    else showMessage(tr(STR_TX_DONE_TITLE), COL_OK, tr(STR_TX_DONE_1), tr(STR_TX_DONE_2), tr(STR_TX_DONE_3));
+}
+
+void screenSend() {
+    if(!sendCheckTag()) return;
     if(!sdInit()) {
         showMessage(tr(STR_SD_TITLE), COL_ERR, tr(STR_SD_NOT_FOUND), tr(STR_SD_USE_FAT32), tr(STR_SD_HINT));
         return;
@@ -135,14 +152,12 @@ void screenSend() {
     g_listForLabels = nullptr;
 
     if(pick >= 0) {
-        const uint8_t page = pickPage();
+        const uint8_t page = sendPickPage();
         char name[kBmpNameLen];
         snprintf(name, sizeof(name), "%s", files.names[pick]);
         fileListFree(files); /* frees the list before the image planes are allocated */
-        if(page != kPageCancelled && confirmSend(name, page)) {
-            const StrId err = sendFile(name, page);
-            if(err != STR_NONE) showMessage(tr(STR_TX_TITLE), COL_ERR, tr(err));
-            else showMessage(tr(STR_TX_DONE_TITLE), COL_OK, tr(STR_TX_DONE_1), tr(STR_TX_DONE_2), tr(STR_TX_DONE_3));
+        if(page != kPageCancelled && sendConfirm(name, page)) {
+            sendShowResult(sendFile(name, page));
         }
         return;
     }

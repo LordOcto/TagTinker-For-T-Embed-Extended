@@ -73,6 +73,35 @@ bool sequence(const PreparedImage& img, uint8_t page, const uint8_t plid[4], TxP
     return ir_transmit(frame, len, 20, 1, txStopRequested);
 }
 
+/*
+ * Encodes the planes of an image for the current Tag. p2 may be NULL: the second plane of a colour
+ * Tag is then "transparent" (constant 1) and takes no memory. Does not free the planes.
+ */
+StrId encodePlanes(const uint8_t* p1, const uint8_t* p2, uint16_t w, uint16_t h, bool accent, PreparedImage* out) {
+    planes::Image image;
+    image.primary = p1;
+    image.secondary = p2;      /* NULL: "transparent" second plane (filled with 1) */
+    image.secondaryFill = 1;
+    image.count = (size_t)w * h;
+    image.twoPlanes = accent;
+
+    TagTinkerImagePayload payload;
+    memset(&payload, 0, sizeof(payload));
+    if(!tagtinker_encode_fn_payload(planes::pixelAt, &image, image.total(), compressionMode(), &payload))
+        return STR_ERR_ENCODE;
+
+    /* The "byte count" field of the parameter frame is 16 bits wide. */
+    if(payload.byte_count == 0 || payload.byte_count > 65535U) {
+        tagtinker_free_image_payload(&payload);
+        return STR_ERR_TOO_BIG;
+    }
+
+    out->payload = payload;
+    out->width = w;
+    out->height = h;
+    return STR_NONE;
+}
+
 }  // namespace
 
 void txSetTickHook(void (*hook)()) {
@@ -132,30 +161,26 @@ StrId txPrepare(const char* fileName, PreparedImage* out) {
         return STR_ERR_READ;
     }
 
-    planes::Image image;
-    image.primary = p1;
-    image.secondary = p2;      /* NULL: "transparent" second plane (filled with 1) */
-    image.secondaryFill = 1;
-    image.count = count;
-    image.twoPlanes = accent;
-
-    TagTinkerImagePayload payload;
-    memset(&payload, 0, sizeof(payload));
-    ok = tagtinker_encode_fn_payload(planes::pixelAt, &image, image.total(), compressionMode(), &payload);
+    const StrId result = encodePlanes(p1, p2, w, h, accent, out);
     free(p1);
     free(p2);
-    if(!ok) return STR_ERR_ENCODE;
+    return result;
+}
 
-    /* The "byte count" field of the parameter frame is 16 bits wide. */
-    if(payload.byte_count == 0 || payload.byte_count > 65535U) {
-        tagtinker_free_image_payload(&payload);
-        return STR_ERR_TOO_BIG;
-    }
+bool txTagSize(uint16_t* w, uint16_t* h) {
+    const CurrentLabel& label = currentLabel();
+    if(!label.valid) return false;
+    *w = label.profile.width;
+    *h = label.profile.height;
+    return true;
+}
 
-    out->payload = payload;
-    out->width = w;
-    out->height = h;
-    return STR_NONE;
+StrId txPrepareBuffer(const uint8_t* plane, PreparedImage* out) {
+    const CurrentLabel& label = currentLabel();
+    if(!label.valid) return STR_ERR_READ;
+    const bool accent = label.profile.color == TagTinkerTagColorRed ||
+                        label.profile.color == TagTinkerTagColorYellow;
+    return encodePlanes(plane, nullptr, label.profile.width, label.profile.height, accent, out);
 }
 
 void txRelease(PreparedImage* image) {
