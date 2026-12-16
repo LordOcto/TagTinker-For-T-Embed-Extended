@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TAGS = [(296, 128), (152, 152), (212, 104), (400, 300)]  # width, height of typical Tags
 TEXTS = [
     "HELLO",
-    "https://github.com/LordOcto/TaGTinker-For-T-Embed-Expended",
+    "https://github.com/LordOcto/TagTinker-For-T-Embed-Extended",
     "https://example.org/a_b-c.d?x=1&y=%20#Top",
     "WIFI:T:WPA;S:MyNetwork;P:secret-pass;;",
     "x" * 100,
