@@ -12,7 +12,7 @@ fail=0
 SYSTEM_INCLUDES="-include unistd.h -include pthread.h -include sys/stat.h -include time.h -include math.h"
 for f in src/*.cpp; do
   g++ -std=gnu++11 -fsyntax-only -Wall -Wextra -Wno-unused-parameter $SYSTEM_INCLUDES \
-      -Itools/stubs -Ilib/PNGdec/src -Isrc -DTAGTINKER_VERSION='"check"' "$f" || fail=1
+      -Itools/stubs -Ilib/PNGdec/src -Ilib/qrcodegen/src -Isrc -DTAGTINKER_VERSION='"check"' "$f" || fail=1
 done
 gcc -std=gnu11 -fsyntax-only -Wall -Wextra -Isrc src/tagtinker_proto.c || fail=1
 # Embedded PNGdec (lib/PNGdec): its C and C++ files must pass the check as well.
@@ -20,5 +20,7 @@ for f in lib/PNGdec/src/*.c; do
   gcc -std=gnu11 -fsyntax-only -w $SYSTEM_INCLUDES -Ilib/PNGdec/src "$f" || fail=1
 done
 g++ -std=gnu++11 -fsyntax-only -w $SYSTEM_INCLUDES -Itools/stubs -Ilib/PNGdec/src lib/PNGdec/src/PNGdec.cpp || fail=1
+# Embedded qrcodegen (lib/qrcodegen), unmodified upstream C file.
+gcc -std=gnu11 -fsyntax-only -Wall -Wextra $SYSTEM_INCLUDES -Ilib/qrcodegen/src lib/qrcodegen/src/qrcodegen.c || fail=1
 [ "$fail" -eq 0 ] && echo "Syntaxe OK ($(ls src/*.cpp | wc -l) fichiers C++ + protocole C)"
 exit $fail

@@ -18,6 +18,7 @@
 #include "led_math.h"
 #include "pixel_planes.h"
 #include "profile_list.h"
+#include "qr_code.h"
 #include "secret_codes.h"
 #include "settings.h"
 #include "tagtinker_proto.h"
@@ -841,6 +842,103 @@ static void test_sync_plan() {
     CHECK(!configPlanSync(r2, configCrc32((const uint8_t*)out, n), configCrc32((const uint8_t*)out, n)).rewrite);
 }
 
+/* ---------------- QR code ---------------- */
+
+static size_t countDark(const uint8_t* plane, size_t pixels) {
+    size_t n = 0;
+    for(size_t i = 0; i < pixels; i++) n += planes::get(plane, i);
+    return n;
+}
+
+static void test_qr_code() {
+    QrCode qr;
+    CHECK(qrEncode("", 128, &qr) == QrStatus::Empty);
+    CHECK(qrEncode(NULL, 128, &qr) == QrStatus::Empty);
+
+    /* a short text on a 128 px high Tag: version 1, scale 4 (29 modules with the quiet zone) */
+    CHECK(qrEncode("HELLO", 128, &qr) == QrStatus::Ok);
+    CHECK(qr.version == 1 && qr.modules == 21 && qr.scale == 4 && qr.ecc == qrcodegen_Ecc_MEDIUM);
+    CHECK(qrSidePx(qr) == 116);
+    /* finder patterns: 7x7 ring in the three corners, light separator inside, never in the 4th */
+    CHECK(qrModule(qr, 0, 0) && qrModule(qr, 6, 0) && qrModule(qr, 0, 6) && qrModule(qr, 6, 6));
+    CHECK(!qrModule(qr, 1, 1) && qrModule(qr, 3, 3) && !qrModule(qr, 7, 7));
+    CHECK(qrModule(qr, 14, 0) && qrModule(qr, 20, 0) && qrModule(qr, 0, 14) && qrModule(qr, 0, 20));
+    CHECK(!qrModule(qr, -1, 0) && !qrModule(qr, 0, -1) && !qrModule(qr, 21, 0) && !qrModule(qr, 0, 21));
+
+    /* drawing: the dark pixel count is the dark module count times scale^2, margins stay light */
+    {
+        const uint16_t w = 296, h = 128;
+        uint8_t* plane = (uint8_t*)calloc(planes::byteCount((size_t)w * h), 1);
+        qrDraw(qr, w, h, plane);
+        size_t darkModules = 0;
+        for(int y = 0; y < qr.modules; y++)
+            for(int x = 0; x < qr.modules; x++) darkModules += qrModule(qr, x, y) ? 1U : 0U;
+        CHECK(countDark(plane, (size_t)w * h) == darkModules * qr.scale * qr.scale);
+        /* centered: the quiet zone is empty and the first dark pixel sits at the origin of the code */
+        const int side = qrSidePx(qr);
+        const int ox = (w - side) / 2 + kQrQuietModules * qr.scale;
+        const int oy = (h - side) / 2 + kQrQuietModules * qr.scale;
+        CHECK(planes::get(plane, (size_t)oy * w + ox) == 1);
+        CHECK(planes::get(plane, (size_t)(oy - 1) * w + ox) == 0 && planes::get(plane, (size_t)oy * w + ox - 1) == 0);
+        bool marginsLight = true;
+        for(int x = 0; x < w; x++) marginsLight = marginsLight && !planes::get(plane, (size_t)(oy - 1) * w + x);
+        for(int y = 0; y < h; y++) marginsLight = marginsLight && !planes::get(plane, (size_t)y * w + (ox - 1));
+        CHECK(marginsLight);
+        free(plane);
+    }
+
+    /* the code never overflows the Tag, whatever the text length (1..kQrTextMax) and the Tag size */
+    const uint16_t sizes[] = {80, 96, 128, 152, 168, 200, 300};
+    for(uint16_t px : sizes) {
+        for(size_t len = 1; len <= kQrTextMax; len++) {
+            char text[kQrTextMax + 1];
+            for(size_t i = 0; i < len; i++) text[i] = (char)('a' + (i * 7U + len) % 26U);
+            text[len] = '\0';
+            const QrStatus st = qrEncode(text, px, &qr);
+            if(st != QrStatus::Ok) { CHECK(st == QrStatus::TooLong); continue; }
+            CHECK(qr.scale >= kQrMinScale);
+            CHECK(qrSidePx(qr) <= px);
+            CHECK(qr.modules == 4 * qr.version + 17 && qr.version >= 1 && qr.version <= kQrMaxVersion);
+            CHECK(qr.ecc == qrcodegen_Ecc_LOW || qr.ecc == qrcodegen_Ecc_MEDIUM);
+        }
+    }
+
+    /* limits: a Tag too small for any code, and a text too long for the Tag */
+    CHECK(qrEncode("A", 40, &qr) == QrStatus::TooLong);
+    {
+        char longText[kQrTextMax + 1];
+        memset(longText, 'x', kQrTextMax);
+        longText[kQrTextMax] = '\0';
+        CHECK(qrEncode(longText, 152, &qr) == QrStatus::Ok);   /* 152 px Tag: up to version 12 */
+        CHECK(qrEncode(longText, 64, &qr) == QrStatus::TooLong);
+        char tooLong[600];
+        memset(tooLong, 'x', sizeof(tooLong) - 1);
+        tooLong[sizeof(tooLong) - 1] = '\0';
+        CHECK(qrEncode(tooLong, 300, &qr) == QrStatus::TooLong); /* beyond version kQrMaxVersion */
+    }
+
+    /* deterministic, and URLs with reserved characters are accepted */
+    QrCode a, b;
+    const char* url = "https://example.org/a_b-c.d?x=1&y=%20#top";
+    CHECK(qrEncode(url, 128, &a) == QrStatus::Ok && qrEncode(url, 128, &b) == QrStatus::Ok);
+    CHECK(memcmp(a.cells, b.cells, sizeof(a.cells)) == 0 && a.scale == b.scale);
+
+    /* a square area comes from min(width, height): the code is centered on a wide Tag */
+    {
+        const uint16_t w = 296, h = 128;
+        uint8_t* plane = (uint8_t*)calloc(planes::byteCount((size_t)w * h), 1);
+        CHECK(qrEncode(url, h, &qr) == QrStatus::Ok);
+        qrDraw(qr, w, h, plane);
+        int minX = w, maxX = -1;
+        for(int y = 0; y < h; y++)
+            for(int x = 0; x < w; x++)
+                if(planes::get(plane, (size_t)y * w + x)) { if(x < minX) minX = x; if(x > maxX) maxX = x; }
+        CHECK(maxX >= minX);
+        CHECK(abs(minX - (w - 1 - maxX)) <= qr.scale * 2); /* same margin left and right (within rounding) */
+        free(plane);
+    }
+}
+
 /* ---------------- hidden barcodes ---------------- */
 
 static void test_secret_codes() {
@@ -884,6 +982,7 @@ int main() {
         {"police pixel (Latin-1, UTF-8)", test_font}, {"PNG et noms de fichiers", test_png_and_files},
         {"synchro au demarrage", test_sync_plan},
         {"hidden barcodes", test_secret_codes},
+        {"QR code", test_qr_code},
     };
     for(auto& t : tests) {
         const int before = g_failed;
